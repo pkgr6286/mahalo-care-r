@@ -11,3 +11,4 @@
 - [Synthetic clinical coherence](synthetic-clinical-coherence.md) — diagnosis overrides require whole-narrative review; clinical chronology is not bulk insertion time.
 - [Clinical onboarding guidance](clinical-onboarding-guidance.md) — assume an empty roster in guides; separate one-time setup from daily patient care without clearing existing data.
 - [Spreadsheet library boundaries](spreadsheet-library-boundaries.md) — verify named-sheet return shapes and real Date/text cells; library typings alone can mislead.
+- [Groth customer requirements](groth-customer-requirements.md) — three priority care programs, stable billing home, platform-only staffing model and vendor-specific OmniMD onboarding.
