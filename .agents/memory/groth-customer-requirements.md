@@ -3,7 +3,7 @@ name: Groth customer requirements
 description: Customer-stated service priorities, operating model and EHR dependencies for Groth.
 ---
 
-Groth's requested initial service lines are RTM for musculoskeletal pain/spine, RPM for hypertension, and CCM for pain plus another chronic condition such as hypertension, diabetes or CKD.
+Groth's requested initial service lines are RTM for musculoskeletal pain/spine, RPM for hypertension, and CCM for pain plus another chronic condition such as hypertension, diabetes or CKD. The customer identifies RTM as Groth's core line; do not let generic RPM/CCM examples substitute for RTM in customer demonstrations.
 
 Groth understands the offering is platform-only, without Mahalo-provided clinical support. Do not represent software roles or sample staff as employed or outsourced Mahalo clinical teams.
 

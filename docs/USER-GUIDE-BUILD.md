@@ -77,6 +77,10 @@ The offline browser check opens the actual local HTML with DNS resolution blocke
 
 ## Storage and publication boundaries
 
+### Focused RTM screen captures
+
+Run `node scripts/capture-user-guide.mjs --rtm` to capture Barbara Anderson's actual RTM care plan, chart task-history participation, and phone pain/function check-ins. The helper checks the running authenticated patient API for the RTM cohort and reads the case's existing records before capturing. It selects answers without submitting responses and does not change clinical records. RTM files and evidence are stored separately in `generated-artifacts/rtm-screens/`; the existing guide and its screenshot manifest are not overwritten. Keep synthetic-practice disclosures visible and describe the chart view as task-level participation history, not a dedicated exercise-adherence graph.
+
 `generated-artifacts/` is excluded from Git and deployment. Keep screenshot binaries, browser state, generated HTML/PDF, visual-review sheets and print logs there; commit the editable instructions, generator, capture/check scripts and this maintenance document. Distribute only the finished PDF/HTML and optional blank workbook through the artifact Library. Capture files remain available in the workspace for regeneration but are not application public assets.
 
 Do not change real clinical records to make screenshots look complete, reset the existing roster, remove synthetic disclosures or imply that fixtures are live vendor feeds. Application publishing is a separate action and is not needed to regenerate this manual.

@@ -11,7 +11,9 @@ const root = resolve(import.meta.dirname, "..");
 // The loopback artifact proxy serves the same Preview app without host-injected UI.
 const base = process.env.GUIDE_CAPTURE_URL || "http://127.0.0.1:80";
 if (!/^http:\/\/(?:127\.0\.0\.1|localhost):80\/?$/.test(base) && !/^https:\/\/[^/]+\.replit\.dev\/?$/.test(base)) throw new Error("Use the local artifact proxy or synthetic development Preview, not production.");
-const out = resolve(root, "generated-artifacts/guide-screens");
+const rtmMode = process.argv.includes("--rtm");
+const outputDir = rtmMode ? "generated-artifacts/rtm-screens" : "generated-artifacts/guide-screens";
+const out = resolve(root, outputDir);
 await mkdir(out, { recursive: true });
 const port = 9337;
 const chrome = spawn("chromium", ["--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
@@ -24,7 +26,7 @@ let socket;
 let sequence = 0;
 const pending = new Map();
 const captured = [];
-const selected = new Set(process.argv.slice(2));
+const selected = new Set(process.argv.slice(2).filter(arg => arg !== "--rtm"));
 const errors = [];
 let oldManifest = [];
 try { oldManifest = JSON.parse(await readFile(resolve(out, "manifest.json"), "utf8")).screens; } catch {}
@@ -71,13 +73,14 @@ const shot = async (id, title, chapter, selector = "main", note = "") => {
   if (!rect || rect.width < 50 || rect.height < 50) throw new Error(`Invalid screen region: ${id}`);
   const result = await call("Page.captureScreenshot", { format: "png", captureBeyondViewport: false, clip: rect });
   await writeFile(resolve(out, `${id}.png`), Buffer.from(result.data, "base64"));
-  captured.push({ id, title, chapter, file: `generated-artifacts/guide-screens/${id}.png`, width: Math.round(rect.width), height: Math.round(rect.height), note });
+  captured.push({ id, title, chapter, file: `${outputDir}/${id}.png`, width: Math.round(rect.width), height: Math.round(rect.height), note });
   console.log(`Captured ${id}: ${title}`);
 };
 const attempt = async (id, fn) => { try { await fn(); } catch (e) { errors.push({ id, error: e.message }); console.error(`Capture ${id}: ${e.message}`); } };
-const login = async persona => {
+const login = async (persona, scenario) => {
   await nav("/login");
   await evaluate(`document.querySelector('[data-testid="card-demo-credentials"]').open=true`);
+  if (scenario) await click(`[data-testid="button-scenario-${scenario}"]`);
   await click(`[data-testid="button-fill-${persona}"]`);
   await click('[data-testid="button-login"]');
   await waitFor("location.pathname !== '/login'", 30);
@@ -107,6 +110,73 @@ try {
   };
   await call("Page.enable");
   await call("Runtime.enable");
+  if (rtmMode) {
+    await viewport(1440, 1320);
+    await login("staff");
+    const roster = await evaluate("fetch('/api/patients').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})");
+    const rtmPatients = roster.filter(p => p.programs?.includes("RTM"));
+    const patient = rtmPatients.find(p => p.mrn === "MC-1007");
+    if (!patient) throw new Error("Barbara's RTM case is missing in the running database; no substitute patient was created.");
+    const detail = await evaluate(`fetch('/api/patients/${encodeURIComponent(patient.id)}').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})`);
+    const plans = detail.records.filter(r => r.kind === "careplans" && r.program === "RTM");
+    const exerciseTasks = detail.records.filter(r => r.kind === "tasks" && (r.metadata?.taskKind === "exercise" || /home.program participation/i.test(r.title)));
+    if (!plans.length || !exerciseTasks.length) throw new Error("The RTM case lacks a plan or exercise-participation history.");
+    const evidence = {
+      capturedAt: new Date().toISOString(),
+      rtmPatients: rtmPatients.map(p => ({name:`${p.firstName} ${p.lastName}`,mrn:p.mrn})),
+      patient: {name:`${patient.firstName} ${patient.lastName}`,mrn:patient.mrn,conditions:patient.conditions,programs:patient.programs},
+      plans: plans.map(r=>({title:r.title,status:r.status})),
+      exerciseParticipation: exerciseTasks.map(r=>({title:r.title,status:r.status,date:r.date})),
+    };
+    await nav(`/patients/${patient.id}`);
+    await click('[data-testid="tab-careplans"]');
+    await ready();
+    await shot("rtm-care-plan", "RTM care plan — Barbara Anderson, lumbar pain and home exercises", 11, "main", "Actual saved RTM plan; no plan or signature was changed.");
+    await click('[data-testid="tab-timeline"]');
+    await click('[data-testid="filter-kind-tasks"]');
+    await ready();
+    const history = exerciseTasks.find(r=>r.status==="missed" && /your prescribed home.program participation/i.test(r.title))
+      ?? exerciseTasks.find(r=>r.status==="completed");
+    if (!history) throw new Error("No completed/missed exercise history exists to illustrate adherence.");
+    const historicalSelector = `[data-testid="timeline-${history.id}"]`;
+    for (let i=0;i<8;i++) {
+      if (await evaluate(`!!document.querySelector(${JSON.stringify(historicalSelector)})`)) break;
+      if (!await evaluate("!!document.querySelector('[data-testid=\"button-timeline-more\"]')")) break;
+      await click('[data-testid="button-timeline-more"]');
+    }
+    await waitFor(`!!document.querySelector(${JSON.stringify(historicalSelector)})`);
+    await viewport(1440, 1040);
+    await evaluate(`document.querySelector(${JSON.stringify(historicalSelector)}).scrollIntoView({block:"start"})`);
+    await shot("rtm-chart-exercise-adherence", "RTM patient chart — home-program participation history", 15, "main", "Saved task-level completed/missed participation evidence, not a fabricated adherence percentage.");
+    await logout();
+    await viewport(430, 1000);
+    await login("patient", "rehab");
+    const portalText = await evaluate("document.body.innerText");
+    if (!portalText.includes("Barbara")) throw new Error("Rehabilitation login did not open Barbara's patient view.");
+    await click('[data-testid="pnav-checkin"]');
+    await ready();
+    const instruments = await evaluate("fetch('/api/records/instruments').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})");
+    evidence.instruments = [];
+    for (const [key, id, title] of [
+      ["pain_nrs", "rtm-phone-pain-checkin", "RTM patient on a phone — pain check-in in progress"],
+      ["odi", "rtm-phone-function-checkin", "RTM patient on a phone — function check-in in progress"],
+    ]) {
+      const instrument = instruments.find(i=>i.metadata?.key===key && i.status!=="retired");
+      if (!instrument) throw new Error(`Missing ${key} instrument; no replacement wording was created.`);
+      await evaluate(`(()=>{const e=document.querySelector('[data-testid="select-instrument"]');if(!e)throw Error('No instrument selector');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,${JSON.stringify(instrument.id)});e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+      await ready();
+      await click(`[data-testid="answer-0-${key==="pain_nrs"?4:2}"]`);
+      await evaluate("window.scrollTo(0,0)");
+      await shot(id, title, 18, "body", "An answer is selected in the browser only; no response was submitted. Preserve the screen's practice/validation disclosures.");
+      evidence.instruments.push({key,title:instrument.title,practicePrompts:instrument.metadata?.nonValidatedDemo===true});
+    }
+    await click('[data-testid="pnav-exercises"]');
+    await ready();
+    await shot("rtm-phone-exercises", "RTM patient on a phone — exercises and learning", 13, "body", "Bonus patient exercise screen; no adherence confirmation was submitted.");
+    await logout();
+    await writeFile(resolve(out,"evidence.json"),JSON.stringify(evidence,null,2));
+    console.log(JSON.stringify(evidence,null,2));
+  } else {
   await viewport(1180, 820);
   await nav("/login");
   await shot("login", "Sign in to your care workspace", 3, "body", "The current co-branded login, with empty fields. Use your own named account.");
@@ -183,6 +253,7 @@ try {
   await login("caregiver");
   await shot("caregiver", "The caregiver sees only shared categories", 13, "body");
   await logout();
+  }
 } finally {
   const screens = [...oldManifest.filter(s => !captured.some(c => c.id === s.id)), ...captured];
   await writeFile(resolve(out, "manifest.json"), JSON.stringify({ capturedAt: new Date().toISOString(), sourceRevision: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), source: "Synthetic development Preview via local artifact proxy; actual app screens, not mockups", screens, errors }, null, 2));

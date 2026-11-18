@@ -141,3 +141,59 @@ mtime_ms = 1795008499007
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/8fe6656c-7378-44d5-a2de-43a4c27e0e62/8e4b162a-ca06-4d3e-a9d2-8cef7c8dc386"
 storage_version_token = "1795008512629890"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "5Scm7UIXPXc-OFr3gYSzb"
+uri = "file://generated-artifacts/rtm-screens/rtm-phone-pain-and-function.png"
+type = "image"
+title = "RTM 1 — Phone Pain and Function Check-ins"
+description = "Two real phone captures from Barbara’s rehabilitation account, with answers selected but not submitted. Synthetic-practice disclosures are retained."
+logical_id = "7bda2719-1c4b-4e7d-9dca-cf02c34e504f"
+content_hash = "sha256:65ac725ca400a05f98f5e6741f8b49520334d58bfa218baf299a59cb7e9f76a2"
+size = 261923
+mtime_ms = 1795009212455
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/7bda2719-1c4b-4e7d-9dca-cf02c34e504f/7c1b3342-4a33-4d04-b042-8287f4ebd80c"
+storage_version_token = "1795009363503781"
+content_type = "image/png"
+
+[[outputs]]
+id = "Wst7qMyLmT8eKEZ3aelhH"
+uri = "file://generated-artifacts/rtm-screens/rtm-care-plan.png"
+type = "image"
+title = "RTM 2 — Low-Back-Pain Care Plan"
+description = "Barbara Anderson’s existing active RTM plan, with functional goals, therapy reference, home-program instructions and scheduled participation."
+logical_id = "d7082747-0c2e-48ba-9544-4b561c78a947"
+content_hash = "sha256:e7206424cc00f78eac3a72aafbcfe5a18bbec02f893bba663964f683ce908d10"
+size = 361104
+mtime_ms = 1795009072775
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/d7082747-0c2e-48ba-9544-4b561c78a947/99cd8cda-eba6-46a3-b037-e8cf1fe2320d"
+storage_version_token = "1795009364875849"
+content_type = "image/png"
+
+[[outputs]]
+id = "f7P0at1NfmEMOa8-8fLuo"
+uri = "file://generated-artifacts/rtm-screens/rtm-chart-exercise-adherence.png"
+type = "image"
+title = "RTM 3 — Exercise Participation in the Patient Chart"
+description = "Actual saved Timeline task history showing missed and completed home-program participation. This is not a dedicated exercise-adherence graph."
+logical_id = "9aa777db-b500-454a-9a03-503ab73af46d"
+content_hash = "sha256:9258a411f03392db1623289dec0e310710624324cd0e595282ebcac5527cb61e"
+size = 237432
+mtime_ms = 1795009185635
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/9aa777db-b500-454a-9a03-503ab73af46d/b1d802ca-c106-4db7-8b67-42a91e36994e"
+storage_version_token = "1795009366246718"
+content_type = "image/png"
+
+[[outputs]]
+id = "zrCc5fSJiIIhYIRZzEtO9"
+uri = "file://generated-artifacts/MAHALO-RTM-SCREENSHOTS.zip"
+type = "unspecified"
+title = "Download All RTM Screenshots"
+description = "Full-resolution PNGs, separate pain/function phone images and a short usage note. ZIP verified for successful extraction."
+logical_id = "327b01cf-c193-4729-8b7a-6637da439fbd"
+content_hash = "sha256:480c96861d7390788af9b162f63a8d6159ebe7af2a8767048c22e98d62a1d200"
+size = 950869
+mtime_ms = 1795009323379
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/327b01cf-c193-4729-8b7a-6637da439fbd/cf212ad6-348d-4e65-b2a5-93d5ba197400"
+storage_version_token = "1795009367560079"
+content_type = "application/octet-stream"
