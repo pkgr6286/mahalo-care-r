@@ -34,14 +34,14 @@ content_type = "text/html"
 id = "_WAFoXeDvk14GoiqLp3Pi"
 uri = "file://generated-artifacts/MAHALO-USER-GUIDE.pdf"
 type = "pdf"
-title = "Mahalo Care + Groth — Customer User Guide"
-description = "43-page illustrated PDF with 24 chapters, 26 real screenshots, clickable contents and step-by-step instructions for every role."
+title = "Mahalo User Guide — PDF"
+description = "43-page illustrated customer guide, available separately for viewing, downloading and sharing."
 logical_id = "d6e6355d-db80-4f70-ab28-81b93777ff96"
 content_hash = "sha256:d1d5cf83aaa81f72d834ed93a1633bea6a39644dbef45e72eeb1f78f07cb885d"
 size = 4814511
 mtime_ms = 1794952284951
-storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/d6e6355d-db80-4f70-ab28-81b93777ff96/f7edc086-7a8e-4f00-8df0-1de122b0876d"
-storage_version_token = "1794952401491620"
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/d6e6355d-db80-4f70-ab28-81b93777ff96/fdd92de5-0892-46b0-b158-4549562c5471"
+storage_version_token = "1795008514145572"
 content_type = "application/pdf"
 
 [[outputs]]
@@ -127,3 +127,17 @@ mtime_ms = 1794949348750
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/b734118c-2d9d-46c9-857e-8ac5846c0e45/406ec83e-4db3-4a4b-93e6-b1091f91b82f"
 storage_version_token = "1794949393279787"
 content_type = "text/html"
+
+[[outputs]]
+id = "-m06_zYs9v8_KuCQcKHNT"
+uri = "file://generated-artifacts/MAHALO-USER-GUIDE-DOWNLOAD.zip"
+type = "unspecified"
+title = "Download the Mahalo User Guide — HTML + PDF"
+description = "Download and unzip this bundle. Open MAHALO-USER-GUIDE.html in a browser for the offline interactive guide, or use the included PDF."
+logical_id = "8fe6656c-7378-44d5-a2de-43a4c27e0e62"
+content_hash = "sha256:0f05d41b735081e1d3b6877300a358a5fb9afebb8648d594ce6169b1795bdf40"
+size = 8931210
+mtime_ms = 1795008499007
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/8fe6656c-7378-44d5-a2de-43a4c27e0e62/8e4b162a-ca06-4d3e-a9d2-8cef7c8dc386"
+storage_version_token = "1795008512629890"
+content_type = "application/octet-stream"
