@@ -113,7 +113,7 @@ export function tightenRulepack(base:Rulepack,override:PayerOverride):Rulepack {
 }
 
 export const CareplanTemplateSchema=z.object({
-  key:z.string().min(1),description:z.string().min(20),
+  key:z.string().min(1),title:z.string().trim().min(1).max(180).optional(),description:z.string().min(20),
   sections:z.record(z.unknown()),items:z.array(z.object({
     id:z.string().min(1),title:z.string().min(1),kind:z.enum(["checkin","reading","medication","exercise","education"]),
     rrule:z.string(),hour:z.number().int().min(0).max(23),windowMinutes:z.number().int().min(1).max(1440),

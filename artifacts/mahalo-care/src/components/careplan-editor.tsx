@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CheckCircle2, CircleDashed, ClipboardCheck, FileSignature, GitCompare, ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
-import type { CareRecord, Patient } from "@workspace/api-client-react";
+import { useListProgramPolicies, type CareRecord, type Patient } from "@workspace/api-client-react";
+import { Link } from "wouter";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Btn, ConfirmButton, EmptyState, Field, Panel, Pill, ProgramTag, StatusPill, inputCls } from "@/components/kit";
 import { DocButton } from "@/components/doc-viewer";
@@ -10,6 +11,7 @@ import { FormAlert } from "@/components/auth-frame";
 import { fmtDate, fmtDateTime, mNum, mStr, useAction, useSaveRecord } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { usePermission } from "@/components/access";
+import { activeTemplate, policyTitle } from "@/lib/policy";
 
 /* ---------- schema ---------- */
 type Program = "RPM" | "RTM" | "CCM" | "PCM" | "BHI";
@@ -55,7 +57,6 @@ function parseItems(v: unknown): Item[] {
   });
 }
 const rrule = (it: Item) => `FREQ=${it.freq};INTERVAL=${it.interval}${it.freq === "WEEKLY" && it.byday.length ? `;BYDAY=${it.byday.join(",")}` : ""}`;
-const today = () => new Date().toISOString().slice(0, 10);
 
 function missingFields(program: string, m: Record<string, unknown>, description?: string): string[] {
   const miss: string[] = [];
@@ -111,7 +112,7 @@ function PlanCard({ c, hasPrior, onEdit, onCompare, onReview }: { c: CareRecord;
   const total = fieldsFor(program).length + 1;
   return (
     <Panel title={<span className="flex flex-wrap items-center gap-2">{c.title} <ProgramTag p={c.program} /> <StatusPill value={c.status} /> <span className="text-xs font-normal text-muted-foreground">v{mStr(c, "version") || 1}</span>{Number(m.schemaVersion) !== 2 && <Pill tone="amber">Legacy format</Pill>}</span>}
-      sub={signed ? `Signed by ${mStr(c, "signedBy") || "clinician"} on ${fmtDate(mStr(c, "signedAt"))}${mStr(c, "lastReviewedAt") ? ` · reviewed ${fmtDate(mStr(c, "lastReviewedAt"))}` : ""}` : `Review every ${mStr(c, "reviewDays") || "90"} days`}
+      sub={<>{signed ? `Signed by ${mStr(c, "signedBy") || "clinician"} on ${fmtDate(mStr(c, "signedAt"))}${mStr(c, "lastReviewedAt") ? ` · reviewed ${fmtDate(mStr(c, "lastReviewedAt"))}` : ""}` : `Review every ${mStr(c, "reviewDays") || "90"} days`}{mStr(c, "templateVersion") && <span className="mt-0.5 block" data-testid={`text-plan-template-${c.id}`}>Started from {mStr(c, "templateName") || "care-plan template"} · {mStr(c, "templateVersion")}</span>}</>}
       action={<div className="flex flex-wrap gap-1.5">
         {(signed || c.status === "cancelled" || c.status === "superseded" || c.status === "closed") && <DocButton r={c} />}
         {hasPrior && <Btn size="sm" variant="ghost" onClick={onCompare} data-testid={`button-compare-plan-${c.id}`}><GitCompare className="h-3.5 w-3.5" />Compare</Btn>}
@@ -176,59 +177,95 @@ function PlanDialog({ p, plan, onClose }: { p: Patient; plan: CareRecord | null;
       const v = m0[f.key];
       o[f.key] = f.type === "list" ? toArr(v).join("\n") : v == null ? "" : String(v);
     }
-    if (!o.problems) o.problems = (p.conditions ?? []).join("\n");
-    if (!o.medications) o.medications = (p.medications ?? []).join("\n");
-    if (!o.reconciledAt) o.reconciledAt = today();
-    if (!o.reviewDays) o.reviewDays = "90";
-    if (!o.complexity) o.complexity = "moderate_or_high";
+    if (!("problems" in m0)) o.problems = (p.conditions ?? []).join("\n");
+    if (!("medications" in m0)) o.medications = (p.medications ?? []).join("\n");
     return o;
   });
   const [items, setItems] = useState<Item[]>(() => parseItems(m0.items));
-  const [touched, setTouched] = useState(false);
+  const [templateChoice, setTemplateChoice] = useState("");
+  const [applied, setApplied] = useState<{id:string;label:string} | null>(null);
+  const [itemValidation, setItemValidation] = useState(false);
   const set = (k: string, v: string) => setVals((s) => ({ ...s, [k]: v }));
   const fields = fieldsFor(program);
+  const signed = plan && plan.status !== "draft";
+  const canApply = !signed && !m0.templateId && !applied;
+  const policies = useListProgramPolicies({ query: { enabled: canApply } });
+  const templates = (policies.data?.items ?? []).filter(t => t.kind === "careplan_template" && t.program === program && activeTemplate(t))
+    .sort((a,b) => policyTitle(a).localeCompare(policyTitle(b)) || b.effectiveFrom.localeCompare(a.effectiveFrom));
+  const chosen = templates.find(t => t.id === templateChoice);
+  const sections = chosen?.body.sections as Record<string, unknown> | undefined;
+  const reusable = new Set(["goals","interventions","careTeam","expectedOutcome","reviewDays","monitoredParameters","readingSchedule","escalationContact"]);
+  const additions = fields.flatMap(f => {
+    if (!reusable.has(f.key) || vals[f.key]?.trim()) return [];
+    const raw = sections?.[f.key];
+    const value = f.type === "list" || Array.isArray(raw) ? toArr(raw).join("\n") : typeof raw === "string" || typeof raw === "number" ? String(raw).trim() : "";
+    return value ? [{ ...f, value }] : [];
+  });
+  const addedItems = items.length === 0 ? parseItems(chosen?.body.items) : [];
+  function applyStarter() {
+    if (!chosen || !additions.length && !addedItems.length) return;
+    setVals(s => ({...s, ...Object.fromEntries(additions.map(f => [f.key, f.value]))}));
+    if (addedItems.length) setItems(addedItems);
+    setApplied({id:chosen.id,label:`${policyTitle(chosen)} · ${chosen.version}`});
+  }
 
   const build = () => {
     const out: Record<string, unknown> = {};
     for (const f of fields) {
       const v = vals[f.key] ?? "";
-      out[f.key] = f.type === "list" ? toArr(v) : f.type === "int" ? Number(v) : v.trim();
+      out[f.key] = f.type === "list" ? toArr(v) : f.type === "int" && v.trim() ? Number(v) : v.trim();
     }
     return out;
   };
   const itemErr = items.find((it) => !it.title.trim() || it.hour < 0 || it.hour > 23 || it.windowMinutes < 1 || it.windowMinutes > 1440 || it.interval < 1 || (it.freq === "WEEKLY" && !it.byday.length));
-  const miss = missingFields(program, build(), desc);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    setTouched(true);
-    if (miss.length || itemErr || !title.trim()) return;
+    setItemValidation(true);
+    if (itemErr || !title.trim()) return;
     const metadata = {
-      ...m0, ...build(), schemaVersion: 2,
+      ...m0, ...build(), schemaVersion: 2, ...(applied ? {templateId:applied.id} : {}),
       items: items.map((it) => ({ id: it.id, title: it.title.trim(), kind: it.kind, rrule: rrule(it), hour: it.hour, windowMinutes: it.windowMinutes })),
       version: mNum(plan ?? undefined, "version") ?? 1,
     };
     save("careplans", { title: title.trim(), patientId: p.id, program, status: "draft", description: desc.trim(), metadata }, plan?.id, () => onClose(), { expectedUpdatedAt: startedAt, onError: (e) => setConflict(isConflict(e)) });
   };
-  const signed = plan && plan.status !== "draft";
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92dvh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{!plan ? "New care plan" : signed ? "Revise signed plan" : "Edit care plan draft"}</DialogTitle>
-          <DialogDescription>{signed ? "Saving creates a new draft version. The signed plan stays unchanged until the new version is signed." : "Structured plan. Every field is required before signing."}</DialogDescription>
+          <DialogDescription>{signed ? "Saving creates a new draft version. The signed plan stays unchanged until the new version is signed." : "Save your work as a draft. Complete patient-specific details before signing."}</DialogDescription>
         </DialogHeader>
         <form id="plan-form" onSubmit={submit} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
             <Field label="Title"><input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} required data-testid="input-plan-title" /></Field>
             <Field label="Program">
-              <select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value as Program)} disabled={!!plan} data-testid="select-plan-program">
+              <select className={inputCls} value={program} onChange={(e) => { setProgram(e.target.value as Program); setTemplateChoice(""); }} disabled={!!plan || !!applied} data-testid="select-plan-program">
                 {(["CCM", "PCM", "BHI", "RPM", "RTM"] as Program[]).map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
             </Field>
           </div>
+          {canApply && <div className="space-y-2 rounded-xl border border-border bg-secondary/30 p-3">
+            {policies.isLoading ? <p className="text-xs text-muted-foreground">Loading care-plan starters…</p>
+              : policies.isError ? <div className="flex items-center gap-2 text-xs">Could not load templates. <Btn type="button" size="sm" onClick={() => policies.refetch()} data-testid="button-retry-plan-templates">Retry</Btn></div>
+              : templates.length ? <Field label="Start from template" hint="Only blank fields will be filled. Existing chart details and scheduled items stay as they are.">
+                <select className={inputCls} value={templateChoice} onChange={e => setTemplateChoice(e.target.value)} data-testid="select-careplan-template">
+                  <option value="">Choose a published {program} template</option>
+                  {templates.map(t => <option key={t.id} value={t.id}>{policyTitle(t)} · {t.version}</option>)}
+                </select>
+              </Field> : <p className="text-xs text-muted-foreground">No effective {program} template has been published. Published starters are managed in <Link href="/policies" className="font-medium underline" data-testid="link-careplan-template-library">Policies and templates</Link>.</p>}
+            {chosen && <div className="space-y-2 text-xs" data-testid="preview-careplan-template">
+              <p>{typeof chosen.body.description === "string" ? chosen.body.description : ""}</p>
+              {additions.length > 0 && <dl className="space-y-1">{additions.map(f => <div key={f.key}><dt className="font-medium">{f.label}</dt><dd className="whitespace-pre-line text-muted-foreground">{f.value}</dd></div>)}</dl>}
+              {addedItems.length > 0 && <p>Scheduled items: {addedItems.map(item => item.title).join(", ")}</p>}
+              {!additions.length && !addedItems.length && <p className="text-muted-foreground">This starter has nothing to add to the blank fields in this draft.</p>}
+              <Btn type="button" size="sm" onClick={applyStarter} disabled={!additions.length && !addedItems.length} data-testid="button-apply-careplan-template">Fill blank fields</Btn>
+            </div>}
+          </div>}
+          {applied && <p className="rounded-lg bg-secondary/50 px-3 py-2 text-xs" data-testid="text-applied-careplan-template">Started from {applied.label}. Review the additions and personalize the draft before signing.</p>}
           <Field label="Assessment and summary"><textarea className={cn(inputCls, "h-20 py-2")} value={desc} onChange={(e) => setDesc(e.target.value)} data-testid="input-plan-description" /></Field>
           <div className="grid gap-3 sm:grid-cols-2">
-            {fields.map((f) => <PlanField key={f.key} f={f} value={vals[f.key] ?? ""} onChange={(v) => set(f.key, v)} invalid={touched && miss.includes(f.label)} />)}
+            {fields.map((f) => <PlanField key={f.key} f={f} value={vals[f.key] ?? ""} onChange={(v) => set(f.key, v)} />)}
           </div>
           <fieldset className="rounded-xl border border-border p-3">
             <legend className="px-1 text-xs font-medium">Scheduled items <span className="font-normal text-muted-foreground">(optional)</span></legend>
@@ -238,10 +275,9 @@ function PlanDialog({ p, plan, onClose }: { p: Patient; plan: CareRecord | null;
             </div>
             <Btn size="sm" className="mt-2" onClick={() => setItems((s) => [...s, { id: `item-${Date.now().toString(36)}`, title: "", kind: "checkin", freq: "DAILY", interval: 1, byday: [], hour: 9, windowMinutes: 120 }])} data-testid="button-add-plan-item"><Plus className="h-3.5 w-3.5" />Add item</Btn>
           </fieldset>
-          {touched && (miss.length > 0 || itemErr) && (
+          {itemValidation && itemErr && (
             <FormAlert testid="text-plan-validation">
-              {miss.length > 0 && <>Complete: {miss.join(", ")}. </>}
-              {itemErr && <>Each scheduled item needs a title, hour 0 to 23, window 1 to 1440 minutes, interval of at least 1 and, for weekly items, at least one day.</>}
+              Each scheduled item needs a title, hour 0 to 23, window 1 to 1440 minutes, interval of at least 1 and, for weekly items, at least one day.
             </FormAlert>
           )}
         </form>
@@ -254,15 +290,15 @@ function PlanDialog({ p, plan, onClose }: { p: Patient; plan: CareRecord | null;
   );
 }
 
-function PlanField({ f, value, onChange, invalid }: { f: FieldDef; value: string; onChange: (v: string) => void; invalid: boolean }) {
-  const cls = cn(inputCls, invalid && "border-destructive/60");
+function PlanField({ f, value, onChange }: { f: FieldDef; value: string; onChange: (v: string) => void }) {
+  const cls = inputCls;
   const tid = `input-plan-${f.key}`;
   const wide = f.type === "list" || f.type === "long";
   return (
     <Field label={f.label} hint={f.key === "expectedOutcome" ? `${value.trim().length}/40 minimum` : f.hint} className={wide ? "sm:col-span-1" : ""}>
-      {f.type === "list" || f.type === "long" ? <textarea className={cn(cls, "h-24 py-2")} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid || undefined} data-testid={tid} />
-        : f.type === "select" ? <select className={cls} value={value} onChange={(e) => onChange(e.target.value)} data-testid={tid}>{f.options!.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
-          : <input type={f.type === "date" ? "date" : f.type === "int" ? "number" : "text"} min={f.min} max={f.max} step={f.type === "int" ? 1 : undefined} className={cls} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid || undefined} data-testid={tid} />}
+      {f.type === "list" || f.type === "long" ? <textarea className={cn(cls, "h-24 py-2")} value={value} onChange={(e) => onChange(e.target.value)} data-testid={tid} />
+        : f.type === "select" ? <select className={cls} value={value} onChange={(e) => onChange(e.target.value)} data-testid={tid}><option value="">Select…</option>{f.options!.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
+          : <input type={f.type === "date" ? "date" : f.type === "int" ? "number" : "text"} min={f.min} max={f.max} step={f.type === "int" ? 1 : undefined} className={cls} value={value} onChange={(e) => onChange(e.target.value)} data-testid={tid} />}
     </Field>
   );
 }

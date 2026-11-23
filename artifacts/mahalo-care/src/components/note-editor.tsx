@@ -5,6 +5,7 @@ import {Btn,Field,ErrorState,inputCls} from "@/components/kit";
 import {PROGRAMS,useSaveRecord} from "@/lib/api";
 import {ConflictNotice} from "@/components/draft-lifecycle";
 import {isConflict} from "@/lib/record-lifecycle";
+import {activeTemplate} from "@/lib/policy";
 
 type Section={key:string;label:string;required:boolean};
 const sectionsFrom=(value:unknown):Section[]=>Array.isArray(value)?value.filter((v):v is Section=>!!v&&typeof v==="object"&&typeof v.key==="string"&&typeof v.label==="string"&&typeof v.required==="boolean"):[];
@@ -16,7 +17,7 @@ export function NoteEditor({patient,record,onClose}:{patient:Patient;record:Care
   const [description,setDescription]=useState(record?.description??"");
   const [templateId,setTemplateId]=useState(typeof record?.metadata?.templateId==="string"?record.metadata.templateId:"");
   const [values,setValues]=useState<Record<string,string>>(()=>record?.metadata?.sectionValues&&typeof record.metadata.sectionValues==="object"?record.metadata.sectionValues as Record<string,string>:{});
-  const templates=(policies.data?.items??[]).filter(p=>p.kind==="note_template"&&p.program===program&&(p.status==="published"||p.id===templateId));
+  const templates=(policies.data?.items??[]).filter(p=>p.kind==="note_template"&&p.program===program&&(activeTemplate(p)||p.id===record?.metadata?.templateId));
   const selected=templates.find(t=>t.id===templateId),sections=sectionsFrom(selected?.body.sections??record?.metadata?.templateSections);
   const signed=record?.status==="signed";
   return <Dialog open onOpenChange={open=>{if(!open)onClose();}}>

@@ -188,9 +188,10 @@ A person does not receive the union of all their site roles. The selected site d
 
 You do not have to fill every configuration tab before caring for a fictional first patient. Configure what the intended workflow actually uses.
 
-- **Admin → Templates** contains the reference template library. **Policies and templates** provides separately governed care-plan/note template versions; an empty template category means no version has been created there, not that its count is a patient count.
-- The care-plan editor supplies structured fields and pre-fills problems/medications from the chart. It still requires a patient-specific plan; it does not turn a generic reference template into an approved care plan.
-- To offer a reusable note form in **Notes**, create and publish a **Note template** for that program. Required sections must be completed before signing.
+- Open **Policies and templates → Care plan templates** for nine included starters: three each for RTM, RPM and CCM. **Note templates** includes initiation and follow-up for each of those programs. **Admin → Templates** is a separate reference list.
+- To make a starter available, select it and use **Clone to draft**. Adapt the copy to your practice, have a qualified reviewer record the source and review, and have an administrator publish the version. A bundled starter is not approved for patient care.
+- At enrollment, choose a published **Care-plan starter** or start from chart details only. For an existing patient, go to **Care plans → New care plan** or open an unsigned draft with no template. Choose **Start from template**, preview the additions, then select **Fill blank fields**. Existing text and signed plans stay unchanged. Complete the patient-specific assessment, goals and other required details before signing.
+- In **Notes**, choose a **Published note template** for the program. Enter what actually happened in the required sections before signing.
 - **Admin → Instruments** is where authorized staff review questionnaire wording, source, scoring and permitted use. Do not activate licensed content you have not supplied or qualified.
 - **Admin → Learning** is for patient education or original app guidance. Save drafts, review clinical wording and source/use permissions, then activate only appropriate content.
 - **Admin → Rules** is for configuring clinical exception rules. Preview against suitable fictional cases before enabling a changed rule.

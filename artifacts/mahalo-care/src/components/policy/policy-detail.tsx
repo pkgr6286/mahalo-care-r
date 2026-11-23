@@ -3,7 +3,7 @@ import { FlaskConical, Lock, Pencil } from "lucide-react";
 import { getGetProgramPolicyQueryKey, useGetProgramPolicy, useValidateProgramPolicy, type ProgramPolicy, type ProgramPolicyValidation } from "@workspace/api-client-react";
 import { Btn, Panel, Pill, ProgramTag, Tabs, type Tone } from "@/components/kit";
 import { fmtDate, fmtDateTime } from "@/lib/api";
-import { isEditable, kindLabel, policyErrors, toPolicyInput, type Body } from "@/lib/policy";
+import { isEditable, kindLabel, policyErrors, policyTitle, toPolicyInput, type Body } from "@/lib/policy";
 import { RulepackGuided } from "./rulepack-guided";
 import { CloneAction, PublishAction, RetireAction, ReviewAction } from "./policy-actions";
 import { ErrorList, ValidationResult } from "./validation-result";
@@ -13,6 +13,7 @@ export const STATUS_TONE: Record<string, Tone> = { bundled: "navy", draft: "neut
 export function PolicyDetail({ base, canManage, canReview, onEdit, onSelect }: { base: ProgramPolicy; canManage: boolean; canReview: boolean; onEdit: () => void; onSelect: (id: string) => void }) {
   const q = useGetProgramPolicy(base.id, { query: { queryKey: getGetProgramPolicyQueryKey(base.id) } });
   const p = q.data ?? base;
+  const isTemplate = p.kind === "careplan_template" || p.kind === "note_template";
   const [view, setView] = useState<"summary" | "json">("summary");
   const validate = useValidateProgramPolicy();
   const [result, setResult] = useState<ProgramPolicyValidation | null>(null);
@@ -26,24 +27,24 @@ export function PolicyDetail({ base, canManage, canReview, onEdit, onSelect }: {
       {canManage && p.status === "reviewed" && <PublishAction p={p} />}
       {canManage && p.status === "published" && <RetireAction p={p} />}
       {canManage && <CloneAction p={p} onCloned={(n) => onSelect(n.id)} />}
-      {(canManage || canReview) && <Btn size="sm" variant="ghost" onClick={preview} disabled={validate.isPending} data-testid="button-preview"><FlaskConical className="h-3.5 w-3.5" />{validate.isPending ? "Checking…" : "Preview evidence"}</Btn>}
+      {(canManage || canReview) && <Btn size="sm" variant="ghost" onClick={preview} disabled={validate.isPending} data-testid="button-preview"><FlaskConical className="h-3.5 w-3.5" />{validate.isPending ? "Checking…" : isTemplate ? "Validate structure" : "Preview evidence"}</Btn>}
     </div>
   );
 
   return (
     <Panel
-      title={<span className="inline-flex flex-wrap items-center gap-2"><span className="text-base">{p.status==="bundled"?`${p.program} baseline`:p.version}</span><Pill tone={STATUS_TONE[p.status] ?? "neutral"} dot>{p.status}</Pill>{p.provisional && <Pill tone="amber">Provisional</Pill>}{p.immutable && <Pill tone="neutral"><Lock className="mr-1 inline h-3 w-3" strokeWidth={1.6} />Read-only</Pill>}</span>}
+      title={<span className="inline-flex flex-wrap items-center gap-2"><span className="text-base">{policyTitle(p)}</span><Pill tone={STATUS_TONE[p.status] ?? "neutral"} dot>{p.status}</Pill>{p.provisional && <Pill tone="amber">Provisional</Pill>}{p.immutable && <Pill tone="neutral"><Lock className="mr-1 inline h-3 w-3" strokeWidth={1.6} />Read-only</Pill>}</span>}
       sub={<span className="inline-flex items-center gap-2"><ProgramTag p={p.program} />{kindLabel(p.kind)}{p.payer ? ` · ${p.payer}` : ""}</span>}
     >
       <div className="space-y-4" data-testid="policy-detail">
         {actions}
-        {p.status === "bundled" && <Note>Included starting point. Clone to draft to adapt it for your practice.</Note>}
+        {p.status === "bundled" && <Note>{isTemplate ? "Copy this starter to a draft, adapt it to your practice, then review and publish it before use in a patient chart." : "Included starting point. Clone to draft to adapt it for your practice."}</Note>}
         {(p.status === "reviewed" || p.status === "published" || p.status === "retired") && <Note>Body frozen at review. Clone to change it.</Note>}
         {!canManage && !canReview && <Note>Read-only access. You can read every version; changes need a reviewer or administrator.</Note>}
 
         <dl className="grid gap-x-4 gap-y-3 rounded-xl border border-border bg-secondary/30 p-3 text-sm sm:grid-cols-3">
           <Meta l="Effective from" v={fmtDate(p.effectiveFrom)} />
-          <Meta l="Patients using this version" v={p.enrollmentCount !== undefined ? String(p.enrollmentCount) : "—"} />
+          {isTemplate ? <Meta l="Version" v={p.version} /> : <Meta l="Patients using this version" v={p.enrollmentCount !== undefined ? String(p.enrollmentCount) : "—"} />}
           <Meta l="Practice review" v={p.reviewedAt ? fmtDateTime(p.reviewedAt) : "Not reviewed"} />
         </dl>
         <details className="rounded-xl border border-border p-3 text-xs" data-testid="details-policy-version">

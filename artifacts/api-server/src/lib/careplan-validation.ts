@@ -16,7 +16,7 @@ export function planValidationErrors(plan:Pick<RecordRow,"metadata"|"program"|"d
   if(!text(m.careTeam)) errors.push("The coordinating care team is required");
   if(!Number.isInteger(m.reviewDays)||Number(m.reviewDays)<1||Number(m.reviewDays)>365) errors.push("Review interval must be 1–365 days");
   const requireText=(keys:string[])=>{for(const k of keys)if(!text(m[k]))errors.push(`${k} is required for ${plan.program}`);};
-  if(plan.program==="CCM"&&(m.problems as unknown[]).length<2) errors.push("CCM requires at least two chronic problems");
+  if(plan.program==="CCM"&&(!Array.isArray(m.problems)||m.problems.length<2)) errors.push("CCM requires at least two chronic problems");
   if(plan.program==="PCM") {
     requireText(["qualifyingCondition"]);
     if(!patient.conditions.includes(String(m.qualifyingCondition))) errors.push("Choose the PCM qualifying condition from the patient's problem list");

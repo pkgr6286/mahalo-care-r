@@ -11,6 +11,7 @@ export async function prepareTemplatedNote(s:Store,input:RecordInput,current?:Re
   const [row]=await s.select().from(programPolicies).where(eq(programPolicies.id,templateId));
   if(!row||row.kind!=="note_template"||row.program!==input.program||!["published","retired"].includes(row.status)) throw new AppError(400,"Select a published note template for this program");
   if(row.status==="retired"&&current?.metadata.templateId!==templateId) throw new AppError(400,"A retired template is retained for existing notes, not new notes");
+  if(current?.metadata.templateId!==templateId&&row.effectiveFrom>new Date().toISOString().slice(0,10)) throw new AppError(400,"This note template is not effective yet");
   const template=NoteTemplateSchema.parse(row.body),values=metadata.sectionValues;
   if(!values||typeof values!=="object"||Array.isArray(values)) throw new AppError(400,"Structured note section values are required");
   const sectionValues=values as Record<string,unknown>;

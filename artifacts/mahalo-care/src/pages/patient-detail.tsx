@@ -24,6 +24,7 @@ import { PatientAttachments } from "@/components/attachments/patient-attachments
 import { CarePlansSection } from "@/components/careplan-editor";
 import { EhrTab } from "@/components/ehr-context";
 import {EnrollmentPolicySummary,useEnrollmentPolicy} from "@/components/enrollment-policy";
+import {policyTitle} from "@/lib/policy";
 import {NoteEditor} from "@/components/note-editor";
 import { errMsg, fmtDate, fmtDateTime, fmtRel, initials, mBool, mNum, mStr, PROGRAMS, PROGRAM_NAMES, ACTIVITIES, activityLabel, useAction, useSaveRecord } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
@@ -435,8 +436,12 @@ export function EnrollDialog({ p, open, onOpenChange }: { p: Patient; open: bool
   const [deviceSharing,setDeviceSharing]=useState(false);
   const [conditionMonths,setConditionMonths]=useState("");
   const [initiatingVisit,setInitiatingVisit]=useState("");
+  const [starterOverride,setStarterOverride]=useState<string | null>(null);
   const policy=useEnrollmentPolicy(program,open);
   useEffect(()=>{setConsent(false);setDeviceSharing(false);},[program,policy.selected?.id]);
+  useEffect(()=>{setStarterOverride(null);},[program,variant,open]);
+  const enrollmentTemplateId = starterOverride ?? (program==="RTM" && variant==="respiratory" ? "" : policy.template?.id ?? "");
+  const enrollmentTemplate = policy.templates.find(t=>t.id===enrollmentTemplateId);
   const { run, pending } = useAction();
   const staff = useListRecords("staff", { query: { enabled: open, queryKey: getListRecordsQueryKey("staff") } });
   return (
@@ -455,7 +460,14 @@ export function EnrollDialog({ p, open, onOpenChange }: { p: Patient; open: bool
               {(staff.data ?? []).map((s) => <option key={s.id} value={s.title}>{s.title}</option>)}
             </select>
           </Field>
-          {policy.query.isError?<ErrorState error={policy.query.error} onRetry={()=>policy.query.refetch()}/>:<EnrollmentPolicySummary selected={policy.selected}/>}
+          {(policy.templates.length>0 || !!enrollmentTemplateId) && <Field label="Care-plan starter" hint="Choose one that fits this patient, or start with chart details only.">
+            <select className={inputCls} value={enrollmentTemplateId} onChange={e=>setStarterOverride(e.target.value)} data-testid="select-enrollment-careplan-template">
+              <option value="">No template</option>
+              {enrollmentTemplateId && !enrollmentTemplate && <option value={enrollmentTemplateId} disabled>Chosen version is no longer available</option>}
+              {policy.templates.map(t=><option key={t.id} value={t.id}>{policyTitle(t)} · {t.version}</option>)}
+            </select>
+          </Field>}
+          {policy.query.isError?<ErrorState error={policy.query.error} onRetry={()=>policy.query.refetch()}/>:<EnrollmentPolicySummary selected={policy.selected} template={enrollmentTemplate}/>}
           <label className="flex items-start gap-2 rounded-md border border-border bg-muted/40 p-3 text-sm">
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-consent" />
             <span>Patient gave informed consent, including cost-sharing, and understands they may stop at any time.<span className="mt-1 block text-[11px] text-muted-foreground">Staff attestation recorded under your name with the consent text version and time. Not a verified cryptographic patient e-signature.</span></span>
@@ -469,7 +481,7 @@ export function EnrollDialog({ p, open, onOpenChange }: { p: Patient; open: bool
         </div>
         <DialogFooter>
           <Btn variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Btn>
-          <Btn variant="primary" disabled={!consent||pending||!policy.selected||policy.query.isError||(policy.requiresDeviceSharing&&!deviceSharing)||(policy.conditionMonths>0&&Number(conditionMonths)<policy.conditionMonths)||(policy.visitMonths>0&&!initiatingVisit)} onClick={() => run({ action: "enroll", patientId: p.id, program, payload: { consent: true,consentMethod,rulepackId:policy.selected?.id,deviceSharing,conditionDurationMonths:conditionMonths?Number(conditionMonths):undefined,initiatingVisitAt:initiatingVisit||undefined, condition: condition || undefined, billingProvider: provider || undefined, ...(program==="RTM"?{variant}:{}) } }, () => { onOpenChange(false); setConsent(false); })} data-testid="button-confirm-enroll">Enroll</Btn>
+          <Btn variant="primary" disabled={!consent||pending||!policy.selected||policy.query.isError||!!enrollmentTemplateId&&!enrollmentTemplate||(policy.requiresDeviceSharing&&!deviceSharing)||(policy.conditionMonths>0&&Number(conditionMonths)<policy.conditionMonths)||(policy.visitMonths>0&&!initiatingVisit)} onClick={() => run({ action: "enroll", patientId: p.id, program, payload: { consent: true,consentMethod,rulepackId:policy.selected?.id,careplanTemplateId:enrollmentTemplate?.id??null,deviceSharing,conditionDurationMonths:conditionMonths?Number(conditionMonths):undefined,initiatingVisitAt:initiatingVisit||undefined, condition: condition || undefined, billingProvider: provider || undefined, ...(program==="RTM"?{variant}:{}) } }, () => { onOpenChange(false); setConsent(false); })} data-testid="button-confirm-enroll">Enroll</Btn>
         </DialogFooter>
       </DialogContent>
     </Dialog>

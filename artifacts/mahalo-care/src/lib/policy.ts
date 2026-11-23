@@ -8,10 +8,13 @@ export type Body = Record<string, unknown>;
 export const POLICY_KINDS: { id: PolicyKind; label: string; short: string; desc: string }[] = [
   { id: "rulepack", label: "Rulepacks", short: "Rulepack", desc: "CPT thresholds, eligibility and counted sources for a program." },
   { id: "payer_override", label: "Payer overrides", short: "Payer override", desc: "Tightens a published or bundled rulepack for one payer. Cannot add codes or lower thresholds." },
-  { id: "careplan_template", label: "Care plan templates", short: "Care plan template", desc: "Starting goals, interventions and review cadence offered at enrollment." },
+  { id: "careplan_template", label: "Care plan templates", short: "Care plan template", desc: "Copy a starter, then review and publish it for reuse in patient drafts." },
   { id: "note_template", label: "Note templates", short: "Note template", desc: "Section structure offered when writing a care note." },
 ];
 export const kindLabel = (k: string) => POLICY_KINDS.find((x) => x.id === k)?.short ?? k;
+export const policyTitle = (p: ProgramPolicy) => typeof p.body.title === "string" && p.body.title.trim()
+  ? p.body.title : p.status === "bundled" ? `${p.program} baseline` : p.version;
+export const activeTemplate = (p: ProgramPolicy) => p.status === "published" && p.effectiveFrom <= today();
 
 export const isEditable = (p: ProgramPolicy) => p.status === "draft" && !p.immutable;
 
@@ -30,6 +33,7 @@ export function starterBody(kind: PolicyKind, program: PolicyProgram, version: s
   if (kind === "careplan_template")
     return {
       key: `${k}_default`,
+      title: `${program} care-plan starter`,
       description: `Provisional ${program} care plan starting point for clinician review.`,
       sections: {
         goals: ["Patient-stated goal agreed at enrollment"],

@@ -21,6 +21,7 @@ import {isEhrCache} from "../lib/ehr-sync";
 import { validateReference } from "../lib/reference-validation";
 import { enqueueJob } from "../lib/job-store";
 import {prepareTemplatedNote} from "../lib/note-templates";
+import {attachCareplanTemplate} from "../lib/careplan-templates";
 import {taskAssignment} from "../lib/task-assignment";
 
 export const careRouter=Router();
@@ -99,6 +100,7 @@ careRouter.post("/records/:kind",async (req,res):Promise<void>=>{
   if(kind==="interactions"&&input.metadata?.isLiveTwoWay===true&&input.status!=="completed") throw new AppError(400,"Only completed interactions can count as live contact");
   const r=await db.transaction(async s=>{
     if(kind==="staff")await assertManualDirectoryCreation(s,input.metadata);
+    if(kind==="careplans")input.metadata=await attachCareplanTemplate(s,input.program,input.metadata??{});
     const prepared=kind==="notes"?await prepareTemplatedNote(s,input):kind==="tasks"?await taskAssignment(s,input.patientId,input):input;
     const r=kind==="observations"?await ingestReading(s,input,actor(res)):await addRecord(s,kind,{...prepared,status:["notes","careplans"].includes(kind)?"draft":input.status},actor(res));
     if(input.patientId) await enqueueJob(s,"patient_rules",`record:${r.id}`,{patientId:input.patientId});
@@ -123,6 +125,7 @@ careRouter.patch("/records/:kind/:id",async (req,res):Promise<void>=>{
     if(input.patientId!==undefined&&input.patientId!==old.patientId) throw new AppError(400,"A clinical record cannot be moved to a different patient");
     if(["notes","careplans"].includes(kind)&&old.metadata.priorVersionId&&input.program!==undefined&&input.program!==old.program) throw new AppError(400,"A document revision must remain in its original program");
     let metadata={...old.metadata,...input.metadata};
+    if(kind==="careplans")metadata=await attachCareplanTemplate(s,old.status==="draft"?input.program??old.program:old.program,metadata,old);
     if(kind==="notes") {
       const prepared=await prepareTemplatedNote(s,{...input,title:input.title??old.title,patientId:old.patientId,program:["signed","amended"].includes(old.status)?old.program:input.program??old.program,metadata},old);
       input.description=prepared.description;metadata=prepared.metadata??metadata;

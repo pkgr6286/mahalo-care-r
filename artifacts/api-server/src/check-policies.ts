@@ -59,6 +59,9 @@ async function main() {
     const plan=chart.records.find((r:{kind:string})=>r.kind==="careplans");assert.equal(plan.metadata.templateId,template.id);assert.equal(plan.metadata.templateVersion,version);
     assert.ok(chart.records.find((r:{kind:string})=>r.kind==="consents").metadata.consentTypes.includes("device_sharing"));
     await admin.request("/records/devices",{title:"Synthetic policy cuff",patientId:p.id,program:"RPM",status:"assigned",metadata:{serial:`POLICY-${run}`,fdaCleared:true,setupCompleted:true}},201);
+    assert.equal(plan.description,"");
+    assert.equal(plan.metadata.reconciledAt,undefined,"Reconciliation must be entered for the patient, not copied");
+    await admin.request(`/records/careplans/${plan.id}`,{description:"Reviewed the fictional patient's monitoring needs for this local rehearsal.",metadata:{reconciledAt:new Date().toISOString().slice(0,10)}},200,"PATCH");
     await admin.request("/actions",{action:"signPlan",id:plan.id});
     const emptyNote=await admin.request("/records/notes",{title:"Synthetic structured note",patientId:p.id,program:"RPM",status:"draft",metadata:{templateId:noteTemplate.id,sectionValues:{assessment:"",plan:""}}},201);
     await admin.request("/actions",{action:"signNote",id:emptyNote.id},400);

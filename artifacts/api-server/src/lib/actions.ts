@@ -19,7 +19,8 @@ import {scoreInstrument} from "./instrument-scoring";
 import {communicationPreferencesSchema} from "./communication-preferences";
 import { z } from "zod";
 import {policyCatalog,selectRulepack,choosePublished} from "./program-policies";
-import {CareplanTemplateSchema,visitWithinCalendarMonths} from "./program-policy-schema";
+import {visitWithinCalendarMonths} from "./program-policy-schema";
+import {careplanTemplateDefaults,careplanTemplateOrigin} from "./careplan-templates";
 import {assertNoteForSigning} from "./note-templates";
 import {captureWorkflowDocuments} from "./document-workflows";
 import {buildNumericEvidence,assessNumericText} from "./ai-quality";
@@ -340,12 +341,16 @@ async function enroll(s:Store,actor:Actor,a:Action,payload:Record<string,unknown
   if(selected.body.eligibility.condition_min_duration_months!==null&&Number(payload.conditionDurationMonths??-1)<selected.body.eligibility.condition_min_duration_months) fail("The qualifying condition duration is shorter than this policy requires");
   if(selected.body.eligibility.initiating_visit_required_within_months!==null&&(!payload.initiatingVisitAt||!visitWithinCalendarMonths(String(payload.initiatingVisitAt),localDay(now(),p.timezone),selected.body.eligibility.initiating_visit_required_within_months))) fail("A recent initiating visit is required by this policy");
   if(selected.body.eligibility.required_consents.includes("device_sharing")&&payload.deviceSharing!==true) fail("Explicit device-data sharing consent is required by this policy");
-  const enrollment=await addRecord(s,"enrollments",{title:`${program} enrollment`,patientId:p.id,program,status:"active",metadata:{...payload,consent:true,rulepackVersion:selected.body.version,rulepackId:selected.id,activatedBy:actor.name}},actor);
+  const {careplanTemplateId,...enrollmentPayload}=payload;
+  const templateRow=careplanTemplateId===null ? undefined : choosePublished(catalog.filter(row=>
+    careplanTemplateId===undefined ? row.body.key===selected.body.careplan_template_key : row.id===careplanTemplateId
+  ),"careplan_template",program);
+  if(careplanTemplateId!=null&&!templateRow) throw new AppError(409,"This care-plan starter is no longer available for this program. Refresh and choose again.");
+  const template=templateRow?careplanTemplateDefaults(templateRow.body):null;
+  const enrollment=await addRecord(s,"enrollments",{title:`${program} enrollment`,patientId:p.id,program,status:"active",metadata:{...enrollmentPayload,consent:true,rulepackVersion:selected.body.version,rulepackId:selected.id,activatedBy:actor.name}},actor);
   const consentMethod=z.enum(["verbal","written","electronic"]).parse(payload.consentMethod??"verbal");
   await addRecord(s,"consents",{title:`${program} program consent`,patientId:p.id,program,status:"captured",description:selected.body.consent_text,metadata:{method:consentMethod,captureMode:"staff_attestation",textVersion:selected.body.version,consentTypes:["program",...(payload.deviceSharing===true?["device_sharing"]:[])],capturedBy:actor.name,capturedById:actor.id,capturedAt:now(),enrollmentId:enrollment.id}},actor);
-  const templateRow=choosePublished(catalog.filter(row=>row.body.key===selected.body.careplan_template_key),"careplan_template",program);
-  const template=templateRow?CareplanTemplateSchema.parse(templateRow.body):null;
-  await addRecord(s,"careplans",{title:`${program} care plan`,patientId:p.id,program,status:"draft",description:template?.description??"",metadata:{...template?.sections,schemaVersion:2,version:1,reviewDays:template?.sections.reviewDays??30,enrollmentId:enrollment.id,problems:p.conditions,medications:p.medications,...(payload.conditionDurationMonths?{qualifyingConditionMonths:Number(payload.conditionDurationMonths),qualifyingCondition:String(payload.condition??p.conditions[0]??"")}:{}),...(template?{items:template.items,templateId:templateRow!.id,templateVersion:templateRow!.version}:{})}},actor);
+  await addRecord(s,"careplans",{title:template?.title??`${program} care plan`,patientId:p.id,program,status:"draft",description:"",metadata:{...template?.fields,schemaVersion:2,version:1,reviewDays:template?.fields.reviewDays??30,enrollmentId:enrollment.id,problems:p.conditions,medications:p.medications,...(payload.conditionDurationMonths?{qualifyingConditionMonths:Number(payload.conditionDurationMonths),qualifyingCondition:String(payload.condition??p.conditions[0]??"")}:{}),...(template&&templateRow?{items:template.items,...careplanTemplateOrigin(templateRow)}:{})}},actor);
   return enrollment;
 }
 

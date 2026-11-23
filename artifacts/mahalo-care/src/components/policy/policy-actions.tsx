@@ -74,7 +74,7 @@ function ReasonAction({ p, kind }: { p: ProgramPolicy; kind: "publish" | "retire
   const [reason, setReason] = useState(""); const [errs, setErrs] = useState<string[]>([]);
   const isRule = p.kind === "rulepack" || p.kind === "payer_override";
   const desc = kind === "publish"
-    ? isRule ? "Applies to new enrollments only. Existing enrollments stay pinned to the version they started with." : "Becomes selectable for new enrollments and notes. Existing records keep the version they used."
+    ? isRule ? "Applies to new enrollments only. Existing enrollments stay pinned to the version they started with." : p.kind === "careplan_template" ? "Once effective, this version can start a plan at enrollment or fill blank fields in an unsigned chart draft. Signed plans do not change." : "Once effective, this version can be selected while drafting a note. Existing signed notes do not change."
     : "Stops offering this version for new work. Enrollments and records that already use it keep it for history.";
   return (
     <ActionDialog

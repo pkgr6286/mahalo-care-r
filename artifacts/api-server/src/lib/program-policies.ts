@@ -7,6 +7,7 @@ import {RulepackSchema,PolicyInputSchema,CareplanTemplateSchema,NoteTemplateSche
 import {allRecords,id,writeAudit,type Actor,type Store} from "./store";
 import {planItems} from "./task-schedules";
 import {clinicalPolicy} from "./datasets";
+import {clinicalStarters} from "./clinical-starters";
 
 export const policyHash=(body:unknown):string=>{
   const canonical=(value:unknown):unknown=>Array.isArray(value)?value.map(canonical):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,canonical(v)])):value;
@@ -20,10 +21,20 @@ export function policyView(row:ProgramPolicyRow) {
   return {...row,createdAt:row.createdAt.toISOString(),updatedAt:row.updatedAt.toISOString(),reviewedAt:row.reviewedAt?.toISOString()??null,publishedAt:row.publishedAt?.toISOString()??null,retiredAt:row.retiredAt?.toISOString()??null,immutable:row.status!=="draft",fingerprint:policyHash(row.body),provisional:true};
 }
 export function bundledPolicyViews() {
-  return ["RPM","RTM","CCM","PCM","BHI"].map(program=>{
+  const rulepacks = ["RPM","RTM","CCM","PCM","BHI"].map(program=>{
     const body=bundledRulepack(program);
     return {id:bundledPolicyId(program),kind:"rulepack",program,version:body.version,payer:"",effectiveFrom:body.effective_from,status:"bundled",body,sourceRef:"Supplied specification / existing demonstration thresholds / VERIFY",reviewNote:"Bundled demonstration data, not clinically or CMS approved.",createdBy:"system",reviewedBy:null,reviewedAt:null,publishedAt:null,createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z",immutable:true,fingerprint:policyHash(body),provisional:true};
   });
+  const templates = clinicalStarters.map(({kind,program,body})=>({
+    id:`bundled:${kind}:${body.key}:v1`,kind,program,body,
+    version:`${body.key}-starter-1`,payer:"",effectiveFrom:"2026-01-01",status:"bundled",
+    sourceRef:"Mahalo clinical documentation starter; adapt against the practice’s own protocol.",
+    reviewNote:"Not clinically reviewed for your practice. Copy, review and publish before use.",
+    createdBy:"system",reviewedBy:null,reviewedAt:null,publishedAt:null,
+    createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z",
+    immutable:true,fingerprint:policyHash(body),provisional:true,
+  }));
+  return [...rulepacks,...templates];
 }
 export async function policyCatalog(s:Store) {return s.select().from(programPolicies).where(clinicalPolicy);}
 export function choosePublished(rows:ProgramPolicyRow[],kind:string,program:string,asOf=dateNow(),payer="") {
