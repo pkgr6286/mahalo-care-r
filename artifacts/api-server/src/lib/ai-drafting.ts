@@ -6,6 +6,7 @@ import { addRecord, getPatientRow, allRecords, writeAudit, type Actor } from "./
 import { AppError } from "./errors";
 import type { Action } from "./actions";
 import {buildNumericEvidence,assessNumericText} from "./ai-quality";
+import { getOpenAIClient } from "./openai-client";
 
 const limiter=pLimit(2), lastRequest=new Map<string,number>();
 const resultSchema=z.object({text:z.string().min(1).max(18000),reviewWarnings:z.array(z.string()).max(15)});
@@ -15,6 +16,7 @@ export function isLiveDraft(a:Action) {return capabilities.has(a.action)&&a.payl
 export async function generateLiveDraft(actor:Actor,a:Action) {
   if(process.env.DATA_CLASS&&process.env.DATA_CLASS!=="synthetic") throw new AppError(403,"This AI adapter is restricted to synthetic development data");
   if(a.payload?.syntheticConfirmed!==true) throw new AppError(400,"Confirm that the chart contains synthetic demo data only");
+  const openai = getOpenAIClient();
   if(limiter.pendingCount>=6) throw new AppError(503,"AI drafting is busy. Retry later; no draft or clinical record has been created.");
   if(Date.now()-(lastRequest.get(actor.id)||0)<10000) throw new AppError(429,"Wait ten seconds between live AI requests");
   lastRequest.set(actor.id,Date.now());
@@ -42,7 +44,6 @@ export async function generateLiveDraft(actor:Actor,a:Action) {
   const prompt=JSON.stringify({capability:a.action,program:a.program||null,context});
   const requestHash=createHash("sha256").update(instructions+prompt).digest("hex"),started=Date.now();
   try {
-    const {openai}=await import("@workspace/integrations-openai-ai-server");
     const response=await limiter(()=>openai.chat.completions.create({
       model:"gpt-5.4-mini",max_completion_tokens:8192,
       messages:[{role:"system",content:instructions},{role:"user",content:prompt}],
@@ -56,7 +57,7 @@ export async function generateLiveDraft(actor:Actor,a:Action) {
     const numericCheck=assessNumericText(parsed.text,numericEvidence);
     return db.transaction(async s=>addRecord(s,"drafts",{
       title:`${a.action} · AI draft`,patientId:patient.id,program:a.program,status:"pending",description:parsed.text,
-      metadata:{capability:a.action,provider:"replit-openai",model:response.model,promptVersion:"synthetic-drafting.2",sourceIds:sources.map(r=>r.id),sourceSnapshot:context,numericEvidence,numericCheck,requestHash,responseHash:createHash("sha256").update(content).digest("hex"),reviewRequired:true,reviewWarnings:[...parsed.reviewWarnings,"Bounded synthetic context only; clinician review is required. Source quantity checks do not establish clinical correctness.",...(numericCheck.unsupported.length?["Some recognized numeric claims do not match the frozen sources. Edit them or document an explicit human review exception."]:[])],usage:response.usage||{},generationMs:Date.now()-started,synthetic:true},
+      metadata:{capability:a.action,provider:"openai",model:response.model,promptVersion:"synthetic-drafting.2",sourceIds:sources.map(r=>r.id),sourceSnapshot:context,numericEvidence,numericCheck,requestHash,responseHash:createHash("sha256").update(content).digest("hex"),reviewRequired:true,reviewWarnings:[...parsed.reviewWarnings,"Bounded synthetic context only; clinician review is required. Source quantity checks do not establish clinical correctness.",...(numericCheck.unsupported.length?["Some recognized numeric claims do not match the frozen sources. Edit them or document an explicit human review exception."]:[])],usage:response.usage||{},generationMs:Date.now()-started,synthetic:true},
     },actor));
   } catch {
     await writeAudit(db,actor,"ai_draft_failed","practice",patient.id,{capability:a.action,requestHash});

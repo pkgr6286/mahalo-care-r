@@ -52,8 +52,9 @@ Store `DATABASE_URL` and a new, sufficiently random `SESSION_SECRET` in Secret M
 | `PORT` | supplied by Cloud Run |
 | `DATABASE_URL` | private secret using the approved Cloud SQL connectivity |
 | `SESSION_SECRET` | private secret |
+| `OPENAI_API_KEY` | private secret; required only for live AI drafting |
 
-The managed Replit AI proxy must not be assumed to work outside Replit. Deterministic drafting starts without AI keys. Configure and qualify an approved external AI adapter separately before enabling live drafting on GCP; do not copy a Replit proxy credential into a different hosting environment.
+Live drafting calls `https://api.openai.com/v1` directly using `OPENAI_API_KEY` and the `gpt-5.4-mini` model. Supply the key through Secret Manager on GCP or server-side Secrets on Replit; never put it in browser variables or source control. The key's OpenAI project must have billing and model access enabled. No hosted AI proxy credentials are used. Deterministic drafting and application startup work without an AI key; live drafting returns an explicit configuration error until the key is supplied. Synthetic-data restrictions and clinician review still apply.
 
 For Cloud SQL Unix sockets, attach the Cloud SQL instance to the service and use the documented `/cloudsql/PROJECT:REGION:INSTANCE` socket host. Use the supported Cloud SQL connector/private connectivity approach if choosing a different topology. Never place a database password directly in a command example or a public URL.
 

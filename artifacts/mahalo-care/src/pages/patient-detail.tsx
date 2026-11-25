@@ -703,7 +703,7 @@ function AssistChooser({ p }: { p: Patient }) {
           )}
           {live && (
             <div className="space-y-2 rounded-lg border border-[hsl(38_80%_75%)] bg-[hsl(38_95%_96%)] p-3 text-xs text-[hsl(30_70%_25%)]" data-testid="notice-live-ai">
-              <p>Uses Replit AI Integrations for OpenAI. No API key needed; usage is billed to your Replit credits. Never send real patient data.</p>
+              <p>Uses OpenAI directly with your practice’s server-side API key. Usage is billed to your OpenAI account. Never send real patient data.</p>
               <label className="flex items-start gap-2 font-medium"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="checkbox-synthetic-chart" />I confirm this chart is synthetic and contains no real patient information.</label>
             </div>
           )}

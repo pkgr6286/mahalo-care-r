@@ -48,7 +48,7 @@ Use the patient account to demonstrate actual scope enforcement, not just the st
 - Secure in-app messages and interaction history.
 - Explicit simulated EHR, video and outbound notification adapters; console notification outbox.
 - Configuration management, configuration JSON export/import, patient CSV validation/import and CSV/XLSX data exports.
-- Optional OpenAI drafting through Replit AI Integrations, plus deterministic test mode; source IDs, prompt version, usage, review warnings and acceptance trail.
+- Optional drafting through OpenAI directly using the server-side `OPENAI_API_KEY`, plus deterministic test mode; source IDs, prompt version, usage, review warnings and acceptance trail. Live usage is billed to the key owner's OpenAI account and remains restricted to synthetic data.
 
 ## Run and verify locally
 
