@@ -197,3 +197,31 @@ mtime_ms = 1795009323379
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/327b01cf-c193-4729-8b7a-6637da439fbd/cf212ad6-348d-4e65-b2a5-93d5ba197400"
 storage_version_token = "1795009367560079"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "c-ZPPdXMumN3M1hbie6Nk"
+uri = "file://generated-artifacts/care-programs/MAHALO-CARE-PROGRAMS-AND-BILLING-2026.pdf"
+type = "pdf"
+title = "Illustrated Care Programs & Billing Guide · 2026"
+description = "28-page Mahalo-branded PDF covering eight programs, role checklists, eligibility, code families, worked examples and combination rules."
+logical_id = "0c2f7d47-da89-4fb1-8fff-49c630630bfb"
+content_hash = "sha256:d6359dcc52a3a7810dfd3a988471a051eb7c873cb8d33c931e989c4a531d8cb7"
+size = 1100882
+mtime_ms = 1795649169722
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/0c2f7d47-da89-4fb1-8fff-49c630630bfb/f7da7a5e-079e-4394-b947-19f5d711b484"
+storage_version_token = "1795649216055695"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "6CIHZi5Ww_6TYJcx9x9Dk"
+uri = "file://generated-artifacts/care-programs/MAHALO-CARE-PROGRAMS-AND-BILLING-2026.html"
+type = "html"
+title = "Interactive reading edition · Care Programs & Billing"
+description = "Self-contained, mobile-friendly HTML with embedded artwork and fonts, linked contents and Print / Save PDF. Download and open in a browser; no login or internet required."
+logical_id = "90b4fb8b-0e95-4601-b00a-7d2f86b6651f"
+content_hash = "sha256:d620573080ce27d6ed50bd2e2a4933cf547fe26241b8c1803c6e87b2efca5f61"
+size = 427159
+mtime_ms = 1795649164746
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/90b4fb8b-0e95-4601-b00a-7d2f86b6651f/1261ff66-4ca0-49a0-80b5-a6f9356c603c"
+storage_version_token = "1795649217335342"
+content_type = "text/html"
