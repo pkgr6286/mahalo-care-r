@@ -7,6 +7,7 @@ import { Btn, Field, Pill, inputCls } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
 import { errMsg, mArr, mStr } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { aiProviderLabel } from "@/lib/ai-provider";
 
 export function draftEffect(d: CareRecord) {
   const k = (mStr(d, "capability") || mStr(d, "action") || mStr(d, "draftType") || mStr(d, "type")).toLowerCase();
@@ -75,7 +76,7 @@ export function DraftReviewDialog({ d, onClose }: { d: CareRecord; onClose: () =
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           <span>{mArr(d, "sourceIds").length} source records</span>
           {mStr(d, "promptVersion") && <span>Prompt {mStr(d, "promptVersion")}</span>}
-          <span>{mStr(d, "provider") || "deterministic"}{mStr(d, "model") ? " · " + mStr(d, "model") : ""}</span>
+          <span>{aiProviderLabel(mStr(d, "provider"))}{mStr(d, "model") ? " · " + mStr(d, "model") : ""}</span>
           {frozen && <span>Original draft check: {frozen.status.replace(/_/g, " ")}</span>}
         </div>
         <Field label="Reviewed text" hint={text !== original ? "Edited. The generated original is kept unchanged." : "Unedited generated text."}>

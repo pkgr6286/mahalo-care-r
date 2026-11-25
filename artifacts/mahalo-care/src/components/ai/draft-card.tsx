@@ -5,6 +5,7 @@ import { Btn, Pill, SimLabel, StatusPill } from "@/components/kit";
 import { usePermission } from "@/components/access";
 import { fmtDateTime, mArr, mNum, mStr } from "@/lib/api";
 import { DraftReviewDialog, RejectDraftDialog, draftEffect } from "./draft-review-dialog";
+import { aiProviderLabel } from "@/lib/ai-provider";
 
 export function DraftCard({ d }: { d: CareRecord }) {
   const { allow } = usePermission();
@@ -23,7 +24,7 @@ export function DraftCard({ d }: { d: CareRecord }) {
     <div className={"mb-3 rounded-lg border p-3 last:mb-0 " + (decided ? "border-border bg-card" : "border-dashed border-primary/30 bg-accent/40")} data-testid={"card-draft-" + d.id}>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-sm font-medium">{d.title}</span>
-        {isLive ? <Pill tone="indigo">{provider}{mStr(d, "model") ? " · " + mStr(d, "model") : ""}</Pill> : <SimLabel text="Deterministic" />}
+        {isLive ? <Pill tone="indigo">{aiProviderLabel(provider)}{mStr(d, "model") ? " · " + mStr(d, "model") : ""}</Pill> : <SimLabel text="Deterministic" />}
         {decided && <StatusPill value={d.status} />}
       </div>
       <p className="mt-1 whitespace-pre-wrap text-xs text-foreground/80">{d.description}</p>

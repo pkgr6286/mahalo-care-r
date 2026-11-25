@@ -684,7 +684,7 @@ function AssistChooser({ p }: { p: Patient }) {
             <DialogDescription>Every result is a pending draft that a clinician must accept or reject. Nothing is signed, sent or committed automatically.</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/40 p-1" role="radiogroup">
-            {([["deterministic", "Deterministic test", "Template, no external call"], ["live", "Live AI", "OpenAI via Replit"]] as const).map(([v, l, d]) => (
+            {([["deterministic", "Deterministic test", "Template, no external call"], ["live", "Live AI", "OpenAI direct"]] as const).map(([v, l, d]) => (
               <button key={v} type="button" onClick={() => { setDriver(v); setConfirmed(false); }} className={cn("rounded-md px-3 py-1.5 text-left", driver === v ? "bg-card shadow-sm ring-1 ring-border" : "text-muted-foreground")} data-testid={`button-driver-${v}`}>
                 <span className="block text-sm font-medium">{l}</span><span className="text-[11px] text-muted-foreground">{d}</span>
               </button>
