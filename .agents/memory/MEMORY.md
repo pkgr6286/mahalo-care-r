@@ -1,3 +1,4 @@
+- [Clinical AI usefulness](clinical-ai-usefulness.md) — provider success is not clinical usefulness; keep concise program-relevant drafts separate from technical evidence.
 - [Direct OpenAI ownership](direct-openai.md) — use the customer's own OpenAI key, not Replit AI proxy credentials.
 - [Generic JSX compatibility](generic-jsx-compatibility.md) — preview instrumentation can break explicit JSX type arguments even when TypeScript passes.
 - [PDF brand-font verification](pdf-brand-fonts.md) — browser font support and a minimal PDF test do not prove composite-glyph PDF embedding works.

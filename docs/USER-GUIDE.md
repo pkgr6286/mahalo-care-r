@@ -551,11 +551,16 @@ The system prevents overlapping staff intervals and locks relevant evidence in c
 
 ### Optional AI drafting
 
-1. Choose the relevant assist/draft action and review its source context.
-2. Deterministic mode does not call an external model. If explicitly using live AI, follow the synthetic-data confirmation and deployment restrictions.
-3. Read every sentence, verify patient facts and correct errors.
-4. Accept or reject the draft. Acceptance is not a clinical signature.
-5. Sign a note only after normal professional review. Suggested time is not automatically committed as care time.
+1. Open the patient's **Notes** tab and choose **Assist**.
+2. Select **Summarize recent care**, **Draft a progress note**, **Draft a patient message**, **Explain priority**, or **Review time documentation**.
+3. Choose the program and a **7, 30 or 90 day** review window. Live drafting supports RPM, RTM, CCM, PCM and BHI; CoCM context is included only for a documented CoCM enrollment within BHI. **All programs** combines relevant chart evidence. Older signed plans and unresolved concerns may be retained and remain dated; the selected evidence is not the complete chart.
+4. **Deterministic test** uses predefined text, not an external model or the live context-selection logic. For actual AI drafting select **Live AI**, confirm synthetic data only, and generate. A server-side OpenAI key is required; usage is charged to the key owner's OpenAI account. Do not send real patient data. The live action has a visible ten-second cooldown.
+5. The generated draft opens in the review workspace. Read and edit the clinical text. Expand **Sources used**, then the individual source excerpts, to compare the wording with the saved evidence. Source references and technical details are separate from the note text. A source excerpt may be truncated; consult the underlying chart when needed.
+6. Select **Check current text**. This checks recognized numeric quantities against frozen evidence, not clinical correctness or every factual claim. Editing the text requires another check and renewed review confirmation. Correct unsupported quantities, or individually verify them and document the required human-verification reason.
+7. Confirm your review and use the clearly labelled action. A summary or progress-note acceptance creates an **unsigned note**; sign it separately after normal professional review. **Send message now sends the approved text to the patient's secure portal immediately**. Priority and time-documentation reviews record the review decision only; they do not change the queue or log minutes. Existing committed time must not be entered again.
+8. Reject an unsuitable draft with a reason. Original generated text and review decisions remain retained. Older drafts are not rewritten automatically; generate a new draft to use the improved format.
+
+The assistant does not establish a new diagnosis, prescribe treatment, determine reimbursement, sign clinical documents or independently verify clinical accuracy. If there is insufficient recent evidence, the draft should identify the gap rather than invent an encounter, improvement or completed care.
 
 ## 17. Messages, outreach, EHR context and appointments
 

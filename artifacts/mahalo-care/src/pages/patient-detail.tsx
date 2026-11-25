@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { TrendPanel } from "@/components/trend-chart";
 import {
-  useGetPatient, useListRecords, useUpdatePatient, getListRecordsQueryKey,
+  useGetPatient, useListRecords, useUpdatePatient, getListRecordsQueryKey, usePerformAction,
   type CareRecord, type Patient,
 } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,6 +20,7 @@ import { AdvancedDetails, KV, Pager, ShowMore, usePaged, useShowMore } from "@/c
 import { DocButton } from "@/components/doc-viewer";
 import { DraftLifecycle } from "@/components/draft-lifecycle";
 import { DraftCard } from "@/components/ai/draft-card";
+import { DraftReviewDialog } from "@/components/ai/draft-review-dialog";
 import { PatientAttachments } from "@/components/attachments/patient-attachments";
 import { CarePlansSection } from "@/components/careplan-editor";
 import { EhrTab } from "@/components/ehr-context";
@@ -48,7 +49,7 @@ export default function PatientDetailPage() {
       <Link href="/patients" className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" data-testid="link-back"><ArrowLeft className="h-3.5 w-3.5" />Patients</Link>
       <PatientHeader p={p} records={records} />
       <Tabs
-        className="mt-5"
+        className="mt-5 max-w-full"
         value={tab}
         onChange={setTab}
         tabs={[
@@ -66,7 +67,7 @@ export default function PatientDetailPage() {
           { id: "files", label: "Files" },
         ]}
       />
-      <div className="mt-5" key={tab}>
+      <div className="mt-5 min-w-0" key={tab}>
         {tab === "overview" && <Overview p={p} records={records} go={setTab} />}
         {tab === "profile" && <ClinicalProfileTab patientId={p.id} />}
         {tab === "timeline" && <Timeline records={records} />}
@@ -496,15 +497,19 @@ function NotesTab({ p, notes, drafts }: { p: Patient; notes: CareRecord[]; draft
   const pendingDrafts = drafts.filter((d) => !["accepted", "rejected"].includes(d.status));
   const sortedNotes = useMemo(() => [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [notes]);
   const notePage = usePaged(sortedNotes, 8);
+  const sortedPending = useMemo(() => [...pendingDrafts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [drafts]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reviewedDrafts = useMemo(() => drafts.filter((d) => ["accepted", "rejected"].includes(d.status)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), [drafts]);
+  const draftPage = usePaged(sortedPending, 3);
+  const reviewedPage = usePaged(reviewedDrafts, 5);
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-      <div className="space-y-3">
-        <div className="flex justify-end gap-2">
-          {allow("clinical.write") && <AssistChooser p={p} />}
+    <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-3">
+        <div className="flex flex-wrap justify-end gap-2">
+          {allow("clinical.write") && <AssistChooser key={p.id} p={p} />}
           {allow("clinical.write") && <Btn variant="primary" onClick={dlg.create} data-testid="button-new-note"><Plus className="h-4 w-4" />New note</Btn>}
         </div>
         {!notes.length ? <EmptyState icon={<FileText className="h-4 w-4" />} title="No notes yet" desc="Progress notes, care plan reviews and addenda appear here once written." /> : notePage.slice.map((n) => (
-          <Panel key={n.id} title={<span className="flex items-center gap-2">{n.title}<ProgramTag p={n.program} /><StatusPill value={n.status} /></span>} sub={`${n.assignee ?? "Care team"} · ${fmtDateTime(n.date ?? n.createdAt)}`}
+          <Panel key={n.id} className="min-w-0 [&>header]:flex-wrap [&>header>div:last-child]:flex-wrap" title={<span className="flex flex-wrap items-center gap-2">{n.title}<ProgramTag p={n.program} /><StatusPill value={n.status} /></span>} sub={`${n.assignee ?? "Care team"} · ${fmtDateTime(n.date ?? n.createdAt)}`}
             action={<>
               <DraftLifecycle r={n} />
               {allow("clinical.write") && n.status !== "cancelled" && <Btn size="sm" onClick={() => dlg.edit(n)} data-testid={`button-edit-note-${n.id}`}><Pencil className="h-3.5 w-3.5" />{n.status==="signed"?"Addendum":"Edit"}</Btn>}
@@ -517,14 +522,16 @@ function NotesTab({ p, notes, drafts }: { p: Patient; notes: CareRecord[]; draft
         ))}
         <Pager {...notePage} noun="notes" className="rounded-lg border" testid="pager-notes" />
       </div>
-      <Panel title={<span className="flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-primary" />Drafts for review</span>} sub="Deterministic or live AI drafts. Nothing is filed, sent, signed or committed without a clinician.">
-        {pendingDrafts.length ? pendingDrafts.map((d) => (
+      <Panel className="min-w-0 self-start" title={<span className="flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-primary" />Drafts for review{pendingDrafts.length > 0 && <Pill tone="indigo">{pendingDrafts.length}</Pill>}</span>} sub="Nothing is filed, sent, signed or logged without a clinician.">
+        {pendingDrafts.length ? draftPage.slice.map((d) => (
           <DraftCard key={d.id} d={d} />
-        )) : <p className="text-xs text-muted-foreground">No drafts waiting.</p>}
-        {drafts.length > pendingDrafts.length && (
+        )) : <p className="text-xs text-muted-foreground" data-testid="text-no-drafts">No drafts waiting. Use Assist to prepare one.</p>}
+        {pendingDrafts.length > 3 && <Pager {...draftPage} noun="drafts" className="mt-2 rounded-lg border" testid="pager-drafts" />}
+        {reviewedDrafts.length > 0 && (
           <details className="mt-3 text-xs" data-testid="details-reviewed-drafts">
-            <summary className="cursor-pointer text-muted-foreground">Reviewed drafts ({drafts.length - pendingDrafts.length})</summary>
-            <div className="mt-2">{drafts.filter((d) => !pendingDrafts.includes(d)).map((d) => <DraftCard key={d.id} d={d} />)}</div>
+            <summary className="cursor-pointer text-muted-foreground">Reviewed drafts ({reviewedDrafts.length})</summary>
+            <div className="mt-2">{reviewedPage.slice.map((d) => <DraftCard key={d.id} d={d} />)}</div>
+            {reviewedDrafts.length > 5 && <Pager {...reviewedPage} noun="reviewed" className="mt-2 rounded-lg border" testid="pager-reviewed-drafts" />}
           </details>
         )}
       </Panel>
@@ -657,63 +664,128 @@ function MessagesTab({ p, messages, interactions }: { p: Patient; messages: Care
 }
 
 /* ---------------- Governed assist ---------------- */
-const ASSIST: { action: "draftSummary" | "draftNote" | "draftMessage" | "prioritizeQueue" | "suggestTime"; label: string; desc: string; program: boolean }[] = [
-  { action: "draftSummary", label: "Summarize recent care", desc: "Draft summary of readings, notes and contact.", program: false },
-  { action: "draftNote", label: "Draft a progress note", desc: "Draft note text for the selected program.", program: true },
-  { action: "draftMessage", label: "Draft a patient message", desc: "Draft outreach text for review before sending.", program: true },
-  { action: "prioritizeQueue", label: "Explain priority", desc: "Rank this patient's open work with stated reasons.", program: true },
-  { action: "suggestTime", label: "Suggest time entries", desc: "Propose time from documented activity; nothing is committed.", program: true },
+type AssistAction = "draftSummary" | "draftNote" | "draftMessage" | "prioritizeQueue" | "suggestTime";
+const ASSIST: { action: AssistAction; label: string; desc: string }[] = [
+  { action: "draftSummary", label: "Summarize recent care", desc: "Readings, notes and contact in the chosen window." },
+  { action: "draftNote", label: "Draft a progress note", desc: "Headed note text for the selected program." },
+  { action: "draftMessage", label: "Draft a patient message", desc: "Outreach text you review before sending." },
+  { action: "prioritizeQueue", label: "Explain priority", desc: "This patient's open work, ranked with reasons." },
+  { action: "suggestTime", label: "Review time documentation", desc: "Checks documented activity against recorded time. Existing time is not logged twice; no minutes are proposed or logged." },
 ];
+const LOOKBACK = [7, 30, 90] as const;
+const COOLDOWN_MS = 10_000;
+const COOLDOWN_KEY = "mahalo.assist.liveCooldownUntil";
+function readCooldown() {
+  try { const v = Number(sessionStorage.getItem(COOLDOWN_KEY)); return Number.isFinite(v) && v > Date.now() ? v : 0; } catch { return 0; }
+}
 function AssistChooser({ p }: { p: Patient }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const m = usePerformAction();
   const [open, setOpen] = useState(false);
-  const [choice, setChoice] = useState<(typeof ASSIST)[number]["action"]>("draftSummary");
+  const [choice, setChoice] = useState<AssistAction>("draftSummary");
   const [program, setProgram] = useState(p.programs[0] ?? "");
-  const [result, setResult] = useState<string | null>(null);
+  const [days, setDays] = useState<(typeof LOOKBACK)[number]>(30);
   const [driver, setDriver] = useState<"deterministic" | "live">("deterministic");
   const [confirmed, setConfirmed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [review, setReview] = useState<CareRecord | null>(null);
+  const [until, setUntil] = useState(() => readCooldown());
+  const [now, setNow] = useState(() => Date.now());
+  const inflight = useRef(false);
   const live = driver === "live";
-  const { run, pending } = useAction();
-  const c = ASSIST.find((a) => a.action === choice)!;
+  const remaining = live ? Math.max(0, Math.ceil((until - now) / 1000)) : 0;
+
+  useEffect(() => {
+    if (until <= Date.now()) return;
+    const t = setInterval(() => { const n = Date.now(); setNow(n); if (n >= until) clearInterval(t); }, 250);
+    return () => clearInterval(t);
+  }, [until]);
+
+  const pending = m.isPending || inflight.current;
+  const run = () => {
+    if (inflight.current || m.isPending || remaining > 0 || (live && !confirmed)) return;
+    inflight.current = true;
+    setError(null);
+    if (live) {
+      const u = Date.now() + COOLDOWN_MS;
+      setUntil(u); setNow(Date.now());
+      try { sessionStorage.setItem(COOLDOWN_KEY, String(u)); } catch { /* storage unavailable */ }
+    }
+    m.mutate(
+      { data: { action: choice, patientId: p.id, ...(program ? { program } : {}), payload: { lookbackDays: days, ...(live ? { driver: "live", syntheticConfirmed: true } : {}) } } },
+      {
+        onSuccess: (r) => {
+          inflight.current = false;
+          qc.invalidateQueries();
+          if (!r.success) { setError(r.message || "The draft was not generated."); return; }
+          const rec = r.record ?? r.records?.[0] ?? null;
+          setError(null);
+          setOpen(false);
+          if (rec) setReview(rec);
+          else toast({ title: "Draft generated", description: r.message });
+        },
+        onError: (e) => { inflight.current = false; setError(errMsg(e)); },
+      },
+    );
+  };
+
   return (
     <>
-      <Btn onClick={() => { setResult(null); setOpen(true); }} data-testid="button-assist"><Sparkles className="h-3.5 w-3.5" />Assist</Btn>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
+      <Btn onClick={() => { setError(null); setUntil(Math.max(readCooldown(), until > Date.now() ? until : 0)); setNow(Date.now()); setOpen(true); }} data-testid="button-assist"><Sparkles className="h-3.5 w-3.5" />Assist</Btn>
+      <Dialog open={open} onOpenChange={(o) => { if (!pending) { setOpen(o); if (!o) setError(null); } }}>
+        <DialogContent className="max-h-[92dvh] max-w-xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">Governed assist {live ? <Pill tone="indigo">Live AI</Pill> : <SimLabel text="Deterministic test" />}</DialogTitle>
-            <DialogDescription>Every result is a pending draft that a clinician must accept or reject. Nothing is signed, sent or committed automatically.</DialogDescription>
+            <DialogTitle className="flex items-center gap-2">Prepare a draft {live ? <Pill tone="indigo">Live AI</Pill> : <SimLabel text="Deterministic test" />}</DialogTitle>
+            <DialogDescription>The draft opens for your review. Nothing is signed, sent or logged automatically.</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/40 p-1" role="radiogroup">
             {([["deterministic", "Deterministic test", "Template, no external call"], ["live", "Live AI", "OpenAI direct"]] as const).map(([v, l, d]) => (
-              <button key={v} type="button" onClick={() => { setDriver(v); setConfirmed(false); }} className={cn("rounded-md px-3 py-1.5 text-left", driver === v ? "bg-card shadow-sm ring-1 ring-border" : "text-muted-foreground")} data-testid={`button-driver-${v}`}>
+              <button key={v} type="button" disabled={pending} onClick={() => { setDriver(v); setConfirmed(false); }} className={cn("rounded-md px-3 py-1.5 text-left", driver === v ? "bg-card shadow-sm ring-1 ring-border" : "text-muted-foreground")} data-testid={`button-driver-${v}`}>
                 <span className="block text-sm font-medium">{l}</span><span className="text-[11px] text-muted-foreground">{d}</span>
               </button>
             ))}
           </div>
-          <div className="space-y-1.5">
+          <div className="grid gap-1.5 sm:grid-cols-2">
             {ASSIST.map((a) => (
-              <label key={a.action} className={cn("flex cursor-pointer gap-3 rounded-lg border p-2.5", choice === a.action ? "border-primary bg-accent/50" : "border-border")}>
-                <input type="radio" className="mt-1 accent-[hsl(var(--primary))]" checked={choice === a.action} onChange={() => setChoice(a.action)} data-testid={`radio-assist-${a.action}`} />
+              <label key={a.action} className={cn("flex cursor-pointer gap-2.5 rounded-lg border p-2.5", choice === a.action ? "border-primary bg-accent/50" : "border-border", a.action === "draftSummary" && "sm:col-span-2")}>
+                <input type="radio" className="mt-1 accent-[hsl(var(--primary))]" disabled={pending} checked={choice === a.action} onChange={() => setChoice(a.action)} data-testid={`radio-assist-${a.action}`} />
                 <span><span className="block text-sm font-medium">{a.label}</span><span className="text-xs text-muted-foreground">{a.desc}</span></span>
               </label>
             ))}
           </div>
-          {c.program && (
-            <Field label="Program"><select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value)} data-testid="select-assist-program"><option value="">Any</option>{(p.programs.length ? p.programs : PROGRAMS).map((g) => <option key={g} value={g}>{g}</option>)}</select></Field>
-          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Program" hint={program === "BHI" ? "Includes CoCM pathway records." : undefined}>
+              <select className={inputCls} value={program} disabled={pending} onChange={(e) => setProgram(e.target.value)} data-testid="select-assist-program">
+                <option value="">All programs</option>
+                {(p.programs.length ? p.programs : PROGRAMS).map((g) => <option key={g} value={g}>{g === "BHI" ? "BHI / CoCM" : g}</option>)}
+              </select>
+            </Field>
+            <Field label="Look back">
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1" role="radiogroup" aria-label="Look back window">
+                {LOOKBACK.map((n) => (
+                  <button key={n} type="button" role="radio" aria-checked={days === n} disabled={pending} onClick={() => setDays(n)} className={cn("h-7 rounded-md text-sm", days === n ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground")} data-testid={`button-lookback-${n}`}>{n} days</button>
+                ))}
+              </div>
+            </Field>
+          </div>
           {live && (
             <div className="space-y-2 rounded-lg border border-[hsl(38_80%_75%)] bg-[hsl(38_95%_96%)] p-3 text-xs text-[hsl(30_70%_25%)]" data-testid="notice-live-ai">
-              <p>Uses OpenAI directly with your practice’s server-side API key. Usage is billed to your OpenAI account. Never send real patient data.</p>
-              <label className="flex items-start gap-2 font-medium"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="checkbox-synthetic-chart" />I confirm this chart is synthetic and contains no real patient information.</label>
+              <p>Uses OpenAI with your practice's server-side key, billed to that account. Never send real patient data.</p>
+              <label className="flex items-start gap-2 font-medium"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]" disabled={pending} checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="checkbox-synthetic-chart" />I confirm this chart is synthetic and contains no real patient information.</label>
             </div>
           )}
-          {result && <div className="rounded-md border border-dashed border-border bg-muted/40 p-3 text-xs" data-testid="text-assist-result">{result}</div>}
-          <DialogFooter>
-            <Btn variant="ghost" onClick={() => setOpen(false)}>Close</Btn>
-            <Btn variant="primary" disabled={pending || (live && !confirmed)} onClick={() => run({ action: choice, patientId: p.id, ...(c.program && program ? { program } : {}), ...(live ? { payload: { driver: "live", syntheticConfirmed: true } } : {}) }, (r) => setResult(r.message + (r.records?.length ? ` (${r.records.length} item${r.records.length === 1 ? "" : "s"} for review)` : "")))} data-testid="button-run-assist">{pending ? (live ? "Generating…" : "Running…") : live ? "Run live AI" : "Run"}</Btn>
+          {error && <div role="alert" className="rounded-lg border border-destructive/25 bg-[hsl(352_80%_98.5%)] px-3 py-2 text-xs text-destructive" data-testid="text-assist-error">{error} Your selections are kept; try again when ready.</div>}
+          <DialogFooter className="items-center">
+            {remaining > 0 && <span className="mr-auto text-[11px] text-muted-foreground" aria-live="polite" data-testid="text-assist-cooldown">Live AI available again in {remaining}s</span>}
+            <Btn variant="ghost" disabled={pending} onClick={() => { setOpen(false); setError(null); }}>Close</Btn>
+            <Btn variant="primary" disabled={pending || remaining > 0 || (live && !confirmed)} onClick={run} data-testid="button-run-assist">
+              {pending ? (live ? "Generating…" : "Preparing…") : remaining > 0 ? `Wait ${remaining}s` : live ? "Generate with live AI" : "Generate draft"}
+            </Btn>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {review && <DraftReviewDialog key={review.id} d={review} onClose={() => setReview(null)} />}
     </>
   );
 }

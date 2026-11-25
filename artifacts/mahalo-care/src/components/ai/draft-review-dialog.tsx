@@ -5,14 +5,14 @@ import { useCheckAiDraftText, usePerformAction, type AiNumericCheck, type CareRe
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Btn, Field, Pill, inputCls } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
-import { errMsg, mArr, mStr } from "@/lib/api";
+import { errMsg, mStr } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { aiProviderLabel } from "@/lib/ai-provider";
+import { EvidencePanel, ReviewNotice, TechnicalDetails } from "./draft-evidence";
 
 export function draftEffect(d: CareRecord) {
   const k = (mStr(d, "capability") || mStr(d, "action") || mStr(d, "draftType") || mStr(d, "type")).toLowerCase();
   if (k.includes("message")) return { label: "Review and send message", confirm: "Send message now", effect: "Sends this text to the patient's secure portal immediately. It cannot be unsent.", send: true };
-  if (k.includes("time")) return { label: "Record review", confirm: "Record review", effect: "Records that you reviewed this time suggestion. No minutes are logged; record time separately.", send: false };
+  if (k.includes("time")) return { label: "Record review", confirm: "Record review", effect: "Records that you reviewed this time documentation review. No minutes are logged and existing time is not logged again; record any new time separately.", send: false };
   if (k.includes("priorit")) return { label: "Record review", confirm: "Record review", effect: "Records that you reviewed this prioritization. No queue or clinical state changes.", send: false };
   return { label: "Review and create note", confirm: "Create unsigned note", effect: "Creates an unsigned draft note from the reviewed text. You still edit and sign it separately.", send: false };
 }
@@ -68,21 +68,20 @@ export function DraftReviewDialog({ d, onClose }: { d: CareRecord; onClose: () =
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92dvh] max-w-2xl overflow-y-auto">
+      <DialogContent className="max-h-[94dvh] w-[calc(100vw-1.5rem)] max-w-6xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{fx.label}</DialogTitle>
+          <DialogTitle>{fx.label}: {d.title}</DialogTitle>
           <DialogDescription>{fx.effect}</DialogDescription>
         </DialogHeader>
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-          <span>{mArr(d, "sourceIds").length} source records</span>
-          {mStr(d, "promptVersion") && <span>Prompt {mStr(d, "promptVersion")}</span>}
-          <span>{aiProviderLabel(mStr(d, "provider"))}{mStr(d, "model") ? " · " + mStr(d, "model") : ""}</span>
-          {frozen && <span>Original draft check: {frozen.status.replace(/_/g, " ")}</span>}
-        </div>
+        <ReviewNotice d={d} extra={frozen?.status === "unavailable" ? "This older draft has no frozen numeric evidence; check every number against the chart." : undefined} />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
         <Field label="Reviewed text" hint={text !== original ? "Edited. The generated original is kept unchanged." : "Unedited generated text."}>
-          <textarea ref={area} className={cn(inputCls, "h-56 resize-y whitespace-pre-wrap py-2 text-sm")} value={text} maxLength={18000} onChange={(e) => edit(e.target.value)} data-testid="input-draft-final" />
+          <textarea ref={area} className={cn(inputCls, "h-[52dvh] min-h-64 resize-y whitespace-pre-wrap py-2 text-sm leading-relaxed")} value={text} maxLength={18000} onChange={(e) => edit(e.target.value)} data-testid="input-draft-final" />
         </Field>
-
+        </div>
+        <div className="min-w-0 space-y-3">
+        <EvidencePanel d={d} defaultOpen />
         <section className="rounded-lg border border-border p-3" aria-live="polite" data-testid="panel-numeric-check">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold">Numeric source check</span>
@@ -115,6 +114,9 @@ export function DraftReviewDialog({ d, onClose }: { d: CareRecord; onClose: () =
             </div>
           )}
         </section>
+        <TechnicalDetails d={d} />
+        </div>
+        </div>
 
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1 accent-[hsl(var(--primary))]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} data-testid="check-draft-reviewed" />

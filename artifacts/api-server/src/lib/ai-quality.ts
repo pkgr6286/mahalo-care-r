@@ -1,6 +1,6 @@
 import type {RecordRow} from "@workspace/db";
 import {distance} from "fastest-levenshtein";
-type Source=Pick<RecordRow,"id"|"kind"|"status"|"value"|"unit"|"metadata">;
+type Source=Pick<RecordRow,"id"|"kind"|"status"|"value"|"unit"|"metadata">&Partial<Pick<RecordRow,"description">>;
 type Fact={kind:"quantity"|"blood_pressure"|"score"|"count";value:number;secondary?:number;unit:string;sourceIds:string[]};
 export type NumericEvidence={version:1;scope:string;facts:Fact[]};
 const unit=(s:string)=>{
@@ -31,6 +31,19 @@ export function buildNumericEvidence(records:Source[],medications:string[]=[]):N
   const times=records.filter(r=>r.kind==="time"&&r.status==="committed");
   const exceptions=records.filter(r=>r.kind==="exceptions"&&["open","acknowledged"].includes(r.status));
   for(const r of records) {
+    // Match literal quantities already recorded in narrative evidence too.
+    // This does not validate their clinical truth or authorize derived values.
+    if(r.description && (["exceptions","tasks","interactions"].includes(r.kind)
+      || ["notes","careplans"].includes(r.kind)&&r.status==="signed")) {
+      for(const f of claims(r.description)) facts.push({...f,sourceIds:[r.id]});
+    }
+    if(r.kind==="careplans"&&r.status==="signed") {
+      for(const key of ["goals","interventions","expectedOutcome","readingSchedule","monitoredParameters"]) {
+        const value=r.metadata[key];
+        const text=typeof value==="string"?value:Array.isArray(value)?value.filter(v=>typeof v==="string").join("; "):"";
+        for(const f of claims(text)) facts.push({...f,sourceIds:[r.id]});
+      }
+    }
     if((r.kind==="observations"&&r.metadata.valid!==false)||(r.kind==="time"&&["committed","stopped"].includes(r.status))||r.kind==="responses") {
       facts.push({kind:"quantity",value:r.value,unit:unit(r.unit),sourceIds:[r.id]});
       if(unit(r.unit)==="mmhg"&&typeof r.metadata.diastolic==="number") facts.push({kind:"blood_pressure",value:r.value,secondary:r.metadata.diastolic,unit:"mmhg",sourceIds:[r.id]},{kind:"quantity",value:r.metadata.diastolic,unit:"mmhg",sourceIds:[r.id]});
