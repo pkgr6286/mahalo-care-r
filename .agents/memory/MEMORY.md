@@ -15,3 +15,4 @@
 - [Spreadsheet library boundaries](spreadsheet-library-boundaries.md) — verify named-sheet return shapes and real Date/text cells; library typings alone can mislead.
 - [Groth customer requirements](groth-customer-requirements.md) — three priority care programs, stable billing home, platform-only staffing model and vendor-specific OmniMD onboarding.
 - [Billing safety and review](billing-safety-review.md) — preserve approved history while enforcing safety at approval; require clinical evidence rather than inferred eligibility.
+- [Production worker evidence](production-worker-evidence.md) — provider severity can hide warnings; a healthy heartbeat is not job-history or continuous-execution proof.

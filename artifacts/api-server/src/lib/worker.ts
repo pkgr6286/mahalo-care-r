@@ -15,6 +15,7 @@ import {notifyRuleMatch} from "./rule-notifications";
 import {refreshTimeReminders} from "./time-reminders";
 import {captureNotificationOutbox} from "./notification-outbox";
 import {queueDueSecurityReports,runScheduledSecurityReport} from "./security-report-schedule";
+import {backgroundErrorEvidence} from "./background-error";
 
 async function runJob(s:Store,kind:string,payload:Record<string,unknown>):Promise<Record<string,unknown>> {
   // Report retention owns its transaction; do not hold the clinical mutation lock across it.
@@ -93,7 +94,7 @@ export function startWorker(mode:"embedded"|"standalone"="embedded") {
     try {
       const value={seenAt:new Date().toISOString(),instanceId,mode};
       await db.insert(settings).values({id:"system.worker.heartbeat",value}).onConflictDoUpdate({target:settings.id,set:{value}});
-    } catch(error) {logger.warn({errorType:error instanceof Error?error.name:"unknown"},"Worker heartbeat could not be recorded");}
+    } catch(error) {logger.warn({operation:"worker_heartbeat",...backgroundErrorEvidence(error)},"Worker heartbeat could not be recorded");}
     finally{beatBusy=false;}
   };
   const heartbeatTimer=setInterval(()=>{heartbeat=pulse();},15000);heartbeatTimer.unref();
@@ -111,7 +112,7 @@ export function startWorker(mode:"embedded"|"standalone"="embedded") {
       await enqueueJob(db,"security_report_schedule",`security-schedule:${clock.slice(0,10)}`);
       for(let i=0;i<8&&!stopped;i++) if(!await processNextJob()) break;
     } catch(error) {
-      logger.error({errorType:error instanceof Error?error.name:"unknown"},"Background worker tick failed");
+      logger.error({operation:"worker_tick",...backgroundErrorEvidence(error)},"Background worker tick failed");
     } finally {busy=false;}
   };
   const timer=setInterval(()=>{current=tick();},config.WORKER_INTERVAL_MS);timer.unref();

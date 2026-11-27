@@ -143,6 +143,9 @@ These checks verify development/sandbox behavior, not production health,
 throughput, payer acceptance or the licensing/clinical validity of questionnaires.
 Published logs contained repeated worker-heartbeat warnings; their current
 production impact and cause were not investigated in this sandbox pass.
+The later [production-readiness investigation](GROTH-PRODUCTION-READINESS.md)
+confirmed healthy current samples but could not establish historical throughput
+or the warning's root cause; continuous unattended processing remains unqualified.
 
 Retained browser cases:
 

@@ -27,3 +27,12 @@ for active work before closing the database pool. The application bounds drainin
 at 25 seconds; a hosting platform may impose a shorter termination deadline.
 Exercise forced restarts and retry recovery in the approved staging environment.
 No cloud worker or additional paid resource was provisioned.
+
+## Published sandbox assessment
+
+See [Groth production-readiness assessment](GROTH-PRODUCTION-READINESS.md) for
+the dated November 27 investigation, verified heartbeat samples, inaccessible
+production queue-history evidence and the continuous-processing hosting gate.
+Current readiness is not historical throughput or a count of terminal failures.
+The diagnostic-only heartbeat/tick logging improvement described there is
+unpublished until a separately approved release.
