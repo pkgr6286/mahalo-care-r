@@ -13,3 +13,13 @@ Customer documents also need whole-document print-layout checks with the actual 
 **Why:** Dense code tables and source lists can extend into footers despite a correct page count and valid embedded fonts. Repeated inline copies of the official logo can also unnecessarily multiply an offline guide's size.
 
 **How to apply:** Check each page's content bounds against its footer in print media, then inspect representative rendered PDF pages and the narrow-screen HTML. Table row headers can determine row height even after cell padding is reduced. Reuse unchanged brand artwork once in shared embedded CSS where practical.
+
+Passing text, font and margin checks does not establish good pagination.
+
+**Why:** Large unbreakable phone figures can push a short tail of instructions
+onto a nearly empty page while every automated content check still passes.
+
+**How to apply:** Inspect whole-document contact sheets for sparse orphan pages
+as well as clipping. Keep phone figures with their instructions using an
+appropriate print layout; do not solve pagination simply by making all screens
+too small to read.

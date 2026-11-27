@@ -1,6 +1,6 @@
 # Mahalo Care — Customer user guide
 
-Groth Pain & Spine · Illustrated single-practice edition · 17 November 2026
+Groth Pain & Spine · Illustrated single-practice edition · 27 November 2026
 
 ## 1. Start here
 
@@ -14,9 +14,17 @@ This guide takes a practice from **no patient records** to a working care-manage
 
 Choose your role below, then follow the numbered steps in the relevant chapter. **Before you begin** identifies prerequisites; **You are done when** tells you what to check before moving on. Orange figure numbers connect the instructions to real application screens.
 
-All screenshots show fictional training records captured on 17 November 2026. They illustrate where to work, not patient facts to copy. A new practice starts by adding its own authorized roster; it does not need to load the illustrated patients. Counts, names, available controls and dates vary with your data, role and site.
+All screenshots show fictional training records captured on 27 November 2026 in development. They illustrate where to work, not patient facts to copy. A new practice starts by adding its own authorized roster; it does not need to load the illustrated patients. Counts, names, available controls and dates vary with your data, role and site.
 
 Use the clickable contents or search the PDF/HTML for the screen name. The PDF is designed for printing and training; the offline HTML lets you enlarge a screen image without depending on the application being online.
+
+### Groth's three priority journeys
+
+Start with **RTM for musculoskeletal pain/spine**, then **RPM for hypertension plus CCM for qualifying chronic conditions** on one chart. Groth supplies its own clinical team. Sample staff names and software roles do not represent clinical personnel employed or outsourced by Mahalo.
+
+The retained rehearsal cases are **MC-MWY8AZX8 (RTM)** and **MC-MWY8YBQU (RPM+CCM)**. They contain tested synthetic care evidence, not a complete billable month. The phone check-in pictures use Barbara Anderson's separate public RTM sample account; their captions say so. Other screens retain general setup examples such as Margaret Wilson. Do not present these different fictional people as one patient.
+
+**Development is not publication.** These captures and the new patient billing preview were verified in development. No publication or production database synchronization was performed for this guide. A published sandbox can contain older code or different records. Chapter 24 explains what remains blocked or unverified.
 
 ### Choose your route
 
@@ -186,6 +194,8 @@ A person does not receive the union of all their site roles. The selected site d
 
 ### Templates, questionnaires and learning
 
+:::screen groth-templates
+
 You do not have to fill every configuration tab before caring for a fictional first patient. Configure what the intended workflow actually uses.
 
 - Open **Policies and templates → Care plan templates** for nine included starters: three each for RTM, RPM and CCM. **Note templates** includes initiation and follow-up for each of those programs. **Admin → Templates** is a separate reference list.
@@ -195,6 +205,8 @@ You do not have to fill every configuration tab before caring for a fictional fi
 - **Admin → Instruments** is where authorized staff review questionnaire wording, source, scoring and permitted use. Do not activate licensed content you have not supplied or qualified.
 - **Admin → Learning** is for patient education or original app guidance. Save drafts, review clinical wording and source/use permissions, then activate only appropriate content.
 - **Admin → Rules** is for configuring clinical exception rules. Preview against suitable fictional cases before enabling a changed rule.
+
+Bundled starters travel with the application code. Practice-published versions and their clinical reviews are database records. Publishing the application is not permission to overwrite a production database or to treat an unreviewed starter as approved clinical content.
 
 **You are done when:** the clinical lead can identify the policy and reviewed content being used for each intended pathway. A populated baseline library is not evidence that the practice has approved it.
 
@@ -384,6 +396,22 @@ The server checks program conflicts and required evidence. If enrollment is reje
 9. Open the document/PDF and verify its contents.
 10. To change a signed plan, create a revision/new draft and sign that version. The original signed version remains preserved.
 
+### RTM: personalize the musculoskeletal pathway
+
+:::screen groth-rtm-plan
+
+For a lumbar-pain/home-exercise pathway, review the actual condition, patient priorities, functional goals, therapy activities, participation schedule and escalation instructions. A starter reduces repetitive typing; it does not prescribe exercises or attest to an assessment. Only include exercises appropriate for this patient's reviewed plan.
+
+The RTM example's signed plan and completed exercise task were retained from the tested journey. An empty reconciled medication list is allowed when accurate; record the reconciliation date rather than inventing a medication.
+
+### RPM and CCM: distinct plans on the same chart
+
+:::screen groth-combined-plans
+
+RPM needs the appropriate assigned monitoring device before signing. CCM requires clinician-owned qualification, not just two diagnosis labels: at least two chronic problems, expected duration of at least twelve months or until death, the patient's risk/management rationale, and initiating-visit or applicable-exception review. Complete those fields in the plan editor; missing evidence blocks signing or billing as applicable.
+
+The combined example has signed RPM and CCM plans and a retained RPM revision. Use the existing document/history controls to compare versions; do not edit an old signed plan in place. Plan completeness is not independent clinical eligibility, coverage or payer approval.
+
 **What becomes automatic:** the system materializes scheduled tasks from signed plan items over its scheduling horizon and runs background checks. You do not need to retype the same daily task or press Generate tasks each morning.
 
 **What remains clinical:** choosing appropriate goals, schedules and escalation instructions; reconciling medicines; discussing the plan; and signing the reviewed content.
@@ -435,6 +463,14 @@ Review the measurement type and units before interpreting a row. A separate syst
 8. Contact the care team to discuss stopping care, or use the available consent-withdrawal control.
 
 The responsive web workspace is included. A native app-store mobile application is not part of this release. This is not an emergency messaging service.
+
+### RTM exercises on the phone
+
+:::screen groth-phone-exercises
+
+Scheduled tasks from the signed plan appear in **Today**. **Exercises** is a separate screen for applicable exercise/learning material; this account currently shows learning only, not exercise-completion controls. Follow the care team's instructions. Record completion only when performed, and an available skip/barrier instead of claiming work that was not done.
+
+This picture uses Barbara's own fictional RTM patient account. To inspect the retained RTM rehearsal case without its private patient credentials, staff may use **Patient app**, select MRN MC-MWY8AZX8 and explicitly call it **Staff preview**. Staff preview is not a patient sign-in, and its actions can still change the selected chart. Do not submit answers or completions just to make a picture.
 
 ### Find and download your signed plan
 
@@ -521,6 +557,14 @@ An empty worklist may mean no item matches your current scope/filter—not that 
 
 For immediate danger, use your practice's emergency process. Do not wait for an app message or a background rule.
 
+### RTM exercise participation in the chart
+
+:::screen groth-rtm-participation
+
+Open **Timeline**, filter **Tasks**, and use **Load more** when the relevant completion is older. Match the saved task to the exercise and schedule in the signed RTM plan. Discuss missed work and barriers with the patient.
+
+This is **task-level participation history**, not a dedicated exercise-adherence graph. A recorded completion is a patient report; it does not prove correct technique, functional improvement, a validated outcome or staff time.
+
 In the CoCM registry, consultant reviews are professional assessments with credential/attestation requirements. A care-manager note or generic message is not a substitute for a qualified consultant review.
 
 ## 16. Document care, notes and time
@@ -549,6 +593,8 @@ In the CoCM registry, consultant reviews are professional assessments with crede
 
 The system prevents overlapping staff intervals and locks relevant evidence in closed periods. Merely opening a chart, sending a message, importing a roster or creating a simulated event does not prove billable care.
 
+The rehearsal examples retain only short actual timers: about **1.66 RTM minutes** and **0.63 CCM minutes**, not fabricated monthly minimums. Do not round these into qualifying thresholds or count the same work under another program.
+
 ### Optional AI drafting
 
 1. Open the patient's **Notes** tab and choose **Assist**.
@@ -575,6 +621,18 @@ The assistant does not establish a new diagnosis, prescribe treatment, determine
 5. Distinguish an attempted call from a completed live interaction. A secure message does not automatically meet a live two-way-contact requirement.
 6. Arrange and record the required follow-up.
 
+### Record contact without inventing a conversation
+
+:::screen groth-contact
+
+1. Under **Messages & EHR → Interactions**, choose **Record contact**.
+2. Select the enrolled program, phone/video method, outcome and actual past date/time.
+3. Enter a meaningful clinical summary or attempted-contact outcome.
+4. For a sandbox example, leave **Demonstration only** checked. It is excluded from actual live-contact evidence.
+5. Attest only to what genuinely occurred and save through the authorized workflow. Attributed contact records are append-only; do not turn a saved example into actual contact.
+
+No answer, voicemail, secure messages and demonstration entries cannot establish an actual completed live two-way contact. Recording contact does not dial anyone or create time. If no genuine qualifying contact occurred, leave that billing requirement unmet.
+
 Patient contact preferences and quiet hours affect captured outbound channels. In-app messages and staff alerts are separate from simulated email/SMS/push delivery. A captured outbox row is not proof of delivery.
 
 ### EHR context
@@ -590,6 +648,18 @@ Appointment records and patient-facing schedule context are supported, but they 
 ## 18. Questionnaires, learning and adherence
 
 :::screen questionnaire
+
+### RTM pain and function check-ins
+
+:::screen groth-phone-pain
+
+:::screen groth-phone-function
+
+In the patient's **Check-in** screen, choose the offered pain or function prompt and answer from the patient's experience. RTM-only accounts receive the relevant RTM choices rather than a default behavioral questionnaire. Read the purpose and content-use disclosure.
+
+The pictures show Barbara's separate fictional RTM account with an answer selected but **not submitted**. In ordinary care, complete the required items and choose **Submit**, then have staff review the saved response in the chart. The retained RTM rehearsal already verified submission and staff persistence; these captures did not add more responses.
+
+The practice function check-in is not licensed/validated ODI, PROMIS or another validated outcome measure. A technical instrument key or familiar abbreviation must not be presented as clinical validation. Scores and task participation require clinical interpretation and follow-up.
 
 ### Questionnaires
 
@@ -614,11 +684,33 @@ Acknowledgment proves that a user performed the acknowledgment action, not that 
 
 **Responsible people: billing team and designated provider.**
 
+### Start with safe patient-level review
+
+:::screen groth-rtm-billing
+
+1. Open **Billing → Patient preview**.
+2. Select the patient and month, then choose **View preview**.
+3. Review every code's blockers, period meaning, monitoring/supply window, billing home/provider and counted/excluded evidence.
+4. Confirm the policy version/hash and any payer override. All applicable programs are evaluated together; the Program filter only hides or shows results.
+5. Choose **Refresh preview** after source records change. Changing the patient/month alone does not relabel the previous result; choose View preview again.
+
+:::screen groth-billing-evidence
+
+This request is database-enforced read-only. It does not save candidates, approve billing, change time locks, export a claim or reopen a closed month. An approved historical decision remains historical, not newly evaluated. A saved old snapshot is identified separately from the preview; previewing cannot upgrade its safety checks.
+
+:::screen groth-combined-billing
+
+**What the retained examples actually show:** RTM has six blocked lines, one counted monitoring day, incomplete setup/education and about 1.66 eligible minutes. RPM+CCM has twelve blocked lines: RPM has one monitoring day and zero management minutes; CCM has about 0.63 minutes, leaving approximately 19.4 minutes for the displayed 99490 threshold. These cases do not establish an actual completed live conversation or a full supply window. Multiple same-day measurements do not become multiple monitoring days.
+
+Do not call either example billable. The preview explains why it is not yet eligible. Positive and conflict calculations were verified with rollback-only synthetic test fixtures, not by adding artificial evidence to these patients.
+
+### Saved billing is a separate authorized workflow
+
 :::screen billing
 
 **Before you begin:** select the correct period and scope. Candidates are a calculated snapshot; saving a new plan, note or time entry does **not** automatically refresh that snapshot.
 
-1. Open **Billing** and choose the relevant period/scope.
+1. Open **Billing → Saved billing** and choose the relevant period/scope.
 2. Run the provisional calculation when evidence should be refreshed.
 3. Review each candidate's status, source evidence and blockers: enrollment, consent, signed plan, time, interaction, device days and program-specific requirements.
 4. Open the source record rather than relying only on a green status or a total.
@@ -628,9 +720,13 @@ Acknowledgment proves that a user performed the acknowledgment action, not that 
 8. Record the human approve/reject decisions and export the permitted review files.
 9. If a closed period must change, use the permitted **Reopen** workflow with a reason; do not directly edit locked evidence.
 
+For a customer demonstration, use Patient preview rather than these practice-wide controls. A closed historical month can be inspected without reopening it. Do not close, reopen or recalculate the shared practice just to produce a screen.
+
 Calendar-month care management evidence and rolling device-supply windows are not interchangeable. Partial minutes are not automatically rounded into a complete add-on block. Cross-program and repeat-billing protections may explain why a candidate is blocked.
 
 Practice-wide closing/reopening requires the appropriate billing permission and all-location scope. A site-scoped reviewer should escalate to the authorized practice-wide owner rather than trying to bypass scope.
+
+**Groth's billing-home question:** an existing period snapshot keeps its recorded billing home/provider during recalculation. This is not a separate visit-location model. Groth still needs to confirm whether one common home for every patient or a fixed home per patient is intended. Keep one chart for the person; do not create duplicate patients when they visit another site or assume that a site change grants staff access.
 
 **This is evidence review, not payer submission.** Included thresholds/code families remain provisional until qualified for the actual practice, payer and service period. The workspace does not send claims or guarantee reimbursement.
 
@@ -741,7 +837,7 @@ The operator—not every clinician—monitors worker availability, recurring fai
 | RPM plan will not sign | Assign the patient's correct RPM device, then review the remaining required plan fields |
 | Time rejected | Check actual overlap, program/activity eligibility and whether the period is closed |
 | Billing candidate is blocked | Open its evidence and correct the underlying factual gap; do not invent time or consent |
-| A new patient's billing evidence is missing | Select the correct period and ask the authorized billing owner to Recalculate after reviewing the underlying evidence |
+| A new patient's saved billing line is missing | Use Billing → Patient preview for a safe current explanation. Saved billing is a separate authorized calculation; do not reopen a month for a demo |
 | Patient cannot find a plan PDF | Open Plan and scroll to Signed plan PDFs; only signed/released plans are offered. Check role/access or ask the care team if it is still being prepared |
 | Patient is absent from the panel | Check name/MRN search, site context, program/status filters and access |
 | Supporting PDF cannot download | It may still be quarantined, revoked or outside your access |
@@ -779,6 +875,37 @@ The operator—not every clinician—monitors worker availability, recurring fai
 - Administrator reviews access and unresolved operational errors.
 
 ## 24. What the owner must provide before real clinical rollout
+
+### Readiness as of 27 November 2026
+
+| State | What the evidence supports |
+| --- | --- |
+| Verified in development | RTM and combined RPM/CCM enrollment/consent, personalized signed plans, a retained RPM revision, notes and protected PDFs |
+| Verified in development | Normal patient sign-in, RTM pain/function responses and exercise-task completion persisted to the staff chart; combined patient's scheduled task completion |
+| Verified as simulated | BP pairs 142/88 and 182/96 with a critical exception; neither is a live device-vendor feed |
+| Verified with limitations | Demonstration contact saves without creating time or actual-contact evidence; actual completed-contact semantics have automated coverage, not a real patient conversation |
+| Verified read-only | Patient billing preview, blockers, sources and access checks; browser snapshots of 198 saved billing and 77 time records were unchanged |
+| Verified in isolated tests | Positive/negative calculation, conflicts, closed snapshots, locked time and preserved approvals; fixtures rolled back, not customer claims |
+| Blocked in retained examples | Insufficient monitoring days/time, incomplete supply windows/setup where applicable and no actual completed live-contact evidence |
+| Not published by this work | New preview and current development changes; no production data synchronization or roster reset was performed |
+| Published environment observed, not qualified | Healthy readiness samples around 01:55–02:00 UTC; heartbeat warning recurred at 02:15:11 UTC. Its cause, historical job impact and continuous processing remain unverified |
+| Not live | OmniMD vendor connection, device-vendor feed, real video, email/SMS/push delivery and payer claim submission |
+| Not independently qualified | Real-patient privacy/security/clinical use, recovery, continuous worker coverage, Groth-scale load, payer acceptance and licensed questionnaires |
+
+The application has existing PCM/BHI/CoCM surfaces, but this rehearsal qualifies neither those additional pathways nor a complete BHI expansion. APCM and TCM were not implemented by this work. Do not use login badges or an educational billing document as proof that a service line has passed acceptance.
+
+The offering is software only. Pricing, commercial terms, clinical staffing levels and coverage commitments must be agreed separately; none is promised by this guide.
+
+### A separately approved publishing checklist
+
+1. Identify the target deployment, code version, database and private storage. Do not infer them from the page design.
+2. Obtain approval to publish code and separately approve any schema/content migration. Preserve existing patients, signatures, approvals and audit history.
+3. Do not use blanket development-to-production database synchronization to copy demo patients, reviewed clinical decisions or screenshots.
+4. Verify migrations/integrity safeguards and required private storage configuration without printing credentials.
+5. Recheck published sign-in, scoped access, one permitted retained PDF download and read-only patient preview using the target's own synthetic records.
+6. Resolve or explicitly scope out recurrent worker warnings; obtain completed-job, retry/failure and continuous-execution evidence. A fresh heartbeat alone is insufficient.
+7. Obtain clinical/billing/content review and any real-integration/data-use approvals before expanding beyond fictional evaluation.
+8. Record owners, evidence, remaining exclusions and an approved rollback/recovery procedure. Publishing a sandbox is not authorization for real patient information.
 
 This is a launch-input checklist, not work to delegate to every care manager. The current workspace remains fictional-data-only until the deployment is explicitly qualified.
 

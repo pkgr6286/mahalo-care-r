@@ -19,10 +19,12 @@ assert.equal(chapterIds.length, 24);
 assert.equal(new Set(chapterIds).size, 24);
 for (const id of chapterIds) assert.equal((html.match(new RegExp(`href="#${id}"`, "g")) || []).length, 2);
 assert.equal(new Set(expected).size, expected.length);
-assert.equal(expected.length, 26);
+assert.equal(expected.length, 37);
 assert.equal(manifest.errors.length, 0);
+assert.equal(manifest.safety.domainWritesBlocked,true);
+assert.deepEqual(manifest.safety.blockedWrites,[]);
 for (const id of expected) {
-  assert.ok(manifest.screens.some(s => s.id === id), `Capture missing: ${id}`);
+  assert.ok(manifest.screens.some(s => s.id === id&&s.capturedAt?.startsWith("2026-11-27")), `Current capture missing: ${id}`);
   assert.ok(html.includes(`id="figure-${id}"`), `Figure missing: ${id}`);
 }
 assert.equal((html.match(/class="guide-figure /g) || []).length, expected.length);
@@ -39,7 +41,7 @@ assert.ok(implementation.includes("Practice implementation guide"));
 const pdfPath = resolve(root, "generated-artifacts/MAHALO-USER-GUIDE.pdf");
 const text = execFileSync("pdftotext", ["-layout", pdfPath, "-"], { maxBuffer: 5 * 1024 * 1024, encoding: "utf8" });
 const normalized = text.replace(/-\s*\n\s*/g, "-").replace(/\s+/g, " ");
-for (const phrase of ["José", "Zoë", "Signed plan PDFs", "RPM plan signing requires an assigned RPM device", "Recalculate", "24. What the owner must provide"]) {
+for (const phrase of ["José", "Zoë", "Signed plan PDFs", "RPM plan signing requires an assigned RPM device", "Patient preview", "task-level participation history", "MC-MWY8AZX8", "MC-MWY8YBQU", "02:15:11", "24. What the owner must provide"]) {
   assert.ok(normalized.includes(phrase), `PDF text missing: ${phrase}`);
 }
 assert.ok(!text.includes("\uFFFD"), "PDF text must not contain replacement characters");
@@ -56,4 +58,13 @@ assert.deepEqual(workbook.worksheets.map(s => s.name), ["Instructions", "Patient
 assert.equal(workbook.getWorksheet("Patients").rowCount, 1, "The template must have headers, not a seeded roster");
 assert.equal(workbook.getWorksheet("Patients").columnCount, 13);
 assert.ok(bytes.length > 1000);
+const demo=await read("generated-artifacts/MAHALO-DEMO-GUIDE.html");
+assert.equal((demo.match(/<h2 id="chapter-/g)||[]).length,14);
+assert.ok(!demo.includes('class="guide-figure'));
+for(const phrase of ["What to click","MC-MWY8AZX8","MC-MWY8YBQU","Demonstration only","Patient preview"]) {
+  assert.ok(demo.includes(phrase),`Demo script missing ${phrase}`);
+}
+const demoText=execFileSync("pdftotext",["-layout",resolve(root,"generated-artifacts/MAHALO-DEMO-GUIDE.pdf"),"-"],{encoding:"utf8"});
+assert.ok(demoText.includes("If missing")||demoText.includes("If unavailable"));
+assert.ok(demoText.includes("02:15:11")&&demoText.includes("Groth"));
 console.log(`PASS customer guide: 24 chapters, ${expected.length} real embedded screenshots, offline resources, contents links, PDF text/fonts, implementation-mode compatibility and Excel-template output.`);

@@ -5,10 +5,11 @@ import { loadGuideIllustrations, illustrationStyles, screenshotViewer } from "./
 
 const root = resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
-if (args.some(arg => arg !== "--implementation") || args.length > 1) throw new Error("Usage: node scripts/create-user-guide.mjs [--implementation]");
+if (args.some(arg => !["--implementation","--demo"].includes(arg)) || args.length > 1) throw new Error("Usage: node scripts/create-user-guide.mjs [--implementation|--demo]");
 const implementation = args.includes("--implementation");
-const illustrations = implementation ? null : await loadGuideIllustrations(root);
-const sourceName = implementation ? "IMPLEMENTATION-GUIDE" : "USER-GUIDE";
+const demo = args.includes("--demo");
+const illustrations = implementation || demo ? null : await loadGuideIllustrations(root);
+const sourceName = implementation ? "IMPLEMENTATION-GUIDE" : demo ? "DEMO-GUIDE" : "USER-GUIDE";
 const source = await readFile(resolve(root, `docs/${sourceName}.md`), "utf8");
 const document = implementation ? {
   title: "Mahalo Care — Practice implementation guide",
@@ -21,6 +22,17 @@ const document = implementation ? {
   feature: "Readiness gates and operational handover",
   notice: "Current workspace: fictional patients only. Synthetic evaluation and real-patient launch are separate tracks. This guide does not grant approval to enter real patient information.",
   footer: "Practice implementation guide",
+} : demo ? {
+  title:"Mahalo Care — Groth narrated demonstration",
+  description:"A simple RTM-first walkthrough, followed by RPM plus CCM, with actions, narration, expected results and honest alternatives.",
+  label:"Groth Pain & Spine · Narrated demonstration",
+  contents:"Presenter script",
+  heading:"A clear walkthrough.<br>With honest evidence.",
+  subtitle:"RTM first. RPM and CCM together. What to click, what to say, what to expect—and when to stop.",
+  audience:"Presenter and care-team leads",
+  feature:"Fourteen steps · Approximately twenty minutes",
+  notice:"Fictional patients only. Default demonstration: review retained care without changing clinical history or the shared billing period. This is not a real-patient launch or reimbursement approval.",
+  footer:"Groth narrated demonstration",
 } : {
   title: "Mahalo Care — Customer user guide",
   description: "An illustrated customer manual for Groth Pain & Spine: practice setup, patient onboarding, daily care and billing review.",
@@ -90,9 +102,9 @@ const [logo, sans, serif, groth] = await Promise.all([
   implementation ? null : data("artifacts/mahalo-care/public/brand/groth-pain-spine.png", "image/png"),
 ]);
 const coverBranding = `<div class="co-brand"><img src="${logo}" alt="Mahalo Care">${groth ? `<img class="groth" src="${groth}" alt="Groth Pain &amp; Spine">` : ""}</div>`;
-const coverDate = implementation ? "11 November 2026" : "17 November 2026";
+const coverDate = source.split("\n")[2].split("·").at(-1).trim();
 const summary = implementation ? "" : `<div class="guide-summary"><div><b>01 · GET READY</b><strong>Set up and onboard</strong>Practice, people and the first patient</div><div><b>02 · DELIVER CARE</b><strong>Work from priorities</strong>Plans, exceptions and follow-up</div><div><b>03 · REVIEW</b><strong>Check the evidence</strong>Documentation, billing and reports</div></div>`;
-const edition = illustrations ? `<p class="capture-edition">${illustrations.count} actual screen captures · 17 November 2026 · Application source ${esc(illustrations.manifest.sourceRevision || "recorded in capture manifest")}<br>Fictional training records illustrate navigation. They are not a roster to copy or an approval to use real patient information.</p>` : "";
+const edition = illustrations ? `<p class="capture-edition">${illustrations.count} actual screen captures · ${esc(coverDate)} · Application source ${esc(illustrations.manifest.sourceRevision || "recorded in capture manifest")}<br>Fictional development records illustrate navigation. Current captures do not assert publication or approval to use real patient information.</p>` : "";
 const contents = toc.map(section => `<a href="#${section.id}">${esc(section.title)}</a>`).join("");
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(document.title)}</title><meta name="description" content="${esc(document.description)}"><style>
 @font-face{font-family:MahaloSans;src:url("${sans}") format("woff2");font-weight:100 900;font-display:block}
@@ -104,12 +116,12 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 @page{size:A4;margin:18mm 17mm 20mm;@bottom-left{content:"Mahalo Care · ${document.footer}";font-family:MahaloSans;font-size:8pt;color:#777}@bottom-right{content:counter(page);font-family:MahaloSans;font-size:8pt;color:#777}}
 @media print{body{background:#fff;font-size:10pt;line-height:1.55}.layout{display:block;max-width:none}.sidebar,.actions{display:none}main{padding:0}.cover{min-height:240mm;padding:10mm 0 0;margin:0;border:0;break-after:page}.cover img{width:58mm}.eyebrow{margin-top:34mm}h1{font-size:42pt;max-width:165mm;margin-top:8mm}.subtitle{font-size:13pt}.cover-meta{margin-top:14mm;gap:9mm}.cover-meta strong{font-size:10pt}.notice{font-size:9pt}.print-contents{display:block;break-after:page}.print-contents h2{border:0;padding:0;margin-top:0;break-before:auto}.print-contents a{display:block;font-size:10pt;line-height:1.5;padding:2mm 0;color:var(--ink)}h2{font-size:24pt;border-top:0;padding-top:0;margin:0 0 7mm;break-before:page;break-after:avoid}h3{font-size:12pt;margin:7mm 0 3mm;break-after:avoid}p{margin:3mm 0;orphans:3;widows:3}li{margin:2mm 0;break-inside:avoid}ol,ul{margin-bottom:5mm}table{font-size:8.5pt;min-width:0}th,td{padding:2.5mm 3mm}thead{display:table-header-group}tr{break-inside:avoid}.table-wrap{overflow:visible;border-radius:0;margin:5mm 0}pre{font-size:8pt;break-inside:avoid}footer{font-size:8pt}a{color:inherit}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 ${implementation ? "" : illustrationStyles}
-</style></head><body class="${implementation ? "" : "illustrated"}"><div class="layout"><nav class="sidebar" aria-label="Guide chapters"><img src="${logo}" alt="Mahalo Care"><div class="label">${esc(document.contents)} · Contents</div>${contents}</nav><main><header class="cover">${coverBranding}<div class="eyebrow">${esc(document.label)}</div><h1>${document.heading}</h1><p class="subtitle">${esc(document.subtitle)}</p>${summary}<div class="cover-meta"><div><strong>Single-practice edition</strong>${esc(document.audience)}</div><div><strong>${coverDate}</strong>${esc(document.feature)}</div></div><div class="notice">${esc(document.notice)}</div>${edition}<div class="actions"><button onclick="window.print()">Print / Save PDF</button><span>Use Ctrl/Cmd + F to find a topic. No internet connection is needed to read this document.</span></div></header><section class="print-contents" aria-label="Contents"><h2>Contents</h2>${contents}</section><article>${body}</article><footer>Official Mahalo logo and typefaces; Groth artwork supplied by the customer where shown. This document is self-contained, with no external fonts, images, tracking or network requests. Technical deployment references accompany the source code; the guide does not grant approval to handle real patient data.</footer></main></div>${implementation ? "" : screenshotViewer}</body></html>`;
+</style></head><body class="${implementation ? "" : "illustrated"}"><div class="layout"><nav class="sidebar" aria-label="Guide chapters"><img src="${logo}" alt="Mahalo Care"><div class="label">${esc(document.contents)} · Contents</div>${contents}</nav><main><header class="cover">${coverBranding}<div class="eyebrow">${esc(document.label)}</div><h1>${document.heading}</h1><p class="subtitle">${esc(document.subtitle)}</p>${summary}<div class="cover-meta"><div><strong>Single-practice edition</strong>${esc(document.audience)}</div><div><strong>${coverDate}</strong>${esc(document.feature)}</div></div><div class="notice">${esc(document.notice)}</div>${edition}<div class="actions"><button onclick="window.print()">Print / Save PDF</button><span>Use Ctrl/Cmd + F to find a topic. No internet connection is needed to read this document.</span></div></header><section class="print-contents" aria-label="Contents"><h2>Contents</h2>${contents}</section><article>${body}</article><footer>Official Mahalo logo and typefaces; Groth artwork supplied by the customer where shown. This document is self-contained, with no external fonts, images, tracking or network requests. Technical deployment references accompany the source code; the guide does not grant approval to handle real patient data.</footer></main></div>${illustrations ? screenshotViewer : ""}</body></html>`;
 await mkdir(resolve(root, "generated-artifacts"), { recursive: true });
 await writeFile(resolve(root, `generated-artifacts/MAHALO-${sourceName}.html`), html);
 
-if (implementation) {
-  console.log(`Created branded implementation guide (${toc.length} chapters).`);
+if (implementation || demo) {
+  console.log(`Created branded ${demo?"demo script":"implementation guide"} (${toc.length} chapters).`);
 } else {
 const require = createRequire(resolve(root, "artifacts/api-server/package.json"));
 const ExcelJS = require("exceljs");

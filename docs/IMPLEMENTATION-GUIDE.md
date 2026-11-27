@@ -1,6 +1,6 @@
 # Mahalo Care — Practice implementation guide
 
-Single-practice edition · 11 November 2026
+Single-practice edition · 27 November 2026
 
 ## 1. Purpose, scope and how to use this guide
 
@@ -305,6 +305,13 @@ Agree how the team detects missing readings, follows up nonresponse, handles out
 
 ### Billing rehearsal
 
+For the Groth customer walkthrough, start with **Billing → Patient preview**.
+This safely evaluates one patient/month, including a closed historical month,
+without creating candidates, changing time locks or reopening the practice.
+Saved approved history remains historical rather than newly reapproved. Use the
+separate narrated demo and billing-verification report for the retained cases.
+Do not perform practice-wide period mutations just to demonstrate the screen.
+
 1. Select the intended billing period and program.
 2. Review the patient's pinned policy and any applicable payer override.
 3. Inspect the actual underlying consent, readings, calendar/rolling windows, interaction and time evidence.
@@ -315,6 +322,11 @@ Agree how the team detects missing readings, follows up nonresponse, handles out
 8. Confirm who performs the downstream claim process outside this platform.
 
 Provisional eligibility is not payer approval, a submitted claim, payment or revenue. Store review evidence and discrepancies in the launch pack.
+
+Approval/close/reopen rehearsals require an explicitly authorized isolated
+synthetic fixture or environment. The retained Groth examples are intentionally
+below billing thresholds; their positive/conflict tests used rollback fixtures
+rather than fabricated patient history.
 
 ### Governance rehearsal
 
@@ -478,6 +490,8 @@ The companion CSV checklist is a blank working register. Assign a person and tar
 Do not send secrets with these answers. Identify the credential custodian and use the approved secrets configuration process when integration or deployment work is authorized.
 
 ### Companion references
+
+- **Current Groth readiness:** `docs/GROTH-PRODUCTION-READINESS.md`, `docs/BILLING-PREVIEW-VERIFICATION.md` and `docs/GROTH-GUIDE-REHEARSAL.md`. Development verification is not publication; production heartbeat warnings recurred after healthy samples and remain unresolved.
 
 - **Practice and care-team user guide:** `docs/USER-GUIDE.md` and its PDF/HTML editions; detailed screen-level instructions.
 - **Patient import template:** the blank Excel workbook and in-app CSV download.

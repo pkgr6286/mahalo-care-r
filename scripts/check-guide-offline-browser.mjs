@@ -6,6 +6,9 @@ import assert from "node:assert/strict";
 
 // A local-file document check, not an application workflow or acceptance rerun.
 const root = resolve(import.meta.dirname, "..");
+const {readFile}=await import("node:fs/promises");
+const source=await readFile(resolve(root,"docs/USER-GUIDE.md"),"utf8");
+const expected=[...source.matchAll(/^:::screen ([a-z0-9-]+)$/gm)].length;
 const profile = `/tmp/mahalo-guide-offline-${process.pid}`;
 const chrome = spawn("chromium", ["--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
   "--remote-debugging-port=9341", `--user-data-dir=${profile}`, "--host-resolver-rules=MAP * ~NOTFOUND", "about:blank"],
@@ -51,7 +54,7 @@ try {
   }
   assert.ok(ready, "Every embedded image must load from the local file with DNS blocked");
   await evaluate("document.fonts.ready.then(()=>true)");
-  assert.equal(await evaluate("document.querySelectorAll('figure.guide-figure').length"), 26);
+  assert.equal(await evaluate("document.querySelectorAll('figure.guide-figure').length"), expected);
   const cover = await send("Page.captureScreenshot", { format: "png" });
   await writeFile(resolve(root, "generated-artifacts/guide-offline-cover.png"), Buffer.from(cover.data, "base64"));
   await evaluate("document.querySelector('[data-screen]').click()");
@@ -62,7 +65,11 @@ try {
   assert.ok(await evaluate("!document.querySelector('#screen-viewer').open"), "Image enlargement must close");
   await evaluate("document.querySelector('a[href=\"#chapter-13\"]').click()");
   assert.equal(await evaluate("location.hash"), "#chapter-13");
-  console.log("PASS offline browser: all 26 figures and embedded assets loaded with DNS blocked; image enlargement opened/closed; contents navigation worked.");
+  await send("Emulation.setDeviceMetricsOverride", {width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth"),"Narrow-screen offline guide must not overflow the page");
+  const mobile=await send("Page.captureScreenshot",{format:"png"});
+  await writeFile(resolve(root,"generated-artifacts/guide-offline-mobile.png"),Buffer.from(mobile.data,"base64"));
+  console.log(`PASS offline browser: all ${expected} figures and embedded assets loaded with DNS blocked; image enlargement opened/closed; contents navigation and narrow-screen layout worked.`);
 } finally {
   socket?.close();
   for (const request of requests.values()) clearTimeout(request.timer);

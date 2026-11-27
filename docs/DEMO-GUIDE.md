@@ -1,102 +1,149 @@
-# Mahalo Care — single-practice demo
+# Mahalo Care — Groth narrated demonstration
 
-## Scope
+Groth Pain & Spine · Presenter script and readiness · 27 November 2026
 
-This build follows the requested React / Node / PostgreSQL / Drizzle stack and intentionally omits multi-tenancy, native mobile, GitHub Actions, automatic PRs and third-party authentication providers.
+## 1. Prepare the session
 
-This guide describes the running local build, **not a declaration that the entire specification is complete**. See `docs/IMPLEMENTATION-COVERAGE.md` for the current acceptance inventory and unresolved gaps.
+**Action:** Use the development build that contains Patient preview. Keep the illustrated user guide open. Ask the operator to check service readiness, private document access and background processing before the session. Do not run maintenance or reset the sample practice.
 
-**Synthetic data only.** Do not enter, import or upload real patient information. The running environment is not represented as HIPAA-ready, clinically validated, reimbursement-certified or production-qualified.
+**Say:** “We will follow RTM first, then hypertension RPM with CCM. These are fictional patients. Groth supplies the clinical team; Mahalo supplies the software.”
 
-## Sign in
+**Expect:** Staff sign-in works and the two retained MRNs below are available. This is an approximately twenty-minute review of already saved care, not a reason to recreate signatures or manufacture a billable month.
 
-The sign-in page has **Use staff** and **Use patient** buttons that populate the public synthetic demo credentials. These are intentionally demo accounts, not production secrets.
+**If unavailable:** Do not promise an untested live step. Show the clearly dated offline guide and identify it as a development capture. Production heartbeat warnings have recurred; continuous processing is not qualified.
 
-- Staff: care-team workspace across the practice.
-- Patient: a separate email/password account restricted by the server to one linked patient.
+## 2. Sign in and find the RTM case
 
-Use the patient account to demonstrate actual scope enforcement, not just the staff phone preview. The native app is deferred; the responsive patient web app and network-only PWA are available now.
+**Action:** On Sign in, expand **Sample accounts**, choose Staff **Fill**, then **Sign in**. Open **Patients** and search MRN **MC-MWY8AZX8**. Confirm identity, program, site and care owner.
 
-## Suggested demo
+**Say:** “One patient chart holds enrollment, care plans, patient activity, documentation and billing evidence. Registration alone would not create consent or an active program.”
 
-1. **Today:** review practice counts and open exceptions. Open Search or press Cmd/Ctrl+K to find an in-scope patient by name/MRN or a permitted page.
-2. **Patient chart:** review enrollments, consent, plan, readings, tasks, interactions, time and notes.
-3. **Device event:** simulate a high blood-pressure reading in the staff chart. Repeated signals update one active critical exception. Invalid measurements remain visible as invalid rather than silently contributing to billing.
-4. **Care plan:** edit a draft, provide goals and interventions, sign it, open its generated PDF, then revise it. A signed record is not overwritten; the revision needs a new signature.
-5. **Worklist:** acknowledge, resolve or dismiss an exception with the required reason.
-6. **Time:** use an eligible activity and real start/end values. Overlapping staff intervals are rejected. Secure messages alone do not satisfy a live two-way interaction.
-7. **Assist:** create a deterministic draft without an external request, or explicitly choose Live AI and confirm synthetic data. Review and accept or reject it. Accepted notes remain unsigned; time suggestions do not commit minutes.
-8. **Billing:** calculate provisional evidence, inspect blockers and sources, close the period, approve/reject frozen candidates, export CSV/XLSX and reopen only with a reason.
-9. **Admin:** preview a rule against a patient; inspect the immutable audit feed; validate a synthetic patient CSV before importing; inspect the console-only notification outbox.
-10. **Patient sign-in:** complete a check-in, report medication or exercise completion, send a secure message, view the signed plan and withdraw consent. Withdrawing consent pauses the active program.
-11. **EHR identity:** refresh the synthetic FHIR fixture. Use Demo identity mismatch to demonstrate the comparison table, explicit same-person checkbox and review reason. No new clinical resources link while confirmation is pending; a DOB conflict cannot be overridden.
-12. **Learning:** in Admin → Learning, create original nonclinical app guidance as a draft, then activate it. Clinical wording additionally needs source/license information and an explicit local review. The patient reads actual content and explicitly acknowledges its frozen version; this is not a comprehension or billable-time claim.
-13. **Contact preferences:** in the patient account, change channels and quiet hours, save and reload. Times use the patient's recorded timezone. Patient email/SMS/push console captures wait, while in-app messages and staff alerts do not.
-14. **Operations:** inspect durable jobs, console notifications and stale/uncommitted timer reminders. Configuration exports exclude patients and credentials; imports verify integrity and create new drafts, never overwrite or auto-publish.
-15. **Supporting files:** patient Plan or staff chart Files accepts a private PDF up to 1 MiB. Upload seals into quarantine with no Download. An administrator may explicitly release a known synthetic test file after acknowledging it is unscanned, or reject/revoke it; the original uploader can cancel unfinished/quarantined files. This does not create signed notes, clinical approval or billing evidence.
+**Expect:** The retained synthetic RTM chart opens. Site access is enforced.
 
-## Implemented surfaces
+**If missing:** Clear panel filters and check the site context. Do not create a duplicate or change someone else's chart to imitate this case.
 
-- Shared patient chart for RPM, RTM, CCM, PCM and BHI, with enrollment constraints.
-- Persistent session cookies and password hashing; server-enforced patient resource scoping.
-- Versioned care plans/notes, signature actions, consent capture/withdrawal and generated PDFs.
-- Structured measurements, replay checks, basic validation and exception deduplication.
-- Seven rule kinds: threshold, trend, missing data, adherence, score, time-budget risk and device-day risk.
-- Tasks, fourteen-day plan task generation, standardized-instrument scoring skeletons and daily idempotent adherence.
-- Persistent timers, exact-duration accounting, interval-overlap prevention, void reasons and closed-period locks.
-- Provisional five-program billing code families, distinct calendar-management and rolling 30-day supply evidence, whole-block add-ons, setup/supply repeat protection, close/reopen and human disposition.
-- Secure in-app messages and interaction history.
-- Explicit simulated EHR, video and outbound notification adapters; console notification outbox.
-- Configuration management, configuration JSON export/import, patient CSV validation/import and CSV/XLSX data exports.
-- Optional drafting through OpenAI directly using the server-side `OPENAI_API_KEY`, plus deterministic test mode; source IDs, prompt version, usage, review warnings and acceptance trail. Live usage is billed to the key owner's OpenAI account and remains restricted to synthetic data.
+## 3. Show initiation and consent
 
-## Run and verify locally
+**Action:** Open **Clinical profile**, then **Enrollment & consent**. Show the active RTM enrollment, musculoskeletal stream, documented consent and pinned policy. For the full new-patient instructions, use user-guide Chapters 7–10.
 
-The managed API and web workflows must both be running.
+**Say:** “Your team verifies the patient's facts and suitability, explains participation and captures consent. An imported roster, portal account or diagnosis label is not consent or clinical eligibility.”
 
-```sh
-pnpm --filter @workspace/api-spec run codegen
-pnpm run typecheck
-pnpm --filter @workspace/api-server test
-pnpm --filter @workspace/api-server test:api
-pnpm --filter @workspace/api-server test:access
-pnpm --filter @workspace/api-server test:contact-ehr
-pnpm --filter @workspace/api-server test:attachments
-pnpm run build:portable
-pnpm run test:portable
-```
+**Expect:** Existing enrollment/consent evidence; no new attestation is needed.
 
-`test:api` exercises real HTTP endpoints and the PostgreSQL database. It creates an explicitly named workflow-test patient and marks that patient inactive afterwards, preserving the audit history. It tests authentication denial, patient scope, enrollment conflicts, document revisions, PDF signatures, exception state, scoring validation, overlap rejection, adherence idempotency, draft acceptance, exports, import validation, billing close/reopen and database-level audit immutability.
+**If missing:** Stop that patient's care workflow and have an authorized clinician complete the real prerequisite. Do not check consent merely for a demo.
 
-These checks are **not browser end-to-end tests**, independent clinical validation or an external penetration test. The screenshot tool can check the public sign-in page but cannot sign in, and there is no authentication bypass.
+## 4. Show the reusable starter and signed RTM plan
 
-### Results from this build
+**Action:** In **Policies and templates → Care plan templates**, filter RTM. Explain Clone → adapt → validate → clinical review → publish. Return to the patient's signed **Care plans**.
 
-- Full workspace TypeScript checks passed.
-- Production bundles for the API and web application built successfully. The frontend emitted a bundle-size warning, not a build failure.
-- 119 unit tests passed, including billing/rule parity, canonical clinical review fingerprints, emergency contexts, governance evidence and readable clinical documents.
-- 823 HTTP checks passed across 15 suites: 77 core platform, 102 access, 49 policy/template, 35 rules, 100 worklists, 54 documents, 46 AI, 63 workflows, 26 contact/EHR, 60 attachments, 39 structured clinical, 44 caregivers, 38 staff-site roles, 42 emergency access and 48 governance, with additional database assertions.
-- The new invitation, location/role restrictions, password change and deactivation journey passed in a real browser. See `LOCAL-ACCEPTANCE.md` for the full current record.
-- One live AI drafting request succeeded and saved a source-linked draft in pending-review status.
-- Signed-in account, core clinical, policy-to-note and EHR-to-reviewed-AI-note/PDF journeys were browser-tested. The newer guided rule/worklist screens have API/unit coverage; broader browser interaction coverage remains pending.
-- Mobile patient learning/preferences and patient→staff→patient supporting-file quarantine/release/download/revoke journeys passed at 402×874, including direct cloud PUT CORS, exact PDF hash and blocked revoked downloads. Patient creation/EHR refresh/simulation no longer appear as actual contact.
+**Say:** “Reusable starters reduce repetitive typing. They do not prescribe exercises or attest that care happened. Your clinician personalizes the assessment, functional goals, exercises, schedules and escalation plan.”
 
-## Important limitations and next production gates
+**Expect:** The retained musculoskeletal/home-exercise plan and signed-document controls. See Figures in user-guide Chapters 6 and 11.
 
-- No multi-tenant isolation or tenant administration.
-- No native iOS/Android application, push-delivery registration, app-store builds or offline health-data storage.
-- Accounts create actual sign-in identities; their managed clinical-directory entries synchronize after activation and account changes. Invitations, recovery, session revocation, lockout, per-session site roles, NPI format checks, one-patient four-hour read-only emergency access and retained access/audit reviews are implemented. MFA remains deferred; recovery and scheduled notices are local/console handoffs, not external email delivery.
-- EHR synchronization uses fixtures. Video creation does not create a real conference. Email/SMS/push are captured by a console adapter, not delivered. The signed simulator and its durable retry queue work locally; live vendor connections/delivery callbacks and approved contracts are not configured.
-- AI is an optional **synthetic-data-only development connection**, not a production PHI route. No BAA, Vertex deployment or production clinical-agent authorization is implied.
-- Instrument counts/ranges and scores are implemented; licensed/validated questionnaire wording is not supplied. Neutral item labels are not a substitute for approved clinical content.
-- Billing policies are provisional demonstration defaults, not an authoritative current-year payer determination. Historical month selection, respiratory RTM evidence, bulk approval, governed versioned policies and payer tightening are implemented. Independent clinical/CMS/payer review and hand-reconciled fixtures remain required. No CBT supply code has been invented beyond the supplied specification. There is no claims submission or adjudication.
-- A durable PostgreSQL worker runs queued rule evaluation, sweeps, task scheduling, quiet-hour-aware console notifications and signed simulator ingestion, with bounded retries and administrator dead-letter requeue. A validated real on-call delivery chain and production operational qualification remain open.
-- Signed, consent and billing PDFs retain exact bytes in private development storage, with pinned generations, SHA-256/source manifests and scoped audited downloads. The 595 legacy PDFs were migrated/read-verified before their PostgreSQL blobs were removed. Supporting PDFs upload directly to private storage, seal separately and stay quarantined until explicit unscanned-demo release. Other file types, production malware scanning and incoming/orphan cleanup remain unimplemented.
-- The development database uses owner-level bootstrap permissions and a demo-scale advisory lock. Production needs reviewed migrations, least-privilege service roles, backup/restore drills, disaster recovery and load/security qualification.
-- GCP infrastructure has not been provisioned or deployed. Deployment should follow a separately approved environment/cost plan.
+**If missing:** Use only an already reviewed version or a truthful chart-based draft; do not publish unreviewed clinical content during the call.
 
-## GCP handoff direction
+## 5. Show the patient view honestly
 
-Preserve the current React/Node/Postgres/Drizzle code. A later deployment can target a managed Node runtime such as Cloud Run, Cloud SQL for PostgreSQL, Secret Manager, storage for retained documents, a durable job service, appropriate ingress/TLS and a separately approved AI route.
+**Action:** Staff can open **Patient app**, select the retained RTM patient and show Check-in, Exercises and Plan. Explicitly call this **Staff preview**. For an actual patient sign-in, sign out and use Sample accounts' rehabilitation/RTM patient scenario; verify Barbara Anderson, a different fictional sample.
 
-See `GCP-DEPLOYMENT.md` for the tested one-port build, Google-ADC storage driver and staging handoff. Before any real-patient rollout, agree on regions, costs, contracts/BAAs, retention, clinical content, policy ownership, recovery objectives and migration ownership; then provision and qualify staging. No GCP resources or public production release have been created. Private development storage was enabled with the user's explicit approval.
+**Say:** “Patients use their own scoped sign-in. These phone pictures show pain and practice-function check-ins; they are not a licensed or validated ODI/PROMIS instrument.”
+
+**Expect:** Relevant RTM prompts. Selecting an answer is not submitting it.
+
+**If private retained-case credentials are unavailable:** Use Staff preview or the offline figures. Never reset a patient's password or pretend Barbara is the retained case.
+
+## 6. Show exercise participation in the staff chart
+
+**Action:** Return to staff and MRN MC-MWY8AZX8. Open **Timeline → Tasks**, then Load more if needed. Locate the existing completed exercise task. Review the saved check-in responses.
+
+**Say:** “The team can see the patient's reported task participation and follow up barriers. This is task history, not a dedicated exercise-adherence graph or proof of correct technique.”
+
+**Expect:** Previously saved exercise completion and pain/function evidence. New screenshot capture did not submit more responses.
+
+**If today's task is already complete or absent:** Show retained history and the signed schedule. Do not create a new completion or run task generation for appearances.
+
+## 7. Show clinical documentation and real time
+
+**Action:** Open **Notes** and the retained signed RTM note. Open **Time** and inspect the short committed interval. Point to Start timer/stop/review/commit, without starting idle time during the presentation.
+
+**Say:** “Notes require professional review and signature. Only actual eligible work time is recorded. Reading a screen, generating a PDF or sending a message does not automatically add clinical minutes.”
+
+**Expect:** About **1.66 RTM minutes**, not a fabricated monthly minimum. Signed-note history is preserved.
+
+**If a correction is needed:** Use the permitted revision/addendum or void-with-reason workflow, not an overwrite or a guessed interval.
+
+## 8. Explain actual contact versus an example
+
+**Action:** Open **Messages & EHR → Interactions → Record contact**. Show program, method, outcome, actual timestamp, summary and attestation fields. Leave **Demonstration only** checked and close without saving.
+
+**Say:** “This form documents contact; it does not place a call or create time. Examples, voicemail, no answer and secure messages are not actual completed live two-way contact.”
+
+**Expect:** An unsaved example form, not a new conversation.
+
+**If no genuine contact occurred:** Leave the requirement unmet. Never turn demonstration evidence into an actual-contact claim.
+
+## 9. Show RPM and CCM together
+
+**Action:** Find MRN **MC-MWY8YBQU**. Review both enrollments/consents, the assigned RPM device, signed RPM/CCM plans and preserved RPM revision/history.
+
+**Say:** “One chart can support distinct RPM and CCM work. CCM qualification includes chronicity, risk/management rationale and initiating-visit or applicable-exception review—not simply counting diagnoses.”
+
+**Expect:** Both plans, an older preserved RPM version and about **0.63 CCM minutes**. An empty medication list can be accurate if reconciled; no dummy medication is required.
+
+**If qualification/device evidence is absent:** Show the missing requirement; a clinician must resolve it truthfully before signing or billing as applicable.
+
+## 10. Review simulated measurements and escalation
+
+**Action:** In the combined chart's **Readings**, show saved **142/88** and **182/96** BP pairs and the associated critical exception. Review the source/provenance and follow-up ownership. Do not generate another high reading just to repeat the effect.
+
+**Say:** “The simulator preserved both BP values and opened the expected exception. This demonstrates software processing, not a live physical device feed or a clinical recommendation about this fictional patient.”
+
+**Expect:** Existing measurement/exception evidence. Multiple readings on the same local date still represent one monitoring day.
+
+**If unavailable:** Use the labelled guide figure and disclose the gap; do not supply a guessed missing BP component.
+
+## 11. Inspect patient billing without changing saved billing
+
+**Action:** Open **Billing → Patient preview**. Choose **November 2026**, RTM MRN MC-MWY8AZX8, then View preview. Inspect blockers, windows, sources and policy fingerprint. Repeat for combined MRN MC-MWY8YBQU; use the Program filter locally.
+
+**Say:** “This is a read-only explanation using the shared billing rules, not a saved approval or a paid claim. All programs are checked together; filters cannot bypass conflicts.”
+
+**Expect:** Six blocked RTM lines; twelve blocked RPM/CCM lines. RTM has one monitoring day and about 1.66 minutes. CCM has about 0.63 minutes; RPM has zero management minutes. Actual contact/supply/time requirements remain missing.
+
+**If there is no saved line:** That is expected for these cases. Do not Recalculate, Close/Reopen or approve the shared practice month. Preview does not create a saved line.
+
+## 12. Show exports and the stable billing-home boundary
+
+**Action:** Show existing signed plan/note **PDF/History** controls. Only download an already retained authorized PDF when needed. Explain Reports' CSV/XLSX exports separately from the read-only preview.
+
+**Say:** “The care team can export the clinical document for its approved EMR process. No live OmniMD filing is connected. Existing period snapshots retain their billing home/provider; that is not a separate visit-location model.”
+
+**Expect:** Preserved document revisions, not a claim, fax or EHR delivery receipt.
+
+**If a retained PDF cannot download:** Report the storage/access error and use the offline guide. Do not regenerate or alter clinical content for a nicer export. Confirm separately whether Groth wants one common billing home or a fixed home per patient.
+
+## 13. Close with an honest readiness summary
+
+**Verified in development:** RTM and RPM/CCM initiation, consent, plan signing/revision, patient responses/tasks, notes/PDFs, simulated BP/exception, short actual timers, contact-example boundaries and the new read-only billing preview. Its browser pass left **198 saved billing and 77 time records unchanged**.
+
+**Blocked in these patients:** Billable monitoring-day/time/contact/supply requirements. No qualifying month or actual conversation was invented.
+
+**Unverified or not live:** OmniMD vendor connection, physical device feed, outbound email/SMS/push, real video, claim submission, Groth-scale load, real-patient qualification and continuous production worker execution. A heartbeat warning recurred at **02:15:11 UTC on 27 November 2026** after earlier healthy samples; cause/job-history impact remains unknown.
+
+**Say:** “These are working synthetic workflows with explicit limits, not a real-patient launch approval. Pricing, clinical staffing and vendor onboarding remain separate agreements.”
+
+## 14. Separate publication from demonstration
+
+**Action:** Hand over the illustrated HTML/PDF and blank roster workbook. Keep the workbook unpopulated. Use user-guide Chapter 24 for the publishing/launch checklist.
+
+**Say:** “These current screens and Patient preview were verified in development. Nothing was published or synchronized to production by this work. A familiar production page does not prove matching code, data or configuration.”
+
+**Before any separately approved publication:** confirm target code/database/storage; review schema/content changes; preserve clinical and approved history; verify scoped sign-in, retained PDF and read-only preview; obtain reliable worker/job evidence. Never copy the development database wholesale to make a demo look identical.
+
+**Not added here:** APCM/TCM or a complete BHI expansion. Existing PCM/BHI/CoCM surfaces are not part of this accepted three-program rehearsal.
+
+### Evidence and rehearsal notes
+
+The current application tests were not rerun just to edit this document. Supporting records are in **GROTH-CORE-VERIFICATION.md**, **BILLING-PREVIEW-VERIFICATION.md** and **GROTH-PRODUCTION-READINESS.md**. The core patient journeys and subsequent focused billing browser pass are the acceptance evidence. This guide refresh uses guarded read-only screen capture, not another end-to-end mutation suite.
+
+The guide-build checks verify offline images, chapter links, screenshot enlargement, PDF text/fonts/layout and an empty Patients worksheet. They do not qualify payer reimbursement, clinical content or live integrations.

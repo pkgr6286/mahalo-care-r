@@ -78,12 +78,16 @@ export const illustrationStyles = `
  .guide-summary{font-size:9pt;margin-top:9mm;padding-top:5mm;gap:6mm}
  .guide-summary strong{font-size:10pt}.guide-summary b{font-size:8pt}
  .guide-figure{margin:4mm 0 5mm;padding:3mm;border-radius:2mm;background:#f8f8f4;break-inside:avoid}
- .screenshot-open img{max-height:112mm;width:auto;max-width:100%;margin:auto;object-fit:contain}
+ .screenshot-open img{max-height:165mm;width:auto;max-width:100%;margin:auto;object-fit:contain}
  .figure-label{font-size:6.5pt;margin-bottom:2mm}
  .guide-figure figcaption{font-size:8pt;margin-top:2.5mm}
  .guide-figure figcaption strong{font-size:8.5pt}
- .phone-figure{width:66mm;margin-left:auto;margin-right:auto}
- .phone-figure .screenshot-open img{max-height:120mm}
+ .phone-figure{width:82mm;margin-left:auto;margin-right:auto}
+ .phone-figure .screenshot-open img{max-height:170mm}
+ #figure-groth-phone-exercises .screenshot-open img{max-height:145mm}
+ #figure-patient-today{float:right;width:74mm;margin:0 0 5mm 7mm}
+ #figure-patient-today .screenshot-open img{max-height:150mm}
+ #figure-patient-today+ol+p+h3{clear:both}
  .zoom-hint,#screen-viewer{display:none}
  .guide-callout{font-size:9pt;padding:3mm 4mm;margin:4mm 0;break-inside:avoid}
  .capture-edition{font-size:8pt}

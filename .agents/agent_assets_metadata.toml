@@ -34,42 +34,42 @@ content_type = "text/html"
 id = "_WAFoXeDvk14GoiqLp3Pi"
 uri = "file://generated-artifacts/MAHALO-USER-GUIDE.pdf"
 type = "pdf"
-title = "Mahalo User Guide — PDF"
-description = "43-page illustrated customer guide, available separately for viewing, downloading and sharing."
+title = "Groth illustrated user guide — PDF"
+description = "60 pages with 37 current screenshots, RTM-first care workflows, billing evidence and explicit readiness limits. Edition:27 November 2026."
 logical_id = "d6e6355d-db80-4f70-ab28-81b93777ff96"
-content_hash = "sha256:d1d5cf83aaa81f72d834ed93a1633bea6a39644dbef45e72eeb1f78f07cb885d"
-size = 4814511
-mtime_ms = 1794952284951
-storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/d6e6355d-db80-4f70-ab28-81b93777ff96/fdd92de5-0892-46b0-b158-4549562c5471"
-storage_version_token = "1795008514145572"
+content_hash = "sha256:9a000d756e79d41a4670ea7e05168d0b7fc697556ec23ff6574272c5976519f2"
+size = 6720241
+mtime_ms = 1795747382949
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/d6e6355d-db80-4f70-ab28-81b93777ff96/8340f604-ddc3-451f-a0a8-ff552362e5c4"
+storage_version_token = "1795747437320895"
 content_type = "application/pdf"
 
 [[outputs]]
 id = "yctFUNWLrprY_Fbk3XMbL"
 uri = "file://generated-artifacts/MAHALO-USER-GUIDE.html"
 type = "html"
-title = "Customer User Guide — Offline HTML"
-description = "Searchable, self-contained guide with embedded fonts and screenshots. Select any screenshot to enlarge it; no internet connection is required."
+title = "Groth illustrated user guide — offline HTML"
+description = "Self-contained version with embedded fonts/images and expandable screenshots. Download and open in your browser; no internet required."
 logical_id = "fdf497b7-b76d-4725-8eaa-e4107697d9ad"
-content_hash = "sha256:14e9f492b44f3597c746ceb8b6c806073bc7d375649eb814938916ff12bf4b80"
-size = 6581712
-mtime_ms = 1794952276707
-storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/fdf497b7-b76d-4725-8eaa-e4107697d9ad/689281d1-548d-42d0-84b0-9b1a786381b5"
-storage_version_token = "1794952402885399"
+content_hash = "sha256:90f6fa8cb6a47b4ff71fc04de28a379ea64ad90fe34d5c03d7b26fb5db3d1885"
+size = 9461696
+mtime_ms = 1795747373749
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/fdf497b7-b76d-4725-8eaa-e4107697d9ad/42872219-c4b1-4340-a363-79f4fc358c27"
+storage_version_token = "1795747438735269"
 content_type = "text/html"
 
 [[outputs]]
 id = "XkjDupheRnDzV9Lpa3_NA"
 uri = "file://generated-artifacts/MAHALO-PATIENT-IMPORT-TEMPLATE.xlsx"
 type = "table"
-title = "Patient Roster Import Template"
-description = "Blank Excel workbook with instructions and patient-column headers for the onboarding workflow."
+title = "Blank patient import workbook"
+description = "Instructions plus a headers-only Patients worksheet. No patient roster or clinical evidence has been populated."
 logical_id = "a8665ee8-540d-4a30-a698-4b66eb4d6021"
-content_hash = "sha256:e3f207c51d1465c0763bc9aaa3644683a72a8c4f5a01828610dfa34829d6a73e"
-size = 7983
-mtime_ms = 1794952277727
-storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/a8665ee8-540d-4a30-a698-4b66eb4d6021/1f5aae88-bdd5-4271-9ba8-36046b565b36"
-storage_version_token = "1794952404165772"
+content_hash = "sha256:2fee7d408b1c13049d5deab080c1cd5b1740857ede604732a5d5426b0fe90007"
+size = 7984
+mtime_ms = 1795747374761
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/a8665ee8-540d-4a30-a698-4b66eb4d6021/8f37194c-5898-494e-a236-60f86faec809"
+storage_version_token = "1795747441424294"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 [[outputs]]
@@ -239,3 +239,31 @@ mtime_ms = 1795744931998
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/b2477045-72f0-48c8-8bcb-6325cd7ca601/f14b6f6a-c93d-49a2-94cc-ca3d72bfcb4b"
 storage_version_token = "1795744989387204"
 content_type = "text/html"
+
+[[outputs]]
+id = "WqFRfTqy495penVIoNNGG"
+uri = "file://generated-artifacts/MAHALO-DEMO-GUIDE.pdf"
+type = "pdf"
+title = "Groth narrated demo — presenter PDF"
+description = "Seven pages:14 numbered steps with actions, narration, expected results and honest fallbacks for the RTM and RPM+CCM demonstration."
+logical_id = "e5b7811f-2eac-4ea6-8f8d-0b080484e8df"
+content_hash = "sha256:d6b3337f180c3c8085e265f8c5fae49e2c949a56d2c681afd6e04c7e6ded371d"
+size = 347289
+mtime_ms = 1795747208540
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/e5b7811f-2eac-4ea6-8f8d-0b080484e8df/a398eeea-759b-4dc8-902a-10bbae840b92"
+storage_version_token = "1795747440093998"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "WVBuOD_fcXdRieD47gn8U"
+uri = "file://generated-artifacts/MAHALO-GROTH-GUIDE-PACK.zip"
+type = "unspecified"
+title = "Complete Groth guide pack"
+description = "Both PDF/HTML guides, the blank workbook and a read-me. Finished files only—no browser state or credentials."
+logical_id = "cd668e0c-d1b3-4bc6-b83a-fbc9594b92c7"
+content_hash = "sha256:c85ebda23afef3c9c2175b1c173591e485b0f4f32a5f7efada46fbf9269e926b"
+size = 13447431
+mtime_ms = 1795747398765
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/cd668e0c-d1b3-4bc6-b83a-fbc9594b92c7/bcd7b23c-7ceb-4c3c-a79e-1816cca6f4d7"
+storage_version_token = "1795747442855446"
+content_type = "application/octet-stream"

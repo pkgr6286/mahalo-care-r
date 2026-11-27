@@ -12,6 +12,8 @@ const root = resolve(import.meta.dirname, "..");
 const base = process.env.GUIDE_CAPTURE_URL || "http://127.0.0.1:80";
 if (!/^http:\/\/(?:127\.0\.0\.1|localhost):80\/?$/.test(base) && !/^https:\/\/[^/]+\.replit\.dev\/?$/.test(base)) throw new Error("Use the local artifact proxy or synthetic development Preview, not production.");
 const rtmMode = process.argv.includes("--rtm");
+const grothMode = process.argv.includes("--groth");
+if(rtmMode&&grothMode) throw new Error("Choose --rtm or --groth, not both.");
 const outputDir = rtmMode ? "generated-artifacts/rtm-screens" : "generated-artifacts/guide-screens";
 const out = resolve(root, outputDir);
 await mkdir(out, { recursive: true });
@@ -26,8 +28,9 @@ let socket;
 let sequence = 0;
 const pending = new Map();
 const captured = [];
-const selected = new Set(process.argv.slice(2).filter(arg => arg !== "--rtm"));
+const selected = new Set(process.argv.slice(2).filter(arg => !["--rtm","--groth"].includes(arg)));
 const errors = [];
+const blockedWrites = [];
 let oldManifest = [];
 try { oldManifest = JSON.parse(await readFile(resolve(out, "manifest.json"), "utf8")).screens; } catch {}
 const wanted = id => !selected.size || selected.has(id);
@@ -73,7 +76,7 @@ const shot = async (id, title, chapter, selector = "main", note = "") => {
   if (!rect || rect.width < 50 || rect.height < 50) throw new Error(`Invalid screen region: ${id}`);
   const result = await call("Page.captureScreenshot", { format: "png", captureBeyondViewport: false, clip: rect });
   await writeFile(resolve(out, `${id}.png`), Buffer.from(result.data, "base64"));
-  captured.push({ id, title, chapter, file: `${outputDir}/${id}.png`, width: Math.round(rect.width), height: Math.round(rect.height), note });
+   captured.push({ id, title, chapter, file: `${outputDir}/${id}.png`, width: Math.round(rect.width), height: Math.round(rect.height), note, capturedAt:new Date().toISOString() });
   console.log(`Captured ${id}: ${title}`);
 };
 const attempt = async (id, fn) => { try { await fn(); } catch (e) { errors.push({ id, error: e.message }); console.error(`Capture ${id}: ${e.message}`); } };
@@ -92,6 +95,10 @@ const logout = async () => {
   await click(selector);
   await waitFor("location.pathname === '/login'");
 };
+const selectValue = async (selector,value) => {
+  await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+  await ready();
+};
 try {
   let target;
   for (let i = 0; i < 40; i++) {
@@ -103,6 +110,14 @@ try {
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
   socket.onmessage = event => {
     const message = JSON.parse(event.data);
+     if(message.method==="Fetch.requestPaused") {
+       const {request,requestId}=message.params;
+       const path=new URL(request.url).pathname;
+       const allowed=["GET","HEAD","OPTIONS"].includes(request.method)||(request.method==="POST"&&["/api/auth/login","/api/auth/logout","/api/auth/activity"].includes(path));
+       if(!allowed){blockedWrites.push({method:request.method,path});errors.push({id:"blocked-domain-write",error:`Blocked ${request.method} ${path}`});}
+       void call(allowed?"Fetch.continueRequest":"Fetch.failRequest",allowed?{requestId}:{requestId,errorReason:"BlockedByClient"}).catch(e=>errors.push({id:"network-guard",error:e.message}));
+       return;
+     }
     const entry = pending.get(message.id);
     if (!entry) return;
     clearTimeout(entry.timer); pending.delete(message.id);
@@ -110,7 +125,80 @@ try {
   };
   await call("Page.enable");
   await call("Runtime.enable");
-  if (rtmMode) {
+   await call("Fetch.enable",{patterns:[{urlPattern:"*/api/*",requestStage:"Request"}]});
+   if(grothMode) {
+     await viewport(1280,1050);
+     await login("staff");
+     const roster=await evaluate("fetch('/api/patients').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})");
+     const rtm=roster.find(p=>p.mrn==="MC-MWY8AZX8"), combined=roster.find(p=>p.mrn==="MC-MWY8YBQU");
+     if(!rtm||!combined) throw new Error("A retained Groth rehearsal case is missing; no replacement patient was created.");
+     await nav(`/patients/${rtm.id}`);
+     await click('[data-testid="tab-careplans"]');
+     await ready();
+     await shot("groth-rtm-plan","RTM musculoskeletal plan — retained synthetic case MC-MWY8AZX8",11,"main","Actual signed personalized plan; no plan, signature or exercise prescription was changed for this picture.");
+     const detail=await evaluate(`fetch('/api/patients/${rtm.id}').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})`);
+     const completed=detail.records.find(r=>r.kind==="tasks"&&r.program==="RTM"&&r.status==="completed"&&/exercise|home.program|lumbar/i.test(r.title));
+     if(!completed) throw new Error("Retained RTM case has no completed exercise task to show.");
+     await click('[data-testid="tab-timeline"]');
+     await click('[data-testid="filter-kind-tasks"]');
+     const taskSelector=`[data-testid="timeline-${completed.id}"]`;
+     for(let i=0;i<12;i++) {
+       if(await evaluate(`!!document.querySelector(${JSON.stringify(taskSelector)})`))break;
+       if(!await evaluate("!!document.querySelector('[data-testid=\"button-timeline-more\"]')"))break;
+       await click('[data-testid="button-timeline-more"]');
+     }
+     await waitFor(`!!document.querySelector(${JSON.stringify(taskSelector)})`);
+     await evaluate(`document.querySelector(${JSON.stringify(taskSelector)}).scrollIntoView({block:"center"})`);
+     await shot("groth-rtm-participation","RTM chart — saved exercise-task participation",15,"main","Completed task evidence in MC-MWY8AZX8, not an adherence graph, therapy outcome or automatic time claim.");
+     await nav(`/patients/${combined.id}`);
+     await click('[data-testid="tab-careplans"]');
+     await ready();
+     await shot("groth-combined-plans","One chart, RPM and CCM plans with retained revision history",11,"main","Actual retained synthetic RPM/CCM case MC-MWY8YBQU. Earlier signed plans remain preserved.");
+     await click('[data-testid="tab-messages"]');
+     await click('[data-testid="button-record-contact"]');
+     await shot("groth-contact","Record contact — demonstration-only is explicit",17,'[role="dialog"]',"Unsaved form only. No conversation, clinical summary, contact attestation or time was added.");
+     await nav("/policies");
+     await evaluate(`(()=>{const e=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Care plan templates'));if(!e)throw Error('No template tab');e.click()})()`);
+     await selectValue('[data-testid="filter-program"]',"RTM");
+     await shot("groth-templates","RTM starter library — review before patient use",6,"main","Bundled clinical starters are not practice approval. Clone, review and publish a practice version; never infer patient findings from a template.");
+     await nav("/billing");
+     await click('[data-testid="toggle-billing-preview"]');
+     await selectValue('[data-testid="select-preview-patient"]',rtm.id);
+     await click('[data-testid="button-run-preview"]');
+     await waitFor("!!document.querySelector('[data-testid=\"header-preview\"]')");
+     await ready();
+     await shot("groth-rtm-billing","RTM patient preview — honest evidence gaps, no saved changes",19,"main","MC-MWY8AZX8, November 2026: six blocked codes; one monitoring day and about 1.66 actual eligible minutes. This is not a claim.");
+     const firstCard='[data-testid^="card-preview-line-"]';
+     await evaluate(`document.querySelector(${JSON.stringify(firstCard)}).scrollIntoView({block:"start"})`);
+     await shot("groth-billing-evidence","Read-only billing evidence — blockers, policy and sources",19,firstCard,"The selected RTM line shows its actual source IDs and policy fingerprint. Sources are not newly saved by preview.");
+     await evaluate("window.scrollTo(0,0)");
+     await selectValue('[data-testid="select-preview-patient"]',combined.id);
+     await click('[data-testid="button-run-preview"]');
+     await waitFor(`document.querySelector('[data-testid="text-preview-patient"]')?.textContent.includes("MC-MWY8YBQU")`);
+     await ready();
+     await shot("groth-combined-billing","RPM plus CCM preview — distinct evidence on one patient",19,"main","MC-MWY8YBQU: twelve blocked lines. CCM has about 0.63 minutes; RPM has zero management minutes. Do not count the same work twice.");
+     await logout();
+     await viewport(430,1000);
+     await login("patient","rehab");
+     if(!(await evaluate("document.body.innerText")).includes("Barbara")) throw new Error("RTM sample login did not open Barbara's own account.");
+     await click('[data-testid="pnav-checkin"]');
+     const instruments=await evaluate("fetch('/api/records/instruments').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})");
+     for(const [key,id,title] of [
+       ["pain_nrs","groth-phone-pain","RTM patient phone — pain check-in"],
+       ["odi","groth-phone-function","RTM patient phone — practice function check-in"],
+     ]) {
+       const instrument=instruments.find(i=>i.metadata?.key===key&&i.status!=="retired");
+       if(!instrument)throw new Error(`Missing RTM ${key} check-in.`);
+       await selectValue('[data-testid="select-instrument"]',instrument.id);
+       await click(`[data-testid="answer-0-${key==="pain_nrs"?4:2}"]`);
+       await evaluate("window.scrollTo(0,0)");
+       await shot(id,title,18,"body","Barbara Anderson's public synthetic RTM sample account, not the retained rehearsal case. An answer is selected but not submitted; practice prompts are not a licensed/validated scale.");
+     }
+     await click('[data-testid="pnav-exercises"]');
+     await ready();
+     await shot("groth-phone-exercises","RTM patient phone — Exercises and learning",13,"body","Barbara's own synthetic account currently shows learning material here, not exercise-completion controls. Nothing was submitted.");
+     await logout();
+   } else if (rtmMode) {
     await viewport(1440, 1320);
     await login("staff");
     const roster = await evaluate("fetch('/api/patients').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})");
@@ -254,9 +342,12 @@ try {
   await shot("caregiver", "The caregiver sees only shared categories", 13, "body");
   await logout();
   }
-} finally {
+ } catch(e) {
+   errors.push({id:"capture-run",error:e.message});
+   throw e;
+ } finally {
   const screens = [...oldManifest.filter(s => !captured.some(c => c.id === s.id)), ...captured];
-  await writeFile(resolve(out, "manifest.json"), JSON.stringify({ capturedAt: new Date().toISOString(), sourceRevision: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), source: "Synthetic development Preview via local artifact proxy; actual app screens, not mockups", screens, errors }, null, 2));
+   await writeFile(resolve(out, "manifest.json"), JSON.stringify({ capturedAt: new Date().toISOString(), sourceRevision: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), source: "Synthetic development Preview via local artifact proxy; actual app screens, not mockups", safety:{domainWritesBlocked:true,blockedWrites}, screens, errors }, null, 2));
   socket?.close();
   const stopped = new Promise(resolve => chrome.once("exit", resolve));
   chrome.kill("SIGTERM");
