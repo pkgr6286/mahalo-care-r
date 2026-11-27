@@ -38,3 +38,15 @@ actually occurred in the published process.
 **How to apply:** Use exact, allowlisted driver-message classification without
 logging raw messages. Publish bounded recovery only with explicit limits, then
 verify the new production evidence before declaring the incident resolved.
+
+Interpret managed production SQL server statistics as replica-local unless
+proven otherwise; they cannot rule out primary database pressure.
+
+**Why:** Authorized production queries returned `pg_is_in_recovery() = true`.
+A low backend count on that read replica said nothing about primary connections
+or the application's pool when a timeout occurred.
+
+**How to apply:** Use production SQL for authorized job-history evidence, but
+check replica identity before drawing connection-capacity or server-health
+conclusions. Keep the driver-identified failure stage separate from upstream
+network/database root-cause claims.

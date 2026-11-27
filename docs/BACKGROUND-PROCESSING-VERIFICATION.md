@@ -2,6 +2,76 @@
 
 27 November 2026, approximately 12:55 UTC.
 
+## Deeper timeout diagnosis — 27 November 2026, approximately 13:31 UTC
+
+The owner authorized deeper investigation, not a publishing or paid-hosting
+change. No application code, production records, connection limits or hosting
+configuration were changed in this follow-up.
+
+### Confirmed failure stage
+
+The published `database_connection_timeout` category maps to two exact installed
+driver messages. In the locked PostgreSQL dependencies, both originate while
+establishing a new connection: `pg-pool`'s `newClient()` connection deadline and
+`pg`'s `_connect()` connection deadline. Waiting for an occupied pool slot maps
+to the different `database_pool_timeout` category; query read/statement timeouts
+also have separate categories. The configured connection deadline is five
+seconds. This narrows the failing stage; it does not establish whether the delay
+is networking, database availability/wake-up, or process scheduling.
+
+### Additional evidence and limits
+
+- The production investigation covered the same published revision through
+  13:31:07.108 UTC. It found the same six heartbeat retries, two exhausted
+  heartbeat cycles and one recorded recovery, with no later matching database
+  messages in that window. Targeted log results were non-truncated.
+- Request count was 27 over approximately 23 minutes, with zero or one request
+  per minute in failure buckets. No traffic surge was observed.
+- CPU averaged approximately 2.1–2.4% in the failure/recovery buckets and peaked
+  at 5.28% during the window. Memory was approximately 8.5% during failures.
+  Those aggregates do not support resource saturation, but cannot measure a
+  missing throttling counter or prove uninterrupted scheduling.
+- Minute-level instance counts alternated between zero and one. These
+  aggregates cannot establish an exact stop/start sequence or prove that
+  autoscale caused an individual connection timeout.
+- Authorized read-only production SQL found nine completed notification jobs,
+  two completed task-expiry jobs and two completed time-reminder jobs created
+  since the successful-build timestamp. All had one attempt. The latest
+  notification completed at 13:31:01.448 UTC. This establishes actual outcomes
+  for that queried set, not that every missed scheduling bucket was recovered.
+- Production SQL runs against a **read replica** (`pg_is_in_recovery() = true`).
+  Its snapshot showed one local backend, 450 maximum connections, and zero
+  recorded deadlocks/conflicts. Those replica-local statistics do **not** rule
+  out primary database connection pressure or characterize the failing app's
+  pool at incident time.
+
+Official documentation says production databases can suspend after five minutes
+of inactivity and add wake-up latency on resume. It also says autoscale can stop
+the application when idle. Neither statement proves that those lifecycle events
+caused these particular failures:
+
+- [Production databases](https://docs.replit.com/features/data-and-storage/development-and-production)
+- [Autoscale deployments](https://docs.replit.com/features/publishing/autoscale-deployments)
+- [Deployment types](https://docs.replit.com/features/publishing/deployment-types)
+
+### Corrective decision
+
+Do not increase pool size, increase timeouts, reset connections or add more
+retries solely to suppress these warnings. The underlying handshake delay
+requires correlated primary-database/connection-service evidence or an
+authorized runtime diagnostic beyond the available aggregate telemetry.
+
+For the separate, proven idle-execution limitation, use an approved
+always-running hosting arrangement if unattended care processing is required.
+Moving the existing API and embedded worker to a Reserved VM is the simplest
+topology to evaluate; a separate always-running worker requires additional
+deployment and worker-mode coordination. Either can change charges and requires
+owner approval. A hosting change must be followed by verification of new
+connections and actual job outcomes; it is **not** a guaranteed timeout repair.
+
+No new publication is necessary for this investigation because no runtime code
+was changed. No test fixtures were created or deleted.
+
 ## Post-publication check — 27 November 2026, 13:23–13:24 UTC
 
 **Result: partial pass. Current health and actual job completion passed, but the
