@@ -2,7 +2,74 @@
 
 27 November 2026, approximately 12:55 UTC.
 
-## Decision
+## Post-publication check — 27 November 2026, 13:23–13:24 UTC
+
+**Result: partial pass. Current health and actual job completion passed, but the
+published revision still recorded intermittent database connection timeouts.
+Do not call the production incident resolved.**
+
+The owner published the release. Read-only deployment metadata reported a
+successful public autoscale deployment at the same sandbox URL.
+
+- Published revision: `97ff610b-5962-425b-b01c-ae6c269a5177`; build created
+  13:05:00.879 UTC, updated successfully at 13:07:50.181 UTC.
+- Build source: `8370f1fad7568d0ab44668b4c056a70bb9c09911`. Although the local
+  checkout commit differed, direct Git blob comparison confirmed identical
+  contents for `worker.ts`, `worker-runtime.ts`, `worker-heartbeat.ts` and
+  `background-error.ts`. The database pool file also had no diff. This establishes
+  parity for the relevant source files, not a complete runtime/configuration
+  attestation.
+- Public `/api/healthz` returned HTTP 200. Three `/api/readyz` samples at
+  13:23:44, 13:24:00 and 13:24:17 UTC returned HTTP 200, ready schema/database,
+  embedded worker and zero due jobs. Heartbeat timestamps advanced from
+  13:23:35.407 to 13:23:50.505 to 13:24:05.507 UTC.
+- Authorized production read-only SQL now worked. The production queue showed
+  actual completed notification and time-reminder jobs during the check, rather
+  than relying solely on the heartbeat. An earlier aggregate also showed recent
+  completed rule-sweep and task-expiry jobs.
+- At the final queue observation there were 3,773 completed jobs, no queued or
+  retry jobs, and 11 historical failed jobs. The newest failed job finished on
+  11 November 2026, before this release/check. Historical failures were not
+  erased, retried or relabeled.
+
+The production telemetry investigation scoped searches to this revision from
+13:07:50.181 UTC (successful build-update time used as activation proxy) through
+13:23:40.523 UTC. Exact activation time was unavailable. All targeted results
+were non-truncated:
+
+| Event | Count | Evidence |
+| --- | --- | --- |
+| Temporary heartbeat failure, retrying | 6 | 13:19:28.705, 13:19:38.406, 13:20:08.804, 13:20:35.804, 13:22:41.104 and 13:22:49.305 UTC |
+| Heartbeat could not be recorded | 2 | 13:19:50.305 and 13:20:42.006 UTC |
+| Heartbeat recovered | 1 | 13:22:55.012 UTC, three attempts |
+| Matching idle-connection, worker-tick, crash or shutdown events | 0 | Scoped message searches only; not proof that no differently worded event occurred |
+
+Failure entries now identify **`database_connection_timeout`**. The collector
+returned them as INFO, while structured warning payloads had level 40. The
+new diagnostics and bounded recovery are demonstrably running, but recovery did
+not succeed on every occasion. The underlying cause of connection establishment
+timeouts (database availability, network, capacity or hosting behavior) still
+needs investigation. No production fault was deliberately injected.
+
+### Data safety and cleanup
+
+This pass used public GET probes, read-only production SQL aggregates and
+read-only deployment telemetry. It created no accounts, test jobs, patients,
+notes, time entries, billing records or clinical documents. A production query
+found **zero** `test.worker.heartbeat.%` settings. No fixture cleanup was needed
+and no pre-existing data or protected audit history was deleted. Normal worker
+activity and ordinary access logging continued; they are not test fixtures.
+
+### Remaining decision
+
+The observed service is healthy for the sampled attended use, but background
+reliability is not fully qualified. Investigate the now-identified connection
+timeouts before declaring the incident closed. Autoscale idle behavior remains
+a separate limitation: this short, actively probed check does not prove
+continuous processing while idle. No further application, publishing, database
+or hosting changes were made during this verification.
+
+## Pre-publication decision — 12:55 UTC
 
 **The code changes are ready for an owner-controlled sandbox publication.**
 Do not describe the historical production incident as conclusively fixed yet:
