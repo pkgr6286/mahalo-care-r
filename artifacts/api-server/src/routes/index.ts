@@ -17,6 +17,7 @@ import {patientExportRouter} from "./patient-export";
 import {demonstrationRouter} from "./demonstration";
 import {caregiversRouter} from "./caregivers";
 import {emergencyAccessRouter,emergencyReadAudit} from "./emergency-access";
+import {billingPreviewRouter} from "./billing-preview";
 
 const router: IRouter = Router();
 
@@ -31,6 +32,7 @@ router.use(emergencyAccessRouter);
 router.use(caregiversRouter);
 router.use(staffAuthorization);
 router.use(emergencyReadAudit);
+router.use(billingPreviewRouter);
 router.use(accountsRouter);
 router.use(policiesRouter);
 router.use(operationsRouter);

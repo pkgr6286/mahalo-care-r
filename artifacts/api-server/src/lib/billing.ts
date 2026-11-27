@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { records, patients } from "@workspace/db";
+import { records, patients, type RecordRow, type PatientRow, type ProgramPolicyRow } from "@workspace/db";
 import { allRecords, addRecord, patchRecord, now, type Store, type Actor } from "./store";
 import { evaluateBilling,type BillingInputs } from "./billing-engine";
 import { AppError } from "./errors";
@@ -23,19 +23,22 @@ export async function assertBillingApprovalSafety(s:Store,lines:Awaited<ReturnTy
     if(errors.length) throw new AppError(409,errors.join("; "));
   }
 }
-export async function calculateBilling(s:Store, actor:Actor, requestedPeriod=billingPeriod()) {
-  const rs=await allRecords(s), ps=await s.select().from(patients);
-  const policies=await policyCatalog(s);
+/** Shared, side-effect-free evaluation. Approved history is retained, never reinterpreted. */
+export function evaluateBillingRecords(rs:RecordRow[],ps:PatientRow[],policies:ProgramPolicyRow[],requestedPeriod:string,asOf=new Date()) {
   const period=validatePeriod(requestedPeriod);
   const existing=rs.filter(r=>r.kind==="billing" && r.metadata.period===period);
-  if(existing.some(r=>r.metadata.closed===true)) throw new AppError(409,"This period is closed. Reopen it with a reason before recalculating.");
-  const output=[];
+  const output:RecordRow[]=[];
+  const proposal=(previous:RecordRow|undefined,input:import("./store").RecordInput,key:string):RecordRow=>({
+    id:key,kind:"billing",patientId:null,program:null,status:"active",severity:"low",description:"",
+    assignee:"Unassigned",date:asOf.toISOString(),value:0,unit:"",metadata:{},createdBy:"preview",
+    createdAt:asOf,updatedAt:asOf,...previous,...input,title:input.title,
+  });
   for(const enrollment of rs.filter(r=>r.kind==="enrollments"&&localDay(r.date,ps.find(p=>p.id===r.patientId)?.timezone??"UTC").slice(0,7)<=period&&(!r.metadata.endedAt||String(r.metadata.endedAt).slice(0,7)>=period)&&["active","paused","discharged"].includes(r.status))) {
     const p=ps.find(p=>p.id===enrollment.patientId);if(!p) continue;
     if(p.status!=="active") continue;
     const endDay=new Date(Date.UTC(Number(period.slice(0,4)),Number(period.slice(5,7)),0)).toISOString().slice(0,10);
     const afterEnd=new Date(Date.parse(`${endDay}T00:00:00Z`)+86400000).toISOString().slice(0,10);
-    const clock=period===billingPeriod()?new Date():new Date(new Date(localHourInstant(afterEnd,0,p.timezone)).getTime()-1);
+    const clock=period===billingPeriod()?asOf:new Date(new Date(localHourInstant(afterEnd,0,p.timezone)).getTime()-1);
     const priorSnapshot=existing.find(r=>r.metadata.enrollmentId===enrollment.id);
     const periodPayer=typeof priorSnapshot?.metadata.payer==="string"?priorSnapshot.metadata.payer:p.payer;
     const selected=selectRulepack(policies,enrollment.program!,String(enrollment.metadata.rulepackId??bundledPolicyId(enrollment.program!)),periodPayer,localDay(clock,p.timezone),priorSnapshot&&"payerPolicyId" in priorSnapshot.metadata?priorSnapshot.metadata.payerPolicyId as string|null:undefined);
@@ -45,7 +48,8 @@ export async function calculateBilling(s:Store, actor:Actor, requestedPeriod=bil
       (!r.metadata.enrollmentId||r.metadata.enrollmentId===enrollment.id)&&
       Date.parse(r.date)>=episodeStart&&Date.parse(r.date)<=episodeEnd);
     const inPeriod=mine.filter(r=>localDay(r.date,p.timezone).startsWith(period)&&Date.parse(r.date)<=clock.getTime());
-    const time=inPeriod.filter(r=>r.kind==="time" && r.status==="committed" && !["admin","billing"].includes(String(r.metadata.credential)));
+    const allTime=inPeriod.filter(r=>r.kind==="time");
+    const time=allTime.filter(r=>r.status==="committed" && !["admin","billing"].includes(String(r.metadata.credential)));
     const eligibleActivities=selected.body.time_rules.activities,credentials=selected.body.time_rules.counts_for_management;
     const eligible=time.filter(r=>eligibleActivities.includes(String(r.metadata.activity))&&[...credentials.clinical_staff_general_supervision,...credentials.practitioner_only].includes(String(r.metadata.credential)));
     const practitioner=eligible.filter(r=>credentials.practitioner_only.includes(String(r.metadata.credential)));
@@ -92,30 +96,46 @@ export async function calculateBilling(s:Store, actor:Actor, requestedPeriod=bil
       }
       const counted=timeEvidence(enrollment.program!,code,{eligible,staff,practitioner});
       const metadata={...evidence,period,enrollmentId:enrollment.id,closed:false,periodStatus:"open",provisional:true,periodKind:code?.kind==="setup"?"episode":supply?"rolling_30_days":"calendar_month",supplyWindow:supply?supplyWindow:null,location:priorSnapshot?.metadata.location??p.location,payer:periodPayer,billingProvider:priorSnapshot?.metadata.billingProvider??enrollment.metadata.billingProvider??"",rulepackId:selected.id,rulepackVersion:selected.body.version,rulepackHash:selected.hash,payerPolicyId:selected.payerPolicyId,payerPolicyVersion:selected.payerVersion,policySnapshot:selected.body,codeKind:code?.kind,requirements:code?.requires,minutesBucket:code?.minutes_bucket,
-        sourceTimeIds:counted.map(r=>r.id),excludedTime:(code?.requires.minutes_min===undefined&&code?.requires.minutes_per_unit===undefined?[]:time.filter(r=>!counted.some(e=>e.id===r.id))).map(r=>({id:r.id,reason:eligible.some(e=>e.id===r.id)?"Credential belongs to a different code's minutes bucket":"Activity or credential is not counted by this program policy"})),
+        sourceTimeIds:counted.map(r=>r.id),excludedTime:(code?.requires.minutes_min===undefined&&code?.requires.minutes_per_unit===undefined?[]:allTime.filter(r=>!counted.some(e=>e.id===r.id))).map(r=>({id:r.id,reason:r.status!=="committed"?"Time is not committed":eligible.some(e=>e.id===r.id)?"Credential belongs to a different code's minutes bucket":"Activity or credential is not counted by this program policy"})),
         safeguardsVersion:BILLING_SAFEGUARDS_VERSION,clinicalEligibility,
         sourceObservationIds:supply?obs.map(r=>r.id):code?.kind==="setup"?setupObservations.map(r=>r.id):[],sourceSupplyIds:supply?obs.map(r=>r.id):[],sourceInteractionIds:code?.requires.live_interactive_min?liveInteractions.map(r=>r.id):[],sourceResponseIds:code?.requires.current_score?inPeriod.filter(r=>r.kind==="responses").map(r=>r.id):[],
         sourceEnrollmentIds:[enrollment.id],sourcePlanIds:plan?[plan.id]:[],sourceConsentIds:consents.map(r=>r.id),sourceDeviceIds:mine.filter(r=>r.kind==="devices"&&Date.parse(r.date)<=clock.getTime()).map(r=>r.id)};
       const previous=existing.find(r=>r.metadata.enrollmentId===enrollment.id && r.metadata.cpt===evidence.cpt);
       if(previous?.status==="approved") {output.push(previous);continue;}
       const input={title:`${evidence.cpt} · ${enrollment.program}`,patientId:p.id,program:enrollment.program,status:evidence.met?"candidate":"blocked",description:evidence.met?"Evidence thresholds met. Human billing review required.":evidence.blockers.join("; "),value:evidence.units,unit:"units",metadata};
-      output.push(previous?await patchRecord(s,previous,input,actor,"recalculate"):await addRecord(s,"billing",input,actor));
+      output.push(proposal(previous,input,`preview:${enrollment.id}:${evidence.cpt}`));
     }
   }
   // Evaluate against one immutable candidate set so both sides of a conflict are blocked.
   // Include approved historical lines: rolling supply windows can cross calendar months.
   const outputIds=new Set(output.map(r=>r.id));
   for(const stale of existing.filter(r=>!outputIds.has(r.id)&&r.status!=="approved")) {
-    output.push(await patchRecord(s,stale,{status:"blocked",value:0,description:"No eligible enrollment remains for this recalculation",metadata:{...stale.metadata,met:false,units:0,blockers:["No eligible enrollment remains for this recalculation"],safeguardsVersion:BILLING_SAFEGUARDS_VERSION}},actor,"billing_safeguard"));
+    output.push({...stale,status:"blocked",value:0,description:"No eligible enrollment remains for this recalculation",metadata:{...stale.metadata,met:false,units:0,blockers:["No eligible enrollment remains for this recalculation"],safeguardsVersion:BILLING_SAFEGUARDS_VERSION}});
     outputIds.add(stale.id);
   }
   const peers=[...rs.filter(r=>r.kind==="billing"&&!outputIds.has(r.id)),...output];
   const guarded=[];
   for(const line of output) {
     const blockers=line.status==="candidate"?billingConflictErrors(line,peers):[];
-    guarded.push(blockers.length?await patchRecord(s,line,{status:"blocked",description:blockers.join("; "),value:0,metadata:{...line.metadata,met:false,units:0,blockers:[...(line.metadata.blockers as string[]??[]),...blockers]}},actor,"billing_safeguard"):line);
+    guarded.push(blockers.length?{...line,status:"blocked",description:blockers.join("; "),value:0,metadata:{...line.metadata,met:false,units:0,blockers:[...(line.metadata.blockers as string[]??[]),...blockers]}}:line);
   }
   return guarded;
+}
+
+export async function calculateBilling(s:Store, actor:Actor, requestedPeriod=billingPeriod()) {
+  const rs=await allRecords(s), ps=await s.select().from(patients),policies=await policyCatalog(s);
+  const period=validatePeriod(requestedPeriod);
+  if(rs.some(r=>r.kind==="billing"&&r.metadata.period===period&&r.metadata.closed===true)) throw new AppError(409,"This period is closed. Reopen it with a reason before recalculating.");
+  const evaluated=evaluateBillingRecords(rs,ps,policies,period);
+  const output:RecordRow[]=[];
+  for(const line of evaluated) {
+    if(line.status==="approved"){output.push(line);continue;}
+    const {title,patientId,program,status,description,value,unit,metadata}=line;
+    const input={title,patientId,program,status,description,value,unit,metadata};
+    const previous=rs.find(r=>r.kind==="billing"&&r.id===line.id);
+    output.push(previous?await patchRecord(s,previous,input,actor,"recalculate"):await addRecord(s,"billing",input,actor));
+  }
+  return output;
 }
 
 export async function closeBilling(s:Store,actor:Actor,requestedPeriod=billingPeriod()) {

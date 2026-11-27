@@ -204,6 +204,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ClinicalProfile" }
+  /patients/{id}/billing-preview:
+    get:
+      operationId: getPatientBillingPreview
+      tags: [billing]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, minLength: 1 } }
+        - { in: query, name: period, required: true, schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        "200":
+          description: Non-persisting patient billing evaluation; never an approval or claim
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PatientBillingPreview" }
+        "400":
+          description: Invalid current or historical billing month
+        "403":
+          description: Billing permission or patient scope denied
+        "404":
+          description: Clinical patient not found
   /patients/{id}/program-progress:
     get:
       operationId: getProgramProgress
@@ -2131,6 +2150,80 @@ components:
             patientName: { type: string }
             createdAt: { type: string }
             updatedAt: { type: string }
+    BillingPreviewEvidence:
+      type: object
+      required: [id, kind, title, date, value, unit, disposition, reason, available]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        title: { type: string }
+        date: { type: ["string", "null"] }
+        value: { type: ["number", "null"] }
+        unit: { type: string }
+        disposition: { type: string, enum: [counted, excluded] }
+        reason: { type: string }
+        available: { type: boolean }
+    BillingPreviewPolicy:
+      type: object
+      required: [id, version, hash, payerPolicyId, payerVersion, safeguardsVersion]
+      properties:
+        id: { type: string }
+        version: { type: string }
+        hash: { type: string }
+        payerPolicyId: { type: ["string", "null"] }
+        payerVersion: { type: ["string", "null"] }
+        safeguardsVersion: { type: string }
+    BillingPreviewWindow:
+      type: object
+      required: [startDay, endDayExclusive, complete]
+      properties:
+        startDay: { type: string }
+        endDayExclusive: { type: string }
+        complete: { type: boolean }
+    BillingPreviewLine:
+      type: object
+      required: [key, program, cpt, status, units, minutes, deviceDays, periodKind, supplyWindow, location, payer, billingProvider, policy, blockers, evidence, savedRecordId, savedStatus, savedClosed, savedSafeguardsCurrent]
+      properties:
+        key: { type: string }
+        program: { type: string }
+        cpt: { type: string }
+        status: { type: string, enum: [requirements_met, blocked, approved_history] }
+        units: { type: number }
+        minutes: { type: number }
+        deviceDays: { type: number }
+        periodKind: { type: string }
+        supplyWindow:
+          anyOf:
+            - { $ref: "#/components/schemas/BillingPreviewWindow" }
+            - { type: "null" }
+        location: { type: string }
+        payer: { type: string }
+        billingProvider: { type: string }
+        policy: { $ref: "#/components/schemas/BillingPreviewPolicy" }
+        blockers:
+          type: array
+          items: { type: string }
+        evidence:
+          type: array
+          items: { $ref: "#/components/schemas/BillingPreviewEvidence" }
+        savedRecordId: { type: ["string", "null"] }
+        savedStatus: { type: ["string", "null"] }
+        savedClosed: { type: boolean }
+        savedSafeguardsCurrent: { type: boolean }
+    PatientBillingPreview:
+      type: object
+      required: [previewOnly, generatedAt, patientId, patientName, mrn, period, savedPeriodClosed, lines]
+      properties:
+        previewOnly: { type: boolean, enum: [true] }
+        generatedAt: { type: string }
+        patientId: { type: string }
+        patientName: { type: string }
+        mrn: { type: string }
+        period: { type: string }
+        savedPeriodClosed: { type: boolean }
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/BillingPreviewLine" }
     PatientDetail:
       type: object
       required: [patient, records]

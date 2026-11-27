@@ -155,6 +155,11 @@ Retained browser cases:
 These cases intentionally do not assert a fabricated actual conversation or a
 saved current-period billing approval.
 
+The subsequent [patient billing preview](BILLING-PREVIEW-VERIFICATION.md) now
+explains these cases' actual code-by-code blockers without recalculating or
+reopening their practice month. Both retained cases remain correctly blocked;
+the preview does not manufacture missing days, time or actual contact.
+
 ## Customer demonstration
 
 1. Use clearly synthetic RTM, RPM and CCM cases, with RTM first for Groth.

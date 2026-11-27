@@ -703,6 +703,73 @@ export const UpdateClinicalProfileResponse = zod.object({
 }))
 
 
+
+
+
+export const GetPatientBillingPreviewParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const getPatientBillingPreviewQueryPeriodRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])$');
+
+
+export const GetPatientBillingPreviewQueryParams = zod.object({
+  "period": zod.coerce.string().regex(getPatientBillingPreviewQueryPeriodRegExp)
+})
+
+export const GetPatientBillingPreviewResponse = zod.object({
+  "previewOnly": zod.literal(true),
+  "generatedAt": zod.string(),
+  "patientId": zod.string(),
+  "patientName": zod.string(),
+  "mrn": zod.string(),
+  "period": zod.string(),
+  "savedPeriodClosed": zod.boolean(),
+  "lines": zod.array(zod.object({
+  "key": zod.string(),
+  "program": zod.string(),
+  "cpt": zod.string(),
+  "status": zod.enum(['requirements_met', 'blocked', 'approved_history']),
+  "units": zod.number(),
+  "minutes": zod.number(),
+  "deviceDays": zod.number(),
+  "periodKind": zod.string(),
+  "supplyWindow": zod.union([zod.object({
+  "startDay": zod.string(),
+  "endDayExclusive": zod.string(),
+  "complete": zod.boolean()
+}),zod.null()]),
+  "location": zod.string(),
+  "payer": zod.string(),
+  "billingProvider": zod.string(),
+  "policy": zod.object({
+  "id": zod.string(),
+  "version": zod.string(),
+  "hash": zod.string(),
+  "payerPolicyId": zod.string().nullable(),
+  "payerVersion": zod.string().nullable(),
+  "safeguardsVersion": zod.string()
+}),
+  "blockers": zod.array(zod.string()),
+  "evidence": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.string(),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "value": zod.number().nullable(),
+  "unit": zod.string(),
+  "disposition": zod.enum(['counted', 'excluded']),
+  "reason": zod.string(),
+  "available": zod.boolean()
+})),
+  "savedRecordId": zod.string().nullable(),
+  "savedStatus": zod.string().nullable(),
+  "savedClosed": zod.boolean(),
+  "savedSafeguardsCurrent": zod.boolean()
+}))
+})
+
+
 export const GetProgramProgressParams = zod.object({
   "id": zod.coerce.string()
 })

@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test src/lib/*.test.ts",
     "test:core-billing": "tsx src/check-core-billing.ts",
+    "test:billing-preview": "tsx src/check-billing-preview.ts",
     "test:api": "tsx src/run-validation.ts api",
     "test:access": "tsx src/run-validation.ts access",
     "test:policies": "tsx src/run-validation.ts policies",

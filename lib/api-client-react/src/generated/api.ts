@@ -58,6 +58,7 @@ import type {
   GetDependencyReadiness200,
   GetDependencyReadiness503,
   GetDocumentSource200,
+  GetPatientBillingPreviewParams,
   GetWorklistParams,
   GrantCaregiverAccess201,
   HealthStatus,
@@ -74,6 +75,7 @@ import type {
   PasswordResetInput,
   Patient,
   PatientAttachment,
+  PatientBillingPreview,
   PatientDetail,
   PatientInput,
   PatientUpdate,
@@ -1605,6 +1607,116 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateClinicalProfileMutationOptions(options), queryClient);
     }
+
+export const getGetPatientBillingPreviewUrl = (id: string,
+    params: GetPatientBillingPreviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/patients/${id}/billing-preview?${stringifiedParams}` : `/api/patients/${id}/billing-preview`
+}
+
+export const getPatientBillingPreview = async (id: string,
+    params: GetPatientBillingPreviewParams, options?: Parameters<typeof customFetch>[1]): Promise<PatientBillingPreview> => {
+
+  return customFetch<PatientBillingPreview>(getGetPatientBillingPreviewUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPatientBillingPreviewQueryKey = (id: string,
+    params?: GetPatientBillingPreviewParams,) => {
+    return [
+    `/api/patients/${id}/billing-preview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPatientBillingPreviewQueryOptions = <TData = Awaited<ReturnType<typeof getPatientBillingPreview>>, TError = ErrorType<void>>(id: string,
+    params: GetPatientBillingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientBillingPreview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPatientBillingPreviewQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPatientBillingPreview>>> = ({ signal }) => getPatientBillingPreview(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPatientBillingPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPatientBillingPreviewQueryResult = NonNullable<Awaited<ReturnType<typeof getPatientBillingPreview>>>
+export type GetPatientBillingPreviewQueryError = ErrorType<void>
+
+
+export function useGetPatientBillingPreview<TData = Awaited<ReturnType<typeof getPatientBillingPreview>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetPatientBillingPreviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientBillingPreview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPatientBillingPreview>>,
+          TError,
+          Awaited<ReturnType<typeof getPatientBillingPreview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPatientBillingPreview<TData = Awaited<ReturnType<typeof getPatientBillingPreview>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetPatientBillingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientBillingPreview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPatientBillingPreview>>,
+          TError,
+          Awaited<ReturnType<typeof getPatientBillingPreview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPatientBillingPreview<TData = Awaited<ReturnType<typeof getPatientBillingPreview>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetPatientBillingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientBillingPreview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPatientBillingPreview<TData = Awaited<ReturnType<typeof getPatientBillingPreview>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetPatientBillingPreviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientBillingPreview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPatientBillingPreviewQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetProgramProgressUrl = (id: string,) => {
 

@@ -8,6 +8,7 @@ import { DocButton } from "@/components/doc-viewer";
 import { mArr, mBool, mNum, mStr, useAction, PROGRAMS } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import {usePermission} from "@/components/access";
+import { BillingPreviewPanel } from "@/components/billing-preview";
 
 type F = "all" | "met" | "blocked" | "approved";
 const MAX_BULK = 100;
@@ -24,6 +25,7 @@ export default function BillingPage() {
   const [program, setProgram] = useState("");
   const [patient, setPatient] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
+  const [mode, setMode] = useState<"saved" | "preview">("saved");
   const all = lines.data ?? [];
   const data = useMemo(() => all.filter((l) => mStr(l, "period") === period), [all, period]);
   const patients = useMemo(() => Array.from(new Map(data.filter((l) => l.patientId).map((l) => [l.patientId!, l.patientName])).entries()).sort((a, b) => a[1].localeCompare(b[1])), [data]);
@@ -40,8 +42,26 @@ export default function BillingPage() {
   const q = "period=" + encodeURIComponent(period);
   const P = { period };
 
+  const modeSwitch = (
+    <div className="mb-4 inline-flex rounded-full border border-border bg-card p-0.5 text-sm" role="tablist" aria-label="Billing view">
+      {([["saved", "Saved billing"], ["preview", "Patient preview"]] as const).map(([id, label]) => (
+        <button key={id} role="tab" aria-selected={mode === id} onClick={() => { setMode(id); setSel(new Set()); }} className={cn("rounded-full px-3.5 py-1 font-medium transition-colors", mode === id ? "bg-[hsl(var(--brand-charcoal))] text-[hsl(var(--background))]" : "text-muted-foreground hover:text-foreground")} data-testid={"toggle-billing-" + id}>{label}</button>
+      ))}
+    </div>
+  );
+
+  if (mode === "preview") return (
+    <div>
+      {modeSwitch}
+      <PageHeader eyebrow="Read-only preview" title="Patient billing preview" desc="See which documented activity would count toward RTM, RPM and CCM for one patient and month. A software calculation is not a paid claim." />
+      <div className="mb-3 flex flex-wrap items-end gap-3"><Field label="Program" className="w-36"><select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value)} data-testid="select-preview-program"><option value="">All programs</option>{PROGRAMS.map((p) => <option key={p} value={p}>{p}</option>)}</select></Field></div>
+      <BillingPreviewPanel program={program} />
+    </div>
+  );
+
   return (
     <div>
+      {modeSwitch}
       <p className="mb-3 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground" data-testid="billing-safeguards-notice">Safety checks include monitoring setup days, clinical qualification and overlapping billing periods. Older frozen candidates must be reopened and recalculated before approval. Reviewed policies and signed documents are not rewritten.</p>
       {program==="BHI"&&<p role="note" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950" data-testid="cocm-scope-notice">Bundled CoCM rules use conservative full-time thresholds (70 initial / 60 subsequent minutes, full add-on blocks). They are not a complete implementation of every payer's time convention or the guide's 2026 BHI/APCM routes. Obtain coding review before using them for claims.</p>}
       <PageHeader eyebrow={"Period " + period} title="Billing evidence" desc={closed ? "Period closed. Candidate evidence is frozen; lines can still be approved or rejected. Reopen the period to recalculate." : "Each line shows the minutes, device days and documentation behind it. CPT thresholds are provisional demo defaults, not billing advice."}

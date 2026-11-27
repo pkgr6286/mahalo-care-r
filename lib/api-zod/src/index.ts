@@ -4,3 +4,5 @@ export * from './generated/types';
 // Prefer the runtime validator at the server barrel; keep the query type under a distinct name.
 export { ExportDataParams } from "./generated/api";
 export type { ExportDataParams as ExportDataQuery } from "./generated/types";
+export { GetPatientBillingPreviewParams } from "./generated/api";
+export type { GetPatientBillingPreviewParams as PatientBillingPreviewQuery } from "./generated/types";

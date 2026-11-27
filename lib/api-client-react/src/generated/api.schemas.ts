@@ -1452,6 +1452,89 @@ export interface RecordUpdateInput {
   metadata?: RecordUpdateInputMetadata;
 }
 
+export type BillingPreviewEvidenceDisposition = typeof BillingPreviewEvidenceDisposition[keyof typeof BillingPreviewEvidenceDisposition];
+
+
+export const BillingPreviewEvidenceDisposition = {
+  counted: 'counted',
+  excluded: 'excluded',
+} as const;
+
+export interface BillingPreviewEvidence {
+  id: string;
+  kind: string;
+  title: string;
+  /** @nullable */
+  date: string | null;
+  /** @nullable */
+  value: number | null;
+  unit: string;
+  disposition: BillingPreviewEvidenceDisposition;
+  reason: string;
+  available: boolean;
+}
+
+export interface BillingPreviewPolicy {
+  id: string;
+  version: string;
+  hash: string;
+  /** @nullable */
+  payerPolicyId: string | null;
+  /** @nullable */
+  payerVersion: string | null;
+  safeguardsVersion: string;
+}
+
+export interface BillingPreviewWindow {
+  startDay: string;
+  endDayExclusive: string;
+  complete: boolean;
+}
+
+export type BillingPreviewLineStatus = typeof BillingPreviewLineStatus[keyof typeof BillingPreviewLineStatus];
+
+
+export const BillingPreviewLineStatus = {
+  requirements_met: 'requirements_met',
+  blocked: 'blocked',
+  approved_history: 'approved_history',
+} as const;
+
+export interface BillingPreviewLine {
+  key: string;
+  program: string;
+  cpt: string;
+  status: BillingPreviewLineStatus;
+  units: number;
+  minutes: number;
+  deviceDays: number;
+  periodKind: string;
+  supplyWindow: BillingPreviewWindow | null;
+  location: string;
+  payer: string;
+  billingProvider: string;
+  policy: BillingPreviewPolicy;
+  blockers: string[];
+  evidence: BillingPreviewEvidence[];
+  /** @nullable */
+  savedRecordId: string | null;
+  /** @nullable */
+  savedStatus: string | null;
+  savedClosed: boolean;
+  savedSafeguardsCurrent: boolean;
+}
+
+export interface PatientBillingPreview {
+  previewOnly: true;
+  generatedAt: string;
+  patientId: string;
+  patientName: string;
+  mrn: string;
+  period: string;
+  savedPeriodClosed: boolean;
+  lines: BillingPreviewLine[];
+}
+
 export interface PatientDetail {
   patient: Patient;
   records: CareRecord[];
@@ -1607,6 +1690,13 @@ export type PrepareDemonstration202 = {
   status: string;
   jobId: string;
   message: string;
+};
+
+export type GetPatientBillingPreviewParams = {
+/**
+ * @pattern ^\d{4}-(0[1-9]|1[0-2])$
+ */
+period: string;
 };
 
 export type GetWorklistParams = {

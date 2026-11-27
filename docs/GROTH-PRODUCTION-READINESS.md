@@ -3,6 +3,12 @@
 **Assessment date:** 27 November 2026, approximately 01:55–02:00 UTC
 (07:25–07:30 India time). This is a time-bounded investigation, not ongoing monitoring.
 
+**Later observation, 02:15:11 UTC:** A new published “Worker heartbeat could not
+be recorded” warning with `errorType: Error` appeared during development billing
+verification. Treat the symptom as **recurrent, not resolved**. The healthy
+samples below remain valid only for their stated times; the root cause and
+current job-history impact are still unverified. No production fix was published.
+
 ## Decision
 
 **Conditional GO for an attended synthetic demonstration. NO-GO for promising

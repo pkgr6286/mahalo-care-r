@@ -2,7 +2,7 @@
 - [Direct OpenAI ownership](direct-openai.md) — use the customer's own OpenAI key, not Replit AI proxy credentials.
 - [Generic JSX compatibility](generic-jsx-compatibility.md) — preview instrumentation can break explicit JSX type arguments even when TypeScript passes.
 - [PDF brand-font verification](pdf-brand-fonts.md) — browser font support and a minimal PDF test do not prove composite-glyph PDF embedding works.
-- [OpenAPI request-body naming](openapi-body-naming.md) — use named request schemas to avoid duplicate body exports from the generated SDK and validators.
+- [OpenAPI naming collisions](openapi-body-naming.md) — named input schemas and explicit validator/query-type exports avoid generated SDK and barrel conflicts.
 - [Private clinical files](clinical-file-storage.md) — private development cloud storage was approved; GCP provisioning/publishing remains a separate approval.
 - [GitHub push verification](github-verification.md) — verify with the authenticated branches API when a successful push conflicts with Git read transport.
 - [Schema integrity](schema-integrity.md) — schema pushes can remove indexes created only through bootstrap SQL; declare critical indexes in Drizzle and verify them.
