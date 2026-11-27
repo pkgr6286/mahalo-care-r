@@ -100,10 +100,24 @@ perform retirement**.
   returned 404. A normal Scoped nurse session resolving to a care-manager site
   role received 403 for both authenticated cleanup GET and CSRF-valid POST.
 - The cleanup card was inspected at desktop and 390 px without overflow.
-- **Production remains pending publication and the explicit one-time action.**
-  A read-only production check after development testing still found both
-  approved targets active in the clinical dataset. No production write or
-  production browser mutation was performed.
+- **Production cleanup completed on 2026-11-27, after the owner confirmed
+  publication.** A normal administrator session reviewed the exact two approved
+  charts and submitted the confirmation once. The endpoint returned HTTP 200:
+  two charts retired, two patient accounts disabled, 68 records retained.
+- Production before/after read-only database hashes matched for all 30 curated
+  patients, their 5,261 records, all 68 target records, the retained document
+  evidence for all 2,529 document rows, and all 36,445 pre-existing audit rows.
+  The audit comparison preserved the original PostgreSQL timestamp precision
+  when defining its pre-operation boundary.
+- Production now has 30 active clinical patients. Both approved targets remain
+  present as inactive validation charts; their nine document rows remain, both
+  patient accounts are inactive with zero sessions, and each chart has exactly
+  one retirement audit event.
+- Production Patients, Programs, Devices and Worklists no longer display the
+  two rehearsal charts. Clinical list APIs exclude their linked records, direct
+  chart APIs return 404, and the cleanup preview reports both already retired.
+  No new fixtures, clinical entries, messages, time, billing decisions, resets
+  or seed operations were created during this verification.
 
 ```sh
 pnpm --filter @workspace/api-server test:rehearsal-retirement
