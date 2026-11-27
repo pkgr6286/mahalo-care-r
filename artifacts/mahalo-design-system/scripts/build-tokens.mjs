@@ -120,14 +120,8 @@ function escapeXml(value) {
 }
 
 function buildFavicon(tokens) {
-  const primary = normalizeHex(resolveValue(tokens.color.light.primary, tokens));
-  const letter = escapeXml(faviconLetter());
-  const fg = contrastColor(primary);
-  return `<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="180" height="180" rx="36" fill="${primary}"/>
-  <text x="90" y="92" fill="${fg}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="104" font-weight="700" text-anchor="middle" dominant-baseline="central">${letter}</text>
-</svg>
-`;
+  // Genuine sanitized source artwork, never a generated replacement lockup.
+  return readFileSync(join(root, "public", "brand", "mahalo-mark-color.svg"), "utf8");
 }
 
 function colorEntries(scope, tokens) {

@@ -1,0 +1,6 @@
+import {useState} from "react";
+import {Frame,Section} from "../foundations";
+import {SearchTrigger} from "../../components/ui/search-trigger";import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from "../../components/ui/dialog";
+function Demo(){const [open,setOpen]=useState(false);return <Section title="A single, shell-owned entry point"><Frame><div className="flex max-w-sm items-center gap-4"><SearchTrigger onOpen={()=>setOpen(true)}/><SearchTrigger compact onOpen={()=>setOpen(true)}/></div><p className="mt-5 text-xs leading-6 text-muted-foreground">This is the original care-product trigger, including its patient-specific compact label. The trigger does not register a keyboard shortcut itself. In another domain, adapt that label and connect the shell-owned shortcut to the target application's real search.</p><Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>Search entry point</DialogTitle><DialogDescription>The trigger callback opened this local dialog. No patient search or API is copied.</DialogDescription></DialogHeader></DialogContent></Dialog></Frame></Section>}
+
+export default function FamilyStory(){return <div data-story="search-trigger"><Demo/></div>}

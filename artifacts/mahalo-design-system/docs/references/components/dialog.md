@@ -33,3 +33,9 @@ Compare source excerpts with the port, add a single registered story for the com
 - Portable evidence: `../source-excerpts/dialog.tsx.txt`.
 - Source definitions compared byte-for-byte; only recorded import/extraction adaptations differ.
 - Included in the 34 direct main-agent browser checks, successful package typecheck, production build and desktop/390 px screenshot review.
+
+## Final public package surface
+
+- `src/components/ui/dialog.tsx`: Dialog, DialogPortal, DialogOverlay, DialogTrigger, DialogClose, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription. SHA-256: ea32621c7aadddae0f0e0fff3eb3c111bc5b2df20260a854b11214ec994fef48.
+
+One family story: `src/preview/demos/dialog.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

@@ -1,6 +1,6 @@
 # Primitive: collapsible
 
-Status: **pending** · Chunk: **4**
+Status: **implemented** · Chunk: **4**
 
 ## Source contract
 - Source: existing owner-provided Mahalo Care product in this workspace.
@@ -21,3 +21,33 @@ Status: **pending** · Chunk: **4**
 Port the recorded implementation and original public API. Read the full implementation, consumers and CSS at the start of this chunk; do not invent replacements from the family name.
 Preserve variants, sizes, native props, keyboard/focus behavior, disabled/loading/null states and responsive rules. Document import-only rewrites and any pure boundary adapter.
 Compare source excerpts with the port, add a single registered story for the complete family, typecheck and inspect both source-mapped themes. No finished claim until status is updated and evidence is recorded.
+
+## Retained implementation evidence
+
+### src/components/ui/primitive-collapsible.tsx
+
+```tsx
+'use client';
+
+import * as CollapsiblePrimitive from '@radix-ui/react-collapsible';
+
+const Collapsible = CollapsiblePrimitive.Root;
+
+const CollapsibleTrigger = CollapsiblePrimitive.CollapsibleTrigger;
+
+const CollapsibleContent = CollapsiblePrimitive.CollapsibleContent;
+
+export { Collapsible, CollapsibleTrigger, CollapsibleContent };
+```
+
+## Representative source composition
+
+No direct product consumer; this is a source-shipped auxiliary primitive, not the primary product visual authority.
+
+Styling evidence: `../source-excerpts/product-styles.css.txt`. Imports map to local source-faithful peers. Browser-story verification is recorded in the final verification report.
+
+## Final public package surface
+
+- `src/components/ui/primitive-collapsible.tsx`: Collapsible, CollapsibleTrigger, CollapsibleContent. SHA-256: aedcd10b62404b39d8d5544c01fee90aa7b66e7280bb80a215601ad198a1b8fd.
+
+One family story: `src/preview/demos/primitive-collapsible.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

@@ -1,0 +1,339 @@
+[
+  {
+    "slug": "panel",
+    "name": "Panel",
+    "exports": [
+      "Panel"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "chunk": 2,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/admin/config-transfer.tsx",
+      "artifacts/mahalo-care/src/components/ai/ai-review-metrics.tsx",
+      "artifacts/mahalo-care/src/components/attachments/patient-attachments.tsx",
+      "artifacts/mahalo-care/src/components/caregiver-access.tsx",
+      "artifacts/mahalo-care/src/components/careplan-editor.tsx",
+      "artifacts/mahalo-care/src/components/clinical-profile.tsx",
+      "artifacts/mahalo-care/src/components/ehr-context.tsx",
+      "artifacts/mahalo-care/src/components/operations-admin.tsx",
+      "artifacts/mahalo-care/src/components/patient-import.tsx",
+      "artifacts/mahalo-care/src/components/policy/policy-detail.tsx",
+      "artifacts/mahalo-care/src/components/policy/policy-editor.tsx",
+      "artifacts/mahalo-care/src/components/rehearsal-retirement.tsx",
+      "artifacts/mahalo-care/src/components/trend-chart.tsx",
+      "artifacts/mahalo-care/src/components/ui/resizable.tsx",
+      "artifacts/mahalo-care/src/pages/account.tsx",
+      "artifacts/mahalo-care/src/pages/admin.tsx",
+      "artifacts/mahalo-care/src/pages/patient-detail.tsx",
+      "artifacts/mahalo-care/src/pages/patients.tsx",
+      "artifacts/mahalo-care/src/pages/programs.tsx",
+      "artifacts/mahalo-care/src/pages/reports.tsx",
+      "artifacts/mahalo-care/src/pages/today.tsx"
+    ],
+    "status": "implemented",
+    "used": 21,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/kit.tsx",
+        "target": "src/components/ui/panel.tsx",
+        "hash": "4271ea96d27066f2042e66aa290b859ea2809be1f1d05ad961878523ac23e753",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "confirm-action",
+    "name": "Confirm action",
+    "exports": [
+      "ConfirmButton"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "chunk": 2,
+    "deps": [
+      "buttons",
+      "form-fields",
+      "dialog"
+    ],
+    "consumers": [
+      "artifacts/mahalo-care/src/components/accounts-admin.tsx",
+      "artifacts/mahalo-care/src/components/careplan-editor.tsx",
+      "artifacts/mahalo-care/src/components/ehr-context.tsx",
+      "artifacts/mahalo-care/src/components/global-timer.tsx",
+      "artifacts/mahalo-care/src/components/patient-import.tsx",
+      "artifacts/mahalo-care/src/components/patient-preferences.tsx",
+      "artifacts/mahalo-care/src/components/records.tsx",
+      "artifacts/mahalo-care/src/components/worklist/cocm-registry.tsx",
+      "artifacts/mahalo-care/src/pages/account.tsx",
+      "artifacts/mahalo-care/src/pages/admin.tsx",
+      "artifacts/mahalo-care/src/pages/billing.tsx",
+      "artifacts/mahalo-care/src/pages/patient-app.tsx",
+      "artifacts/mahalo-care/src/pages/patient-detail.tsx",
+      "artifacts/mahalo-care/src/pages/rules.tsx"
+    ],
+    "status": "implemented",
+    "used": 14,
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/kit.tsx",
+        "target": "src/components/ui/confirm-action.tsx",
+        "hash": "da36857d363e1b136891986f910fcb8f4579fc320abca646135846a7b4fa6122",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "page-header",
+    "name": "Page header",
+    "exports": [
+      "PageHeader"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "chunk": 2,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/worklist/page-bits.tsx",
+      "artifacts/mahalo-care/src/pages/account.tsx",
+      "artifacts/mahalo-care/src/pages/admin.tsx",
+      "artifacts/mahalo-care/src/pages/billing.tsx",
+      "artifacts/mahalo-care/src/pages/devices.tsx",
+      "artifacts/mahalo-care/src/pages/messages.tsx",
+      "artifacts/mahalo-care/src/pages/patient-app.tsx",
+      "artifacts/mahalo-care/src/pages/patients.tsx",
+      "artifacts/mahalo-care/src/pages/policies.tsx",
+      "artifacts/mahalo-care/src/pages/programs.tsx",
+      "artifacts/mahalo-care/src/pages/reports.tsx",
+      "artifacts/mahalo-care/src/pages/rules.tsx",
+      "artifacts/mahalo-care/src/pages/today.tsx",
+      "artifacts/mahalo-care/src/pages/worklists.tsx"
+    ],
+    "status": "implemented",
+    "used": 14,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/kit.tsx",
+        "target": "src/components/ui/page-header.tsx",
+        "hash": "5b6124caad69b237aecffd8bfc522f6b643a5b32e27d04ba09abd0428e78fe4b",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "pagination",
+    "name": "Pagination and progressive lists",
+    "exports": [
+      "Pager",
+      "PagedList",
+      "usePaged",
+      "ShowMore",
+      "useShowMore"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/list-tools.tsx"
+    ],
+    "chunk": 2,
+    "deps": [
+      "buttons"
+    ],
+    "consumers": [
+      "artifacts/mahalo-care/src/components/operations-admin.tsx",
+      "artifacts/mahalo-care/src/components/rules/rules-manager.tsx",
+      "artifacts/mahalo-care/src/pages/admin.tsx",
+      "artifacts/mahalo-care/src/pages/billing.tsx",
+      "artifacts/mahalo-care/src/pages/devices.tsx",
+      "artifacts/mahalo-care/src/pages/patient-detail.tsx",
+      "artifacts/mahalo-care/src/pages/patients.tsx",
+      "artifacts/mahalo-care/src/pages/policies.tsx",
+      "artifacts/mahalo-care/src/pages/programs.tsx",
+      "artifacts/mahalo-care/src/pages/reports.tsx"
+    ],
+    "status": "implemented",
+    "used": 10,
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/list-tools.tsx",
+        "target": "src/components/ui/pagination.tsx",
+        "hash": "be8d5df019587a9b9b82bdf30706e7cdd282ac07b3f8d591b87c903eee85b899",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "product-tabs",
+    "name": "Product tabs",
+    "exports": [
+      "Tabs"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "chunk": 2,
+    "notes": "Preserve controlled API. Record source keyboard/ARIA limitations separately; do not claim a full WAI-ARIA tabs implementation.",
+    "consumers": [
+      "artifacts/mahalo-care/src/components/clinical-profile.tsx",
+      "artifacts/mahalo-care/src/components/policy/policy-detail.tsx",
+      "artifacts/mahalo-care/src/components/policy/policy-editor.tsx",
+      "artifacts/mahalo-care/src/components/rules/rule-editor.tsx",
+      "artifacts/mahalo-care/src/components/ui/tabs.tsx",
+      "artifacts/mahalo-care/src/pages/admin.tsx",
+      "artifacts/mahalo-care/src/pages/billing.tsx",
+      "artifacts/mahalo-care/src/pages/patient-detail.tsx",
+      "artifacts/mahalo-care/src/pages/policies.tsx"
+    ],
+    "status": "implemented",
+    "used": 9,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/kit.tsx",
+        "target": "src/components/ui/product-tabs.tsx",
+        "hash": "4051aff357e61d98fb227ff6113fbd7378a09ecc670d788c0fbda80b4664c88b",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "brand-identity",
+    "name": "Brand identity",
+    "exports": [
+      "Logo",
+      "Mark"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/brand.tsx"
+    ],
+    "chunk": 2,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/auth-frame.tsx",
+      "artifacts/mahalo-care/src/components/clinical-profile.tsx",
+      "artifacts/mahalo-care/src/components/records.tsx",
+      "artifacts/mahalo-care/src/components/session-lock.tsx",
+      "artifacts/mahalo-care/src/components/shell.tsx",
+      "artifacts/mahalo-care/src/pages/caregiver.tsx",
+      "artifacts/mahalo-care/src/pages/login.tsx",
+      "artifacts/mahalo-care/src/pages/patient-app.tsx"
+    ],
+    "status": "implemented",
+    "used": 8,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/brand.tsx",
+        "target": "src/components/ui/brand-identity.tsx",
+        "hash": "72d334541c413ac030fa8d00e06a53ddff175388ebea699a1540ed9ea959b166",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "advanced-details",
+    "name": "Advanced details",
+    "exports": [
+      "AdvancedDetails"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/list-tools.tsx"
+    ],
+    "chunk": 2,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/operations-admin.tsx",
+      "artifacts/mahalo-care/src/pages/patient-detail.tsx",
+      "artifacts/mahalo-care/src/pages/reports.tsx"
+    ],
+    "status": "implemented",
+    "used": 3,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/list-tools.tsx",
+        "target": "src/components/ui/advanced-details.tsx",
+        "hash": "7b83204a8d485bd11b7508b90ae6869b4fe90fe933d192d50279721233cc7068",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "statistics",
+    "name": "Statistics",
+    "exports": [
+      "Stat"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "chunk": 2,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ai/ai-review-metrics.tsx",
+      "artifacts/mahalo-care/src/pages/billing.tsx",
+      "artifacts/mahalo-care/src/pages/today.tsx"
+    ],
+    "status": "implemented",
+    "used": 3,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/kit.tsx",
+        "target": "src/components/ui/statistics.tsx",
+        "hash": "c5d55370b5ae786a46017874d4fd112dbe4a002ac6afe0999d6c13d803dfbb19",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "key-value",
+    "name": "Key-value display",
+    "exports": [
+      "KV"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/list-tools.tsx"
+    ],
+    "chunk": 2,
+    "consumers": [
+      "artifacts/mahalo-care/src/pages/patient-detail.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/list-tools.tsx",
+        "target": "src/components/ui/key-value.tsx",
+        "hash": "617ea68a374986a6920e442b92a78f2c412687244822d62b24872339c0db331e",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  },
+  {
+    "slug": "search-trigger",
+    "name": "Search trigger",
+    "exports": [
+      "SearchTrigger"
+    ],
+    "sources": [
+      "artifacts/mahalo-care/src/components/command-palette.tsx"
+    ],
+    "chunk": 2,
+    "notes": "Extract the pure SearchTrigger, preserving its onOpen callback. Do not bring the permission-filtered remote clinical CommandPalette search controller into a generic donor.",
+    "consumers": [
+      "artifacts/mahalo-care/src/components/shell.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/command-palette.tsx",
+        "target": "src/components/ui/search-trigger.tsx",
+        "hash": "38755906ae5efafe865830e7f763c14a38ab476720ddb8bb43a74eebaa66685a",
+        "adaptation": "Exact named definitions extracted; imports isolated; ConfirmButton's private BtnVariant is inferred from the preserved Btn API."
+      }
+    ]
+  }
+]

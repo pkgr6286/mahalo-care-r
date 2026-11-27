@@ -1,165 +1,47 @@
-# Mahalo Care Design System design system
+# Instructions for consuming or maintaining this package
 
-This package defines the visual language for the project. Use it whenever you
-build or restyle UI so every surface looks like the same product. It is a real
-workspace package (`@workspace/mahalo-design-system`): other artifacts depend
-on it and import its theme and components directly.
+## Source authority
+
+This is the Mahalo Care design-system donor. The user approved the five-family fidelity pilot. The final catalog contains 68 source-backed families, not a replacement application.
+
+Read docs/references/component-inventory.md and the relevant docs/references/components/<family>.md before changing a cataloged component. Full retained implementations and source call-site examples are in those contracts; original application paths are provenance citations, not runtime dependencies. Original snapshots and pure excerpts are under docs/references/source-excerpts.
 
 ## What's here
 
-- **Status: source-backed pilot, not the completed donor.** Five families are
-  implemented: product buttons, product form fields, product badges, feedback
-  states and Radix dialog. The other 63 families stay pending until the owner
-  approves fidelity. Never save or advertise this pilot as the complete system.
-- `docs/references/component-inventory.md` — source-ranked catalog and chunk
-  plan; each family links to `docs/references/components/<slug>.md`. Read the
-  linked build contract and its exact product source before any port or edit.
-- `docs/references/runtime-contract.md` — CSS, font, icon, framework, data-boundary
-  and source-mode contracts. `docs/references/port-diff.json` records permitted
-  extraction/import adaptations for the pilot.
-- `docs/references/logos/` — sanitized genuine Mahalo assets and a checksum
-  manifest. Preview-served copies are in `public/brand/`; fonts are also embedded
-  into the theme template for portability. No customer-specific logo or patient
-  data belongs in this donor.
-- `scripts/product-runtime.css` — source-derived hierarchy, animation, density
-  and reduced-motion rules appended by the generator.
-- The source's unused stock primitive modules and seeded demos were removed.
-  Only the five inventory-approved families are present under `src/components/ui`.
-- Product `.dark` intentionally matches light. Do not invent or imply a real dark
-  design; any future accessible dark theme is a separately labeled extension.
+- tokens.json: authoritative DTCG colors, font stacks, base spacing and radius; original HSL precision is preserved in source metadata.
+- scripts/build-tokens.mjs + scripts/theme-template.css + scripts/product-runtime.css: regeneration, embedded fonts, original typography/density/motion runtime.
+- src/index.css and src/generated/tokens.tsx: generated, never hand edit.
+- src/components/ui: 69 source-faithful modules across 68 families. Product names are unprefixed; auxiliary source primitives are prefixed primitive-.
+- src/hooks/use-mobile.tsx, src/hooks/use-toast.tsx and src/lib: pure source support; no clinical API.
+- src/preview: reference-only stories and composition illustrations. Never replace a destination application's routes with this documentation browser.
+- public/brand: sanitized genuine logos and real fonts. Copy the brand directory into a consuming web app's public directory.
+- docs/references/catalog.json: per-family public exports, module paths, source consumer distinction and fidelity hashes.
+- prompts: six copy/paste instructions covering adoption, audit, safe implementation, verification, new work and non-React translation.
+- docs/PATTERNS.md and public/handbook.html: source-traced composition rules and illustrated guide.
 
-- `tokens.json` — the single source of truth (DTCG format): colors (full light
-  and dark sets), typography, spacing, and radius.
-- `scripts/build-tokens.mjs` — generates the outputs below from `tokens.json`.
-- `src/index.css` — GENERATED token theme (web), exported as `./styles.css`.
-- `src/generated/tokens.tsx` — GENERATED hex token object, the package's `.` and
-  `./tokens` entry. Mobile (Expo) and other platforms import this.
-- `public/favicon.svg` — GENERATED app icon from `tokens.json` + the title.
-- `src/components/ui/` — the initial shadcn scaffold, exported as
-  `./components/*`. Generated systems keep and theme it; Figma imports prune and
-  restyle it; code imports replace it with the source component library.
-- `src/lib/` (`cn`) and `src/hooks/` — exported as `./lib/*` and `./hooks/*`.
-- `src/App.tsx` — the entry point for the living style guide.
-- `src/preview/DesignSystemBrowser.tsx` — the persistent grouped navigation,
-  branded header, search, deep links, and active page shell.
-- `src/preview/registry.tsx` — preview metadata (`DESIGN_SYSTEM` title,
-  description) and ordered navigation. Overview comes first;
-  Brand/Colors/Fonts/Layout precede Components; Content/Charts/Motion/Applied
-  examples follow when applicable. Each group is a nav section whose entries
-  are its nested pages. Empty optional groups stay hidden. Keep component pages
-  loaded with `lazy(() => import(...))` so opening the preview does not download
-  every story.
-- `src/preview/foundations.tsx` — token-driven Overview, Colors, Fonts, and Layout
-  pages.
-- `src/preview/parts.tsx` — shared page helpers, including `Guidelines` for design
-  and composition do's/don'ts (colour/component usage, hierarchy, voice and tone,
-  not technical implementation notes). Populate it only with guidance derived
-  from the source; omit it when the source documents no usage rules.
-- `src/preview/demos/<component>.tsx` — component stories. Keep these stories and
-  the registry aligned with the final web component inventory.
-- `docs/consuming-web.md`, `docs/consuming-expo.md`, and
-  `docs/consuming-slides.md` — platform-specific usage.
-- `docs/migrating-web.md` and `docs/migrating-expo.md` — replacing scaffolded or
-  existing local design-system implementations.
+## Exports
 
-Every source file in this package is a `.tsx` file, including token, utility,
-and hook modules with no JSX, so every export below is a single `*.tsx` glob. Do
-not add `.ts` files here.
+    @workspace/mahalo-design-system
+    @workspace/mahalo-design-system/tokens
+    @workspace/mahalo-design-system/styles.css
+    @workspace/mahalo-design-system/components/ui/buttons
+    @workspace/mahalo-design-system/components/ui/panel
+    @workspace/mahalo-design-system/components/ui/primitive-select
+    @workspace/mahalo-design-system/hooks/use-toast
+    @workspace/mahalo-design-system/lib/utils
 
-## What this package exports
+The package exports ./components/*, ./hooks/* and ./lib/* to matching .tsx source files; do not invent a root component barrel. All src source files, including utilities and hooks, use .tsx. Build/config scripts use .mjs or the existing Vite config.
 
-```jsonc
-".":              "./src/generated/tokens.tsx",
-"./tokens":       "./src/generated/tokens.tsx",
-"./styles.css":   "./src/index.css",
-"./components/*": "./src/components/*.tsx",
-"./lib/*":        "./src/lib/*.tsx",
-"./hooks/*":      "./src/hooks/*.tsx"
-```
+## Consuming this design system
 
-Components import each other with relative paths internally, so they resolve
-correctly when another package imports them through
-`@workspace/mahalo-design-system/components/...`. Never use a `@/` alias inside
-this package. Components added through shadcn may use this package's
-`#components/*`, `#lib/*`, and `#hooks/*` imports from `package.json`; those are
-consumer-safe because they resolve against this package.
+Follow docs/consuming-web.md and docs/migrating-web.md. Preserve the target app's backend, routing, content, role/permission behavior, forms, validation, analytics and persistence. Do not upgrade a framework, replace a major UI library or migrate data silently.
 
-## Editing and maintaining the design system
+Use Btn/Field/Panel/PageHeader/Stat/Pill for the familiar product experience. Use a primitive only when its behavior is needed; do not rebuild a parallel styled control. Keep one package as source of truth, not per-page component copies. Read provider requirements before using compound components.
 
-Edit `tokens.json` only, then run `pnpm tokens`; the dev server also regenerates
-on change. Never hand-edit `src/index.css` or `src/generated/tokens.tsx`.
+## Honesty and safety
 
-Every user-facing web component under `src/components/ui/` must have a family
-story in `src/preview/demos/` covering its variants, sizes, and important states.
-Register each family once in `src/preview/registry.tsx`. If a component changes,
-update its story and registry entry in the same change and note meaningful
-additions or customizations in "What's here" above. Register new component pages
-with dynamic imports; do not eagerly import stories into the registry.
+Never invent a dark theme, brand lockup, new icon style, clinical eligibility or billing behavior. Keep genuine marks intact. Do not copy Groth co-branding, synthetic accounts, patient examples, real data, credentials, service URLs or auth controllers.
 
-Native components live under `src/components/native/`. Match an existing web
-component family's public API wherever React Native supports it, and document
-platform-required differences in "What's here". Native components are not
-imported into the web-only Vite preview.
+Source-defined Tabs, SearchTrigger wording and ShowMore's fixed 15-label are documented inherited limitations, not claims of generic domain/accessibility completeness. Any correction must be an explicit, reviewed extension, not an undocumented source-fidelity claim.
 
-Keep `DESIGN_SYSTEM.title` and `DESIGN_SYSTEM.description` accurate. Update
-`NAV_GROUPS` whenever the system gains or loses a foundation, content guideline,
-chart, motion rule, or applied example.
-
-## Keep it template-ready
-
-This design system is a prime candidate to be saved to the workspace as a
-reusable template, and a template is packaged as this one directory alone. Keep
-it self-contained as you maintain it so that save works: use concrete dependency
-versions (never `catalog:`), keep `tsconfig.json` standalone (never `extends` a
-workspace-relative base), and never import from a sibling artifact or a shared
-`@workspace/*` lib. A saved template is consumed as a read-only style donor
-(re-authored from, not rebuilt), so keep the generated `src/index.css` and
-`src/generated/tokens.tsx` committed so the template carries a readable theme
-snapshot. If maintenance ever introduces a cross-artifact or workspace-lib
-dependency, load the `prepare-artifact-template` skill and follow it to pull the
-dependency back in before the user saves the template.
-
-## Prototyping on the canvas
-
-Use the mockup-sandbox skill's "Design systems" flow. It creates a sandbox entry
-for `@workspace/mahalo-design-system` and renders mockups using this package's
-theme and components.
-
-## Consuming this package
-
-Never copy token values, component source, hooks, or these docs into a consuming
-artifact. Add `@workspace/mahalo-design-system` as a `workspace:*` dependency,
-run `pnpm install`, and import directly from this package. Slide decks are the
-one exception: SDM documents cannot import packages or CSS, so follow
-`docs/consuming-slides.md` to translate tokens into each slide document's
-`theme` instead.
-
-Read only the guides required by the current task:
-
-- Building or styling web UI: `artifacts/mahalo-design-system/docs/consuming-web.md`
-- Building or styling Expo UI: `artifacts/mahalo-design-system/docs/consuming-expo.md`
-- Building or styling a slide deck: `artifacts/mahalo-design-system/docs/consuming-slides.md`
-- Replacing an existing or scaffolded web theme/component library:
-  `artifacts/mahalo-design-system/docs/migrating-web.md`
-- Replacing existing or scaffolded Expo theme/hooks/components:
-  `artifacts/mahalo-design-system/docs/migrating-expo.md`
-
-A freshly scaffolded app counts as a migration when it still contains local
-theme, hook, or component copies that this package supersedes. Read the platform
-consumption guide first, then its migration guide before authoring UI.
-
-For web/static consumers, follow the workspace dependency placement rules from
-the pnpm-workspace skill. Expo is a runtime consumer, so the package belongs in
-`dependencies`.
-
-Before migrating an entire app, render one platform-appropriate primitive from
-the package and run the consumer's typecheck and dev server. Proceed only after
-the import resolves and the primitive uses this design system's theme.
-
-## Universal rules
-
-- Match exact token values. Do not invent colors, fonts, spacing, or radii in a
-  consuming app.
-- Keep product data, navigation, application state, and product-specific
-  compositions in the app. Product-agnostic visual primitives belong here.
-- Read these docs in place. Do not copy them into another artifact.
+After edits run tokens, typecheck, build and the relevant local checks. See VERIFICATION.md for tested scope; do not claim a clean install, target-app migration, native library or full WCAG certification without actually verifying it.

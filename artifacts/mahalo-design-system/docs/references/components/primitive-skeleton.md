@@ -1,6 +1,6 @@
 # Primitive: skeleton
 
-Status: **pending** · Chunk: **3**
+Status: **implemented** · Chunk: **3**
 
 ## Source contract
 - Source: existing owner-provided Mahalo Care product in this workspace.
@@ -22,3 +22,37 @@ Status: **pending** · Chunk: **3**
 Port the recorded implementation and original public API. Read the full implementation, consumers and CSS at the start of this chunk; do not invent replacements from the family name.
 Preserve variants, sizes, native props, keyboard/focus behavior, disabled/loading/null states and responsive rules. Document import-only rewrites and any pure boundary adapter.
 Compare source excerpts with the port, add a single registered story for the complete family, typecheck and inspect both source-mapped themes. No finished claim until status is updated and evidence is recorded.
+
+## Retained implementation evidence
+
+### src/components/ui/primitive-skeleton.tsx
+
+```tsx
+import { cn } from '../../lib/utils';
+
+function Skeleton({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn('animate-pulse rounded-md bg-primary/10', className)}
+      {...props}
+    />
+  );
+}
+
+export { Skeleton };
+```
+
+## Representative source composition
+
+No direct product consumer; this is a source-shipped auxiliary primitive, not the primary product visual authority.
+
+Styling evidence: `../source-excerpts/product-styles.css.txt`. Imports map to local source-faithful peers. Browser-story verification is recorded in the final verification report.
+
+## Final public package surface
+
+- `src/components/ui/primitive-skeleton.tsx`: Skeleton. SHA-256: 166aedb72920089138ca94e10f05c18be0fb4cee9ba133b79a2bf9d35829140f.
+
+One family story: `src/preview/demos/primitive-skeleton.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

@@ -34,3 +34,9 @@ Compare source excerpts with the port, add a single registered story for the com
 - Portable evidence: `../source-excerpts/buttons.tsx.txt`.
 - Source definitions compared byte-for-byte; only recorded import/extraction adaptations differ.
 - Included in the 34 direct main-agent browser checks, successful package typecheck, production build and desktop/390 px screenshot review.
+
+## Final public package surface
+
+- `src/components/ui/buttons.tsx`: Btn, IconBtn. SHA-256: 38a75c88d59920ee3c6792274c6a48b4cc2a2665edc3bc61f0b3e031ae8871df.
+
+One family story: `src/preview/demos/buttons.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

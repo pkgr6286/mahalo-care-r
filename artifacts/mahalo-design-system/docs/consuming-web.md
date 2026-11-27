@@ -1,55 +1,67 @@
-# Consuming Mahalo Care Design System in web apps
+# Consume in a web application
 
-Read `artifacts/mahalo-design-system/docs/AGENTS.md` first. This guide covers
-React/Vite and other shadcn/Tailwind web consumers. If the app already contains
-a local theme or component library, also read
-`artifacts/mahalo-design-system/docs/migrating-web.md` before writing UI.
+## Verified baseline
 
-## Theme
+React 19, React DOM 19, TypeScript 5.9+, Vite 7 and Tailwind CSS 4. This is a source package: its exported JSX must be handled by the destination bundler. React 18 and other frameworks are not silently interchangeable.
 
-Import this package's theme once from the app's main CSS:
+## Installation
 
-```css
-@import "@workspace/mahalo-design-system/styles.css";
-```
+Place this entire folder somewhere conventional in the target repo, for example packages/mahalo-design-system. Retain its package name. Register that directory with the target's existing pnpm workspace if appropriate, then add @workspace/mahalo-design-system as a local dependency of the actual frontend package. In a non-workspace project, use its package manager's local-file dependency support. Do not replace the target's workspace config or backend setup with this donor's.
 
-`styles.css` already imports Tailwind, its plugins, and this package's token
-theme. It also registers this package's component sources. Do not add a separate
-Tailwind import or a `node_modules` source path in a Tailwind v4 consumer.
-Tailwind v3 consumers keep their existing `@tailwind` directives and add
-`node_modules/@workspace/mahalo-design-system/src/components` to `content`.
+The package itself contains no dependencies on sibling workspace libraries. Install from its package.json and use the included standalone lockfile when running it alone.
 
-## Components and helpers
+## Styles
 
-Import every provided primitive, `cn`, and toast API directly from this package:
+Use the target framework's Tailwind 4 integration. In the target's one global CSS entry:
 
-```tsx
-import { Button } from "@workspace/mahalo-design-system/components/ui/button";
-import { cn } from "@workspace/mahalo-design-system/lib/utils";
-import {
-  toast,
-  useToast,
-} from "@workspace/mahalo-design-system/hooks/use-toast";
-```
+    @import "@workspace/mahalo-design-system/styles.css";
 
-Use the package component whenever it provides the required family. Keep
-product-specific compositions in the app, but compose them from package
-primitives rather than recreating those primitives locally.
+Import that global CSS once at the application entry. The exported stylesheet includes Tailwind 4, source scanning for this package's components, semantic variables, source runtime and embedded fonts. Do not also append another competing Tailwind reset/theme definition. Keep required application-specific styles and resolve their conflicts intentionally. CSS is global by design; audit h1/h2, native controls and shared tokens.
 
-The packaged `Toaster` and toast hook share one in-memory store. Do not call a
-local toast hook while rendering the packaged `Toaster`.
+In a Vite consumer with a locally linked donor, deduplicate React:
 
-## Verify
+    resolve: { dedupe: ["react", "react-dom"] }
 
-After wiring the workspace dependency, import and render
-`@workspace/mahalo-design-system/components/ui/button`. Run the app's typecheck
-and dev server. The import must resolve and the Button must use this package's
-theme before broader UI work begins.
+Retain the target's other Vite settings. In Next.js, use the existing Next/Tailwind integration and client component boundaries; do not copy the donor Vite configuration into Next. That adaptation needs its own build and browser verification.
 
-## Ongoing rules
+## Real imports
 
-- Keep one source of theme variables.
-- Import package-provided primitives and helpers from the package path.
-- Add reusable product-agnostic components to this package first.
-- For a non-shadcn app, use the tokens as the source of truth and adapt existing
-  components to the token CSS variables without copying token values.
+    import { Btn } from "@workspace/mahalo-design-system/components/ui/buttons";
+    import { PageHeader } from "@workspace/mahalo-design-system/components/ui/page-header";
+    import { Panel } from "@workspace/mahalo-design-system/components/ui/panel";
+    import { Field, inputCls } from "@workspace/mahalo-design-system/components/ui/form-fields";
+    import { Pill, StatusPill } from "@workspace/mahalo-design-system/components/ui/badges";
+    import { Dialog, DialogContent, DialogTitle } from "@workspace/mahalo-design-system/components/ui/dialog";
+    import { tokens } from "@workspace/mahalo-design-system/tokens";
+
+Example composition:
+
+    <PageHeader eyebrow="Workspace" title="Your existing feature"
+      actions={<Btn variant="primary" onClick={existingCreateHandler}>Create item</Btn>} />
+    <Panel title="Existing content">
+      <Field label="Existing field">
+        <input className={inputCls} value={value} onChange={existingChangeHandler} />
+      </Field>
+    </Panel>
+
+Preserve the target's real handlers, form state and content; the names above are explanatory, not functions the donor exports.
+
+## Assets and fonts
+
+Copy public/brand into the destination public/brand. Logo/Mark resolve against the destination import.meta.env.BASE_URL; maintain base-path-safe URLs. Their public API remains source-faithful. Fonts also travel embedded in styles.css so nested base paths do not break typography. Do not rely on Google Fonts or a source project's URL. Web font loading does not prove native or PDF font compatibility.
+
+## Providers and behavioral peers
+
+| Family | Requirement |
+|---|---|
+| dialog, sheet, alert-dialog, popover, menus | Use the same Radix root/trigger/content composition; portals are internal. Provide real accessible titles and descriptions. |
+| primitive-tooltip | TooltipProvider, Tooltip, TooltipTrigger and TooltipContent. |
+| primitive-form | React Hook Form useForm, Form provider, FormField and FormItem context; keep existing resolver/rules. |
+| primitive-toast | Mount one primitive-toaster Toaster, use hooks/use-toast. ToastAction comes from primitive-toast. |
+| primitive-sonner | next-themes ThemeProvider + the source Toaster; use sonner's toast. Prefer one notification system per target app. |
+| primitive-sidebar | SidebarProvider owns responsive/open state and Ctrl/Cmd+B; it also writes the source UI preference cookie. Keep it bounded in previews. |
+| primitive-chart | ChartContainer with resolved HSL/theme colors and actual Recharts children. No analytic or clinical data is supplied. |
+| primitive-carousel | Original Embla behavior; choose orientation and controls intentionally. |
+| primitive-calendar | Original react-day-picker 9 API; preserve locale, date constraints and selection mode. |
+
+The full catalog lists every export and source contract. Use React's type inference at JSX call sites; explicit JSX generic arguments may conflict with preview instrumentation.

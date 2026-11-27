@@ -1,0 +1,7 @@
+import * as React from "react";import {useState} from "react";
+import * as C from "../../components/ui/primitive-card";
+import {Button as PB} from "../../components/ui/primitive-button";
+import {Btn} from "../../components/ui/buttons";import {inputCls} from "../../components/ui/form-fields";
+import {Plus,Info,Layers,Inbox} from "lucide-react";import {Section,Frame} from "../foundations";
+
+export default function Demo(){const [value,setValue]=useState("one"),[checked,setChecked]=useState(false),[number,setNumber]=useState(35),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[page,setPage]=useState(1),[notice,setNotice]=useState("Local demonstration; no backend connected"),[date,setDate]=useState<Date|undefined>(new Date(2026,0,15));return <div data-story="primitive-card"><p className="mb-5 text-xs leading-6 text-muted-foreground">1 source consumers recorded. This is the source primitive API, not a replacement for the product kit.</p><Section title="card"><Frame><C.Card><C.CardHeader><C.CardTitle>Workspace settings</C.CardTitle><C.CardDescription>The source's auxiliary card API, distinct from the product Panel.</C.CardDescription></C.CardHeader><C.CardContent><p className="text-sm">Content remains owned by the destination app.</p></C.CardContent><C.CardFooter><Btn onClick={()=>setNotice("Reviewed locally")}>Review example</Btn></C.CardFooter></C.Card></Frame></Section><p role="status" className="mt-6 text-xs text-muted-foreground">{notice}</p></div>}

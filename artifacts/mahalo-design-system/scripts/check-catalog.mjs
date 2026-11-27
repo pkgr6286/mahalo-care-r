@@ -1,0 +1,102 @@
+import fs from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+import {withBrowser,delay} from "./browser-driver.mjs";
+const root=path.resolve(import.meta.dirname,"..");
+const catalog=JSON.parse(fs.readFileSync(path.join(root,"docs/references/catalog.json"),"utf8"));
+const tokens=JSON.parse(fs.readFileSync(path.join(root,"tokens.json"),"utf8"));
+const url=process.argv[2]??"http://127.0.0.1:80/mahalo-design-system/";
+const output=process.argv[3],checks=[];
+const check=(name,value)=>{assert.ok(value,name);checks.push(name);};
+await withBrowser(url,async({send,js,wait,key,errors,warnings,requests})=>{
+ const viewport=async width=>{await send("Emulation.setDeviceMetricsOverride",{width,height:1000,deviceScaleFactor:1,mobile:width<768});await delay(80);};
+ const family=async slug=>{await js(`location.hash=${JSON.stringify("page=components-"+slug)}`);await wait(`!!document.querySelector('[data-story="${slug}"]')`);};
+ const click=async(selector,text)=>{
+  const point=await js(`(()=>{const nodes=[...document.querySelectorAll(${JSON.stringify(selector)})];const el=${text===undefined?"nodes[0]":`nodes.find(e=>e.textContent.trim()===${JSON.stringify(text)})`};if(!el)return null;el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  assert.ok(point,"Clickable element: "+selector+" "+(text??""));
+  await send("Input.dispatchMouseEvent",{type:"mouseMoved",...point});
+  await send("Input.dispatchMouseEvent",{type:"mousePressed",...point,button:"left",clickCount:1});
+  await send("Input.dispatchMouseEvent",{type:"mouseReleased",...point,button:"left",clickCount:1});
+ };
+ const button=(text,selector="#main button")=>click(selector,text);
+ const text=expression=>wait(`document.body.textContent.includes(${JSON.stringify(expression)})`);
+ await viewport(1440);await js("document.fonts.ready.then(()=>true)");
+ check("Actual Noto Sans loaded",await js(`[...document.fonts].some(f=>f.family.replace(/['"]/g,'')==='Noto Sans Mahalo'&&f.status==='loaded')`));
+ check("Actual Victor Serif loaded",await js(`[...document.fonts].some(f=>f.family.replace(/['"]/g,'')==='Victor Serif Smooth'&&f.status==='loaded')`));
+ check("Genuine images loaded",await js(`[...document.images].every(i=>i.complete&&i.naturalWidth>0)`));
+ const roleNames=Object.keys(tokens.color.light).map(k=>"--"+k.replace(/([a-z])([A-Z])/g,"$1-$2").replace(/chart(\d)/,"chart-$1").toLowerCase());
+ const channels=Object.values(tokens.color.light).map(n=>n.$extensions["health.mahalo.source"].cssChannels);
+ const computed=()=>js(`(()=>{const s=getComputedStyle(document.documentElement);return ${JSON.stringify(roleNames)}.map(n=>s.getPropertyValue(n).trim())})()`);
+ check("All 32 exact source HSL roles resolve",JSON.stringify(await computed())===JSON.stringify(channels));
+ await click('header button[aria-pressed]');
+ check("Source .dark compatibility preserves all 32 roles",JSON.stringify(await computed())===JSON.stringify(channels));
+ await click('header button[aria-pressed]');
+ for(const item of catalog){
+  await family(item.slug);
+  check("Desktop render without overflow: "+item.slug,await js("document.documentElement.scrollWidth<=1440"));
+  check("No automatically opened modal: "+item.slug,await js(`!document.querySelector('[role=dialog],[role=alertdialog]')`));
+ }
+ await family("buttons");await button("primary");
+ await text("1 local button interaction");
+ await js(`[...document.querySelectorAll('#main button')].find(b=>b.textContent==='Unavailable').click()`);
+ check("Enabled callback and disabled native button retained",await js(`document.querySelector('#main').textContent.includes('1 local button interaction')`));
+ await family("form-fields");await js(`document.querySelector('input[placeholder="Enter a name"]').focus()`);
+ await send("Input.insertText",{text:"Verified local field"});await text("Verified local field");
+ check("Controlled field state updates",true);
+ await family("dialog");await button("Review update");await wait(`!!document.querySelector('[role=dialog]')`);await delay(250);
+ check("Dialog title, description and initial focus",await js(`(()=>{const d=document.querySelector('[role=dialog]');return !!d.getAttribute('aria-labelledby')&&!!d.getAttribute('aria-describedby')&&!!document.activeElement.closest('[role=dialog]')})()`));
+ for(let i=0;i<8;i++){await key("Tab");assert.ok(await js(`!!document.activeElement.closest('[role=dialog]')`),"Modal focus trap");}
+ await key("Escape");await wait(`!document.querySelector('[role=dialog]')`);
+ check("Dialog traps Tab, dismisses and returns focus",await js(`document.activeElement.textContent.includes('Review update')`));
+ await family("confirm-action");await button("Remove example");await wait(`!!document.querySelector('[role=dialog]')`);await delay(250);
+ check("Confirmation requires a nonblank reason",await js(`document.querySelector('button[data-testid=button-confirm]').disabled`));
+ await js(`document.querySelector('textarea[data-testid=input-reason]').focus()`);await send("Input.insertText",{text:"Local verification only"});
+ await click('button[data-testid=button-confirm]');await text("Reason recorded locally: Local verification only");
+ await wait(`!document.querySelector('[role=dialog]')`);
+ check("Confirmation callback receives trimmed reason and closes",await js(`!document.querySelector('[role=dialog]')`));
+ await family("pagination");await click('button[data-testid=pager-next]');await text("Example item 6");
+ check("Product pager advances to the next slice",true);
+ await click('button[data-testid=button-show-more]');await text("24 of 24 items visible");
+ check("Progressive list expands using source default step",true);
+ await family("advanced-details");await click('#main summary');
+ check("Native disclosure expands",await js(`document.querySelector('#main details').open`));
+ await family("primitive-checkbox");await click('#main [role=checkbox]');await text("Checked");
+ check("Radix checkbox changes state",await js(`document.querySelector('#main [role=checkbox]').getAttribute('aria-checked')==='true'`));
+ await family("primitive-switch");await click('#main [role=switch]');await text("Enabled: true");check("Radix switch changes state",true);
+ await family("primitive-slider");await js(`document.querySelector('#main [role=slider]').focus()`);await key("ArrowRight","ArrowRight",39);await text("Value: 36");check("Slider responds to keyboard",true);
+ await family("primitive-tabs");await js(`document.querySelector('#main [role=tab]').focus()`);await key("ArrowRight","ArrowRight",39);await text("Activity content, managed by Radix tabs.");
+ check("Radix tabs support arrow-key selection",await js(`document.querySelector('#main [role=tab][aria-selected=true]').textContent==='Activity'`));
+ await family("primitive-select");await js(`document.querySelector('#main [role=combobox]').focus()`);await key("Enter");await wait(`!!document.querySelector('[role=listbox]')`);await delay(150);await key("ArrowDown","ArrowDown",40);await key("Enter");await text("Selected: two");
+ check("Select supports keyboard choice and controlled state",true);
+ await family("primitive-form");await button("Submit local example");await text("Enter a display name.");
+ check("Form retains required validation and invalid ARIA state",await js(`document.querySelector('#main input').getAttribute('aria-invalid')==='true'`));
+ await js(`document.querySelector('#main input').focus()`);await send("Input.insertText",{text:"Verified form"});await button("Submit local example");await text("Submitted locally: Verified form");check("Valid form submits only to local callback",true);
+ await family("primitive-alert-dialog");await button("Review removal");await wait(`!!document.querySelector('[role=alertdialog]')`);await delay(220);await button("Cancel",'[role=alertdialog] button');await wait(`!document.querySelector('[role=alertdialog]')`);check("Alert-dialog opens and cancels without an action",true);
+ await family("primitive-sheet");
+ for(const side of ["left","right","top","bottom"]){await button(side+" sheet");await wait(`!!document.querySelector('[role=dialog]')`);await delay(320);check("Sheet title and focus: "+side,await js(`!!document.activeElement.closest('[role=dialog]')&&document.querySelector('[role=dialog]').textContent.includes('Review details')`));await key("Escape");await wait(`!document.querySelector('[role=dialog]')`);}
+ await family("primitive-drawer");await button("Open drawer");await wait(`!!document.querySelector('[role=dialog]')`);await delay(350);await key("Escape");await wait(`!document.querySelector('[role=dialog]')`);check("Vaul drawer opens and dismisses",true);
+ await family("primitive-dropdown-menu");await button("Open menu");await wait(`!!document.querySelector('[role=menu]')`);await delay(180);await click('[role=menuitem]',"Open↵");await text("Open selected");check("Dropdown menu dispatches its selection",true);
+ await family("primitive-command");await button("Open command dialog");await wait(`!!document.querySelector('[role=dialog]')`);await delay(200);await key("Escape");await wait(`!document.querySelector('[role=dialog]')`);check("Command dialog has working modal behavior",true);
+ await family("primitive-calendar");await click('#main button[data-day]',"20");await text("1/20/2026");check("DayPicker selection updates controlled date",true);
+ await family("primitive-carousel");await button("Next slide");await delay(300);
+ check("Embla navigation enables the previous control",await js(`![...document.querySelectorAll('#main button')].find(b=>b.textContent.trim()==='Previous slide').disabled`));
+ await family("primitive-toast");await button("Show notification");await text("Example updated");await button("Dismiss notifications");check("Source toast provider and hook display and dismiss notifications",true);
+ await family("primitive-sonner");await button("Show Sonner notification");await text("A local Sonner notification.");check("Source Sonner provider displays notification",true);
+ await family("primitive-resizable");const size=await js(`document.querySelector('#main [role=separator]').getAttribute('aria-valuenow')`);await js(`document.querySelector('#main [role=separator]').focus()`);await key("ArrowRight","ArrowRight",39);
+ check("Resizable keyboard handle updates the split",await js(`document.querySelector('#main [role=separator]').getAttribute('aria-valuenow')!==${JSON.stringify(size)}`));
+ await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+ check("Source reduced-motion override is active",await js(`(()=>{const e=document.createElement('div');e.className='rise';document.body.append(e);const t=parseFloat(getComputedStyle(e).animationDuration);e.remove();return t<0.01})()`));
+ await viewport(390);
+ for(const item of catalog){await family(item.slug);check("Phone render without page overflow: "+item.slug,await js("document.documentElement.scrollWidth<=390"));}
+ await js(`location.hash='page=patterns-product'`);await wait(`document.querySelector('#main').textContent.includes('Pattern provenance')`);check("Applied patterns fit phone width",await js("document.documentElement.scrollWidth<=390"));
+ await js(`location.hash='page=adoption-handoff'`);await wait(`document.querySelector('#main').textContent.includes('Ready-to-use prompts')`);check("Adoption prompts fit phone width",await js("document.documentElement.scrollWidth<=390"));
+ await click('button[aria-label="Open navigation"]');await wait(`!!document.querySelector('[role=dialog]')`);await delay(220);
+ for(let i=0;i<5;i++){await key("Tab");assert.ok(await js(`!!document.activeElement.closest('[role=dialog]')`),"Mobile navigation traps focus");}
+ await key("Escape");await wait(`!document.querySelector('[role=dialog]')`);check("Mobile navigation traps focus and dismisses",true);
+ check("No browser runtime/resource errors",errors.length===0);
+ check("No care API calls or HTTP mutations",!requests.some(r=>/\/api(?:\/|$)/.test(new URL(r.url).pathname)||!["GET","HEAD"].includes(r.method)));
+ await viewport(1440);await js(`location.hash='page=overview'`);await wait(`document.querySelector('h1')?.textContent.includes('Familiar by design.')`);await js("document.fonts.ready.then(()=>true)");
+ const result={checkedAt:new Date().toISOString(),url,checks,warnings,errors,requestCount:requests.length};
+ if(output){fs.mkdirSync(output,{recursive:true});fs.writeFileSync(path.join(output,"catalog-browser-checks.json"),JSON.stringify(result,null,2));const image=await send("Page.captureScreenshot",{format:"png"});fs.writeFileSync(path.join(output,"catalog-desktop.png"),Buffer.from(image.data,"base64"));}
+ console.log(`PASS: ${checks.length} main-agent browser checks, 68 desktop + 68 phone families, zero care API calls or mutations.`);
+});

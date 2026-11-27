@@ -1,6 +1,6 @@
 # Primitive: aspect-ratio
 
-Status: **pending** · Chunk: **4**
+Status: **implemented** · Chunk: **4**
 
 ## Source contract
 - Source: existing owner-provided Mahalo Care product in this workspace.
@@ -21,3 +21,27 @@ Status: **pending** · Chunk: **4**
 Port the recorded implementation and original public API. Read the full implementation, consumers and CSS at the start of this chunk; do not invent replacements from the family name.
 Preserve variants, sizes, native props, keyboard/focus behavior, disabled/loading/null states and responsive rules. Document import-only rewrites and any pure boundary adapter.
 Compare source excerpts with the port, add a single registered story for the complete family, typecheck and inspect both source-mapped themes. No finished claim until status is updated and evidence is recorded.
+
+## Retained implementation evidence
+
+### src/components/ui/primitive-aspect-ratio.tsx
+
+```tsx
+import * as AspectRatioPrimitive from '@radix-ui/react-aspect-ratio';
+
+const AspectRatio = AspectRatioPrimitive.Root;
+
+export { AspectRatio };
+```
+
+## Representative source composition
+
+No direct product consumer; this is a source-shipped auxiliary primitive, not the primary product visual authority.
+
+Styling evidence: `../source-excerpts/product-styles.css.txt`. Imports map to local source-faithful peers. Browser-story verification is recorded in the final verification report.
+
+## Final public package surface
+
+- `src/components/ui/primitive-aspect-ratio.tsx`: AspectRatio. SHA-256: 2f5b0ed3cbcf84e526caad0c6b88d4457f8745a365c86cc74d924a1b6e013a36.
+
+One family story: `src/preview/demos/primitive-aspect-ratio.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

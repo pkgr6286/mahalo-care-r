@@ -1,0 +1,7 @@
+import * as React from "react";import {useState} from "react";
+import * as C from "../../components/ui/primitive-collapsible";
+import {Button as PB} from "../../components/ui/primitive-button";
+import {Btn} from "../../components/ui/buttons";import {inputCls} from "../../components/ui/form-fields";
+import {Plus,Info,Layers,Inbox} from "lucide-react";import {Section,Frame} from "../foundations";
+
+export default function Demo(){const [value,setValue]=useState("one"),[checked,setChecked]=useState(false),[number,setNumber]=useState(35),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[page,setPage]=useState(1),[notice,setNotice]=useState("Local demonstration; no backend connected"),[date,setDate]=useState<Date|undefined>(new Date(2026,0,15));return <div data-story="primitive-collapsible"><p className="mb-5 text-xs leading-6 text-muted-foreground">Source-shipped auxiliary primitive; no direct product consumer recorded. Do not mistake its default variants for the product's primary visual authority.</p><Section title="collapsible"><Frame><C.Collapsible open={open} onOpenChange={setOpen}><C.CollapsibleTrigger asChild><Btn>{open?"Hide":"Show"} supporting details</Btn></C.CollapsibleTrigger><C.CollapsibleContent className="mt-4 rounded-lg bg-secondary p-4 text-sm">Supporting content is visible. State is controlled locally.</C.CollapsibleContent></C.Collapsible></Frame></Section><p role="status" className="mt-6 text-xs text-muted-foreground">{notice}</p></div>}

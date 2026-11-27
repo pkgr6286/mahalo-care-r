@@ -2,14 +2,14 @@
 
 ## Authority and scope
 
-The current owner-provided product source is authoritative for UI fidelity.
+The current product source in this project is authoritative for UI fidelity.
 The official brand guide at https://mahalo.health/brand verifies identity,
 typography and permitted asset treatments; its marketing-page layout is not the
 component specification.
 
 Source provenance and exact component paths are retained in the inventory and
 family contracts. The product itself remains unchanged and is not a consumer of
-this pilot.
+this reusable donor.
 
 ## Styling
 
@@ -44,12 +44,13 @@ this pilot.
   scripts, event handlers, foreign objects and external references are disallowed.
 - `public/brand/` preview URLs are prefixed with `import.meta.env.BASE_URL`.
   Embedded font CSS does not depend on that URL or another artifact.
-- Fonts, marks and trademarks remain subject to Mahalo's ownership and usage
-  rules; no independent resale/open-font/endorsement permission is granted.
+- Fonts, marks and trademarks remain subject to their respective owners' rights
+  and applicable licensing; no independent resale/open-font/endorsement
+  permission is granted.
 
 ## Components and behavior
 
-The five pilot families port the actual implementation, not lookalikes. Retain
+All 68 families port the actual implementation, not lookalikes, across 69 modules. Retain
 native props, defaults, sizes, status mapping, controlled input behavior and
 Radix dialog behavior.
 
@@ -85,4 +86,6 @@ must not silently rewrite the original care app.
 
 Source product Tabs have a role/selected-state implementation but need a distinct
 keyboard/ARIA audit before being described as a complete WAI-ARIA tabs widget.
-They are pending, not replaced by the scaffold's different tabs API.
+They are implemented with the source API unchanged. The separate retained Radix
+tabs primitive supplies its own keyboard/ARIA behavior; it is not a silent
+replacement for the product Tabs API. See `../VERIFICATION.md` for final coverage.

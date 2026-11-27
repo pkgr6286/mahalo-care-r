@@ -33,3 +33,9 @@ Compare source excerpts with the port, add a single registered story for the com
 - Portable evidence: `../source-excerpts/form-fields.tsx.txt`.
 - Source definitions compared byte-for-byte; only recorded import/extraction adaptations differ.
 - Included in the 34 direct main-agent browser checks, successful package typecheck, production build and desktop/390 px screenshot review.
+
+## Final public package surface
+
+- `src/components/ui/form-fields.tsx`: inputCls, Field. SHA-256: dd3049a375a32637139d88a76cbb09fe49dbda8b54e42967c617b0553ba81ea6.
+
+One family story: `src/preview/demos/form-fields.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

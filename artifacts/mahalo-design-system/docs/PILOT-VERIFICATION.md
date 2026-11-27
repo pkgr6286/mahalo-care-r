@@ -1,3 +1,8 @@
+# Historical checkpoint
+
+This report records the approved first-five-family pilot. It is superseded by
+[`VERIFICATION.md`](VERIFICATION.md), which covers the completed 68-family catalog.
+
 # Pilot verification
 
 Verified by the main agent on 2026-11-27. The running care app was not modified or migrated.

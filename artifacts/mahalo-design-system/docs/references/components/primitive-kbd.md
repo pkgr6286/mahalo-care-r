@@ -1,6 +1,6 @@
 # Primitive: kbd
 
-Status: **pending** · Chunk: **4**
+Status: **implemented** · Chunk: **4**
 
 ## Source contract
 - Source: existing owner-provided Mahalo Care product in this workspace.
@@ -21,3 +21,50 @@ Status: **pending** · Chunk: **4**
 Port the recorded implementation and original public API. Read the full implementation, consumers and CSS at the start of this chunk; do not invent replacements from the family name.
 Preserve variants, sizes, native props, keyboard/focus behavior, disabled/loading/null states and responsive rules. Document import-only rewrites and any pure boundary adapter.
 Compare source excerpts with the port, add a single registered story for the complete family, typecheck and inspect both source-mapped themes. No finished claim until status is updated and evidence is recorded.
+
+## Retained implementation evidence
+
+### src/components/ui/primitive-kbd.tsx
+
+```tsx
+import { cn } from '../../lib/utils';
+
+function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
+  return (
+    <kbd
+      data-slot="kbd"
+      className={cn(
+        'bg-muted text-muted-foreground pointer-events-none inline-flex h-5 w-fit min-w-5 select-none items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium',
+        "[&_svg:not([class*='size-'])]:size-3",
+        '[[data-slot=tooltip-content]_&]:bg-background/20 [[data-slot=tooltip-content]_&]:text-background dark:[[data-slot=tooltip-content]_&]:bg-background/10',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function KbdGroup({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <kbd
+      data-slot="kbd-group"
+      className={cn('inline-flex items-center gap-1', className)}
+      {...props}
+    />
+  );
+}
+
+export { Kbd, KbdGroup };
+```
+
+## Representative source composition
+
+No direct product consumer; this is a source-shipped auxiliary primitive, not the primary product visual authority.
+
+Styling evidence: `../source-excerpts/product-styles.css.txt`. Imports map to local source-faithful peers. Browser-story verification is recorded in the final verification report.
+
+## Final public package surface
+
+- `src/components/ui/primitive-kbd.tsx`: Kbd, KbdGroup. SHA-256: 11b29bead5389d6e1ed60d89fe1bf62c2ab7805a34e026308888b199e3e26ada.
+
+One family story: `src/preview/demos/primitive-kbd.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

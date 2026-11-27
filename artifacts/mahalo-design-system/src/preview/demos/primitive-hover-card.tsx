@@ -1,0 +1,7 @@
+import * as React from "react";import {useState} from "react";
+import * as C from "../../components/ui/primitive-hover-card";
+import {Button as PB} from "../../components/ui/primitive-button";
+import {Btn} from "../../components/ui/buttons";import {inputCls} from "../../components/ui/form-fields";
+import {Plus,Info,Layers,Inbox} from "lucide-react";import {Section,Frame} from "../foundations";
+
+export default function Demo(){const [value,setValue]=useState("one"),[checked,setChecked]=useState(false),[number,setNumber]=useState(35),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[page,setPage]=useState(1),[notice,setNotice]=useState("Local demonstration; no backend connected"),[date,setDate]=useState<Date|undefined>(new Date(2026,0,15));return <div data-story="primitive-hover-card"><p className="mb-5 text-xs leading-6 text-muted-foreground">Source-shipped auxiliary primitive; no direct product consumer recorded. Do not mistake its default variants for the product's primary visual authority.</p><Section title="hover card"><Frame><C.HoverCard><C.HoverCardTrigger asChild><Btn>Preview supporting details</Btn></C.HoverCardTrigger><C.HoverCardContent><p className="text-sm font-medium">Example workspace</p><p className="mt-2 text-xs text-muted-foreground">Supporting context appears on hover or focus.</p></C.HoverCardContent></C.HoverCard></Frame></Section><p role="status" className="mt-6 text-xs text-muted-foreground">{notice}</p></div>}

@@ -16,3 +16,4 @@
 - [Groth customer requirements](groth-customer-requirements.md) — three priority care programs, stable billing home, platform-only staffing model and vendor-specific OmniMD onboarding.
 - [Billing safety and review](billing-safety-review.md) — preserve approved history while enforcing safety at approval; require clinical evidence rather than inferred eligibility.
 - [Production worker evidence](production-worker-evidence.md) — provider severity can hide warnings; a healthy heartbeat is not job-history or continuous-execution proof.
+- [Approved visual reference](approved-visual-reference.md) — preserve the current product’s visual language for reuse, rather than reinterpreting the marketing website.

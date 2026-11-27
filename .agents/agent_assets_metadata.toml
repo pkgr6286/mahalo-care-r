@@ -267,3 +267,17 @@ mtime_ms = 1795747398765
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/cd668e0c-d1b3-4bc6-b83a-fbc9594b92c7/bcd7b23c-7ceb-4c3c-a79e-1816cca6f4d7"
 storage_version_token = "1795747442855446"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "rhWOOp7SAA2I0eCSevh2Z"
+uri = "file://generated-artifacts/Mahalo-Care-Design-System-v1.zip"
+type = "unspecified"
+title = "Mahalo Care Design System — Complete Package"
+description = "355 verified files: all 68 component families, genuine assets and fonts, tokens, responsive patterns, illustrated offline handbook, six adoption prompts, source evidence and standalone installation files."
+logical_id = "28c2ccd5-dd63-45b1-bb77-62fa6730637d"
+content_hash = "sha256:f03c1b38605a6e6b9dc107591707188e34feeec5807019fa0f0fdd20255261fa"
+size = 2119760
+mtime_ms = 1795800955128
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/28c2ccd5-dd63-45b1-bb77-62fa6730637d/b928fd94-85f5-4961-8767-026ec046ea2c"
+storage_version_token = "1795800981031171"
+content_type = "application/octet-stream"

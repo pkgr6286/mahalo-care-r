@@ -1,0 +1,1771 @@
+[
+  {
+    "slug": "buttons",
+    "name": "Product buttons",
+    "kind": "product",
+    "sourceConsumerCount": 58,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/buttons.tsx",
+        "exports": [
+          "Btn",
+          "IconBtn"
+        ],
+        "sha256": "38a75c88d59920ee3c6792274c6a48b4cc2a2665edc3bc61f0b3e031ae8871df"
+      }
+    ],
+    "story": "src/preview/demos/buttons.tsx",
+    "contract": "docs/references/components/buttons.md",
+    "notes": "Preserve Btn variants primary/secondary/ghost/danger/navy, md/sm, native button props and IconBtn label. Charcoal is the product primary action even though the semantic primary token is burnt orange."
+  },
+  {
+    "slug": "form-fields",
+    "name": "Product form fields",
+    "kind": "product",
+    "sourceConsumerCount": 48,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/form-fields.tsx",
+        "exports": [
+          "inputCls",
+          "Field"
+        ],
+        "sha256": "dd3049a375a32637139d88a76cbb09fe49dbda8b54e42967c617b0553ba81ea6"
+      }
+    ],
+    "story": "src/preview/demos/form-fields.tsx",
+    "contract": "docs/references/components/form-fields.md",
+    "notes": "Preserve label wrapping, hint, React children and inputCls. This is the existing native-control styling contract, not a new input behavior library."
+  },
+  {
+    "slug": "badges",
+    "name": "Product badges",
+    "kind": "product",
+    "sourceConsumerCount": 39,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/badges.tsx",
+        "exports": [
+          "Tone",
+          "toneFor",
+          "Pill",
+          "StatusPill",
+          "ProgramTag",
+          "SimLabel"
+        ],
+        "sha256": "4a5b2f6f3672aa639498521f994d1d35622b7b145fd8ae706e14f821d1897f38"
+      }
+    ],
+    "story": "src/preview/demos/badges.tsx",
+    "contract": "docs/references/components/badges.md",
+    "notes": "Preserve existing tone names, status mapping, dot variant, null handling and all public props. Domain words in status mapping are examples, not eligibility or authorization policy."
+  },
+  {
+    "slug": "feedback",
+    "name": "Product feedback states",
+    "kind": "product",
+    "sourceConsumerCount": 36,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/feedback.tsx",
+        "exports": [
+          "SkeletonRows",
+          "ErrorState",
+          "EmptyState"
+        ],
+        "sha256": "5e713dbe5c62a5668168070738d2820b87a369b689b30e77bd4484cc8eabcd43"
+      }
+    ],
+    "story": "src/preview/demos/feedback.tsx",
+    "contract": "docs/references/components/feedback.md",
+    "notes": "Preserve retry callback, unknown-error formatting and empty/loading states. Port errMsg only as a pure local adapter, never the care API client."
+  },
+  {
+    "slug": "dialog",
+    "name": "Dialog",
+    "kind": "product",
+    "sourceConsumerCount": 30,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/dialog.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/dialog.tsx",
+        "exports": [
+          "Dialog",
+          "DialogPortal",
+          "DialogOverlay",
+          "DialogTrigger",
+          "DialogClose",
+          "DialogContent",
+          "DialogHeader",
+          "DialogFooter",
+          "DialogTitle",
+          "DialogDescription"
+        ],
+        "sha256": "ea32621c7aadddae0f0e0fff3eb3c111bc5b2df20260a854b11214ec994fef48"
+      }
+    ],
+    "story": "src/preview/demos/dialog.tsx",
+    "contract": "docs/references/components/dialog.md",
+    "notes": "Retain @radix-ui/react-dialog behavior, portal, focus management, Escape and overlay dismissal, accessible title/description and all original exports. Do not replace with a lookalike."
+  },
+  {
+    "slug": "panel",
+    "name": "Panel",
+    "kind": "product",
+    "sourceConsumerCount": 21,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/panel.tsx",
+        "exports": [
+          "Panel"
+        ],
+        "sha256": "4271ea96d27066f2042e66aa290b859ea2809be1f1d05ad961878523ac23e753"
+      }
+    ],
+    "story": "src/preview/demos/panel.tsx",
+    "contract": "docs/references/components/panel.md"
+  },
+  {
+    "slug": "confirm-action",
+    "name": "Confirm action",
+    "kind": "product",
+    "sourceConsumerCount": 14,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/confirm-action.tsx",
+        "exports": [
+          "ConfirmButton"
+        ],
+        "sha256": "da36857d363e1b136891986f910fcb8f4579fc320abca646135846a7b4fa6122"
+      }
+    ],
+    "story": "src/preview/demos/confirm-action.tsx",
+    "contract": "docs/references/components/confirm-action.md"
+  },
+  {
+    "slug": "page-header",
+    "name": "Page header",
+    "kind": "product",
+    "sourceConsumerCount": 14,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/page-header.tsx",
+        "exports": [
+          "PageHeader"
+        ],
+        "sha256": "5b6124caad69b237aecffd8bfc522f6b643a5b32e27d04ba09abd0428e78fe4b"
+      }
+    ],
+    "story": "src/preview/demos/page-header.tsx",
+    "contract": "docs/references/components/page-header.md"
+  },
+  {
+    "slug": "pagination",
+    "name": "Pagination and progressive lists",
+    "kind": "product",
+    "sourceConsumerCount": 10,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/list-tools.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/pagination.tsx",
+        "exports": [
+          "usePaged",
+          "Pager",
+          "useShowMore",
+          "ShowMore",
+          "PagedList"
+        ],
+        "sha256": "be8d5df019587a9b9b82bdf30706e7cdd282ac07b3f8d591b87c903eee85b899"
+      }
+    ],
+    "story": "src/preview/demos/pagination.tsx",
+    "contract": "docs/references/components/pagination.md"
+  },
+  {
+    "slug": "product-tabs",
+    "name": "Product tabs",
+    "kind": "product",
+    "sourceConsumerCount": 9,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/product-tabs.tsx",
+        "exports": [
+          "Tabs"
+        ],
+        "sha256": "4051aff357e61d98fb227ff6113fbd7378a09ecc670d788c0fbda80b4664c88b"
+      }
+    ],
+    "story": "src/preview/demos/product-tabs.tsx",
+    "contract": "docs/references/components/product-tabs.md",
+    "notes": "Preserve controlled API. Record source keyboard/ARIA limitations separately; do not claim a full WAI-ARIA tabs implementation."
+  },
+  {
+    "slug": "brand-identity",
+    "name": "Brand identity",
+    "kind": "product",
+    "sourceConsumerCount": 8,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/brand.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/brand-identity.tsx",
+        "exports": [
+          "Logo",
+          "Mark"
+        ],
+        "sha256": "72d334541c413ac030fa8d00e06a53ddff175388ebea699a1540ed9ea959b166"
+      }
+    ],
+    "story": "src/preview/demos/brand-identity.tsx",
+    "contract": "docs/references/components/brand-identity.md"
+  },
+  {
+    "slug": "advanced-details",
+    "name": "Advanced details",
+    "kind": "product",
+    "sourceConsumerCount": 3,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/list-tools.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/advanced-details.tsx",
+        "exports": [
+          "AdvancedDetails"
+        ],
+        "sha256": "7b83204a8d485bd11b7508b90ae6869b4fe90fe933d192d50279721233cc7068"
+      }
+    ],
+    "story": "src/preview/demos/advanced-details.tsx",
+    "contract": "docs/references/components/advanced-details.md"
+  },
+  {
+    "slug": "statistics",
+    "name": "Statistics",
+    "kind": "product",
+    "sourceConsumerCount": 3,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/statistics.tsx",
+        "exports": [
+          "Stat"
+        ],
+        "sha256": "c5d55370b5ae786a46017874d4fd112dbe4a002ac6afe0999d6c13d803dfbb19"
+      }
+    ],
+    "story": "src/preview/demos/statistics.tsx",
+    "contract": "docs/references/components/statistics.md"
+  },
+  {
+    "slug": "key-value",
+    "name": "Key-value display",
+    "kind": "product",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/list-tools.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/key-value.tsx",
+        "exports": [
+          "KV"
+        ],
+        "sha256": "617ea68a374986a6920e442b92a78f2c412687244822d62b24872339c0db331e"
+      }
+    ],
+    "story": "src/preview/demos/key-value.tsx",
+    "contract": "docs/references/components/key-value.md"
+  },
+  {
+    "slug": "search-trigger",
+    "name": "Search trigger",
+    "kind": "product",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/command-palette.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/search-trigger.tsx",
+        "exports": [
+          "SearchTrigger"
+        ],
+        "sha256": "38755906ae5efafe865830e7f763c14a38ab476720ddb8bb43a74eebaa66685a"
+      }
+    ],
+    "story": "src/preview/demos/search-trigger.tsx",
+    "contract": "docs/references/components/search-trigger.md",
+    "notes": "Extract the pure SearchTrigger, preserving its onOpen callback. Do not bring the permission-filtered remote clinical CommandPalette search controller into a generic donor."
+  },
+  {
+    "slug": "primitive-button",
+    "name": "button",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 6,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/button.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-button.tsx",
+        "exports": [
+          "ButtonProps",
+          "Button",
+          "buttonVariants"
+        ],
+        "sha256": "15edad3074338f4801e3cb163c2d35c0b61f454231d4d1750dce0c818acdc8f4"
+      }
+    ],
+    "story": "src/preview/demos/primitive-button.tsx",
+    "contract": "docs/references/components/primitive-button.md"
+  },
+  {
+    "slug": "primitive-separator",
+    "name": "separator",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 4,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/separator.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-separator.tsx",
+        "exports": [
+          "Separator"
+        ],
+        "sha256": "46da9b241f64f74c3a3b84f8b17ddac00b5e6f81dbcfb3d2ec0382b0c34f007c"
+      }
+    ],
+    "story": "src/preview/demos/primitive-separator.tsx",
+    "contract": "docs/references/components/primitive-separator.md"
+  },
+  {
+    "slug": "primitive-input",
+    "name": "input",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 2,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/input.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-input.tsx",
+        "exports": [
+          "Input"
+        ],
+        "sha256": "05f1a790cfdeff5fdb5be4be01f0859214ecbe3b2927eaa2abc2e1e77c491452"
+      }
+    ],
+    "story": "src/preview/demos/primitive-input.tsx",
+    "contract": "docs/references/components/primitive-input.md"
+  },
+  {
+    "slug": "primitive-label",
+    "name": "label",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 2,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/label.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-label.tsx",
+        "exports": [
+          "Label"
+        ],
+        "sha256": "990758cb48f09ac781a6911cf4cbfc404157233ba59ede098e49d83ee54fba4a"
+      }
+    ],
+    "story": "src/preview/demos/primitive-label.tsx",
+    "contract": "docs/references/components/primitive-label.md"
+  },
+  {
+    "slug": "primitive-tooltip",
+    "name": "tooltip",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 2,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/tooltip.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-tooltip.tsx",
+        "exports": [
+          "Tooltip",
+          "TooltipTrigger",
+          "TooltipContent",
+          "TooltipProvider"
+        ],
+        "sha256": "ae436eaa502971ff74d63f7b4999ec6ef529485170166bbc7292fabf8f5ac2d0"
+      }
+    ],
+    "story": "src/preview/demos/primitive-tooltip.tsx",
+    "contract": "docs/references/components/primitive-tooltip.md"
+  },
+  {
+    "slug": "primitive-card",
+    "name": "card",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/card.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-card.tsx",
+        "exports": [
+          "Card",
+          "CardHeader",
+          "CardFooter",
+          "CardTitle",
+          "CardDescription",
+          "CardContent"
+        ],
+        "sha256": "30df3945837ff03de5c7c874b19fbee23055c5433f4394db6ac203c8f996fc75"
+      }
+    ],
+    "story": "src/preview/demos/primitive-card.tsx",
+    "contract": "docs/references/components/primitive-card.md"
+  },
+  {
+    "slug": "primitive-sheet",
+    "name": "sheet",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/sheet.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-sheet.tsx",
+        "exports": [
+          "Sheet",
+          "SheetPortal",
+          "SheetOverlay",
+          "SheetTrigger",
+          "SheetClose",
+          "SheetContent",
+          "SheetHeader",
+          "SheetFooter",
+          "SheetTitle",
+          "SheetDescription"
+        ],
+        "sha256": "90596ed31153228f8ca6bf75f962c76d89cbc0b5775b043485f964e5c1bd5445"
+      }
+    ],
+    "story": "src/preview/demos/primitive-sheet.tsx",
+    "contract": "docs/references/components/primitive-sheet.md"
+  },
+  {
+    "slug": "primitive-skeleton",
+    "name": "skeleton",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/skeleton.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-skeleton.tsx",
+        "exports": [
+          "Skeleton"
+        ],
+        "sha256": "166aedb72920089138ca94e10f05c18be0fb4cee9ba133b79a2bf9d35829140f"
+      }
+    ],
+    "story": "src/preview/demos/primitive-skeleton.tsx",
+    "contract": "docs/references/components/primitive-skeleton.md"
+  },
+  {
+    "slug": "primitive-textarea",
+    "name": "textarea",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/textarea.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-textarea.tsx",
+        "exports": [
+          "Textarea"
+        ],
+        "sha256": "4b30b14b58a664295c2c4047ed5c54012f40728c6ff24a699b87118ca79e89f9"
+      }
+    ],
+    "story": "src/preview/demos/primitive-textarea.tsx",
+    "contract": "docs/references/components/primitive-textarea.md"
+  },
+  {
+    "slug": "primitive-toast",
+    "name": "toast",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/toast.tsx",
+      "artifacts/mahalo-care/src/components/ui/toaster.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-toast.tsx",
+        "exports": [
+          "ToastProps",
+          "ToastActionElement",
+          "ToastProvider",
+          "ToastViewport",
+          "Toast",
+          "ToastTitle",
+          "ToastDescription",
+          "ToastClose",
+          "ToastAction"
+        ],
+        "sha256": "7bbf070ced00defba68d7167cd590b7f91f7f31045cf044e2b3692e1349c2fdf"
+      },
+      {
+        "path": "src/components/ui/primitive-toaster.tsx",
+        "exports": [
+          "Toaster"
+        ],
+        "sha256": "a39b48365146c97c8cbf1984d577b541c2b70ef0baffeed00622c200280adcbe"
+      }
+    ],
+    "story": "src/preview/demos/primitive-toast.tsx",
+    "contract": "docs/references/components/primitive-toast.md"
+  },
+  {
+    "slug": "primitive-toggle",
+    "name": "toggle",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 1,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/toggle.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-toggle.tsx",
+        "exports": [
+          "Toggle",
+          "toggleVariants"
+        ],
+        "sha256": "35ca7122caf2394d842590f925bf6db29be30d3ffe293cb7d9c5dc453812d497"
+      }
+    ],
+    "story": "src/preview/demos/primitive-toggle.tsx",
+    "contract": "docs/references/components/primitive-toggle.md"
+  },
+  {
+    "slug": "primitive-accordion",
+    "name": "accordion",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/accordion.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-accordion.tsx",
+        "exports": [
+          "Accordion",
+          "AccordionItem",
+          "AccordionTrigger",
+          "AccordionContent"
+        ],
+        "sha256": "1fc82ac2aa527e2074c426481b5a3e7ad5bfe00602f851f5a408a13d2a00c925"
+      }
+    ],
+    "story": "src/preview/demos/primitive-accordion.tsx",
+    "contract": "docs/references/components/primitive-accordion.md"
+  },
+  {
+    "slug": "primitive-alert",
+    "name": "alert",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/alert.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-alert.tsx",
+        "exports": [
+          "Alert",
+          "AlertTitle",
+          "AlertDescription"
+        ],
+        "sha256": "9cc57638bb13adc8a9f5f0fc3e34526bdf25bb9a0e7de1ed594ba5bd1b7d3b69"
+      }
+    ],
+    "story": "src/preview/demos/primitive-alert.tsx",
+    "contract": "docs/references/components/primitive-alert.md"
+  },
+  {
+    "slug": "primitive-alert-dialog",
+    "name": "alert-dialog",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/alert-dialog.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-alert-dialog.tsx",
+        "exports": [
+          "AlertDialog",
+          "AlertDialogPortal",
+          "AlertDialogOverlay",
+          "AlertDialogTrigger",
+          "AlertDialogContent",
+          "AlertDialogHeader",
+          "AlertDialogFooter",
+          "AlertDialogTitle",
+          "AlertDialogDescription",
+          "AlertDialogAction",
+          "AlertDialogCancel"
+        ],
+        "sha256": "eb5ab8352efcddfd4f7861790dfb612c75244a371db0e535d9d5400b3a6942be"
+      }
+    ],
+    "story": "src/preview/demos/primitive-alert-dialog.tsx",
+    "contract": "docs/references/components/primitive-alert-dialog.md"
+  },
+  {
+    "slug": "primitive-aspect-ratio",
+    "name": "aspect-ratio",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/aspect-ratio.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-aspect-ratio.tsx",
+        "exports": [
+          "AspectRatio"
+        ],
+        "sha256": "2f5b0ed3cbcf84e526caad0c6b88d4457f8745a365c86cc74d924a1b6e013a36"
+      }
+    ],
+    "story": "src/preview/demos/primitive-aspect-ratio.tsx",
+    "contract": "docs/references/components/primitive-aspect-ratio.md"
+  },
+  {
+    "slug": "primitive-avatar",
+    "name": "avatar",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/avatar.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-avatar.tsx",
+        "exports": [
+          "Avatar",
+          "AvatarImage",
+          "AvatarFallback"
+        ],
+        "sha256": "1197ed4ae10cfa65ad0debeb7a0d9b3c3b8bb237efaab9eb59ae8c8665c3ac35"
+      }
+    ],
+    "story": "src/preview/demos/primitive-avatar.tsx",
+    "contract": "docs/references/components/primitive-avatar.md"
+  },
+  {
+    "slug": "primitive-badge",
+    "name": "badge",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/badge.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-badge.tsx",
+        "exports": [
+          "BadgeProps",
+          "Badge",
+          "badgeVariants"
+        ],
+        "sha256": "4c0a8c4f699a6844b8f3aa7d80114f8c327c3c1c6cb16d31bdbb0a4d7b59ef08"
+      }
+    ],
+    "story": "src/preview/demos/primitive-badge.tsx",
+    "contract": "docs/references/components/primitive-badge.md"
+  },
+  {
+    "slug": "primitive-breadcrumb",
+    "name": "breadcrumb",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/breadcrumb.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-breadcrumb.tsx",
+        "exports": [
+          "Breadcrumb",
+          "BreadcrumbList",
+          "BreadcrumbItem",
+          "BreadcrumbLink",
+          "BreadcrumbPage",
+          "BreadcrumbSeparator",
+          "BreadcrumbEllipsis"
+        ],
+        "sha256": "220c5cdd9fe767b177f4738d2000e6691055cc2c0f7c0e02595d250e4ec44368"
+      }
+    ],
+    "story": "src/preview/demos/primitive-breadcrumb.tsx",
+    "contract": "docs/references/components/primitive-breadcrumb.md"
+  },
+  {
+    "slug": "primitive-button-group",
+    "name": "button-group",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/button-group.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-button-group.tsx",
+        "exports": [
+          "ButtonGroup",
+          "ButtonGroupSeparator",
+          "ButtonGroupText",
+          "buttonGroupVariants"
+        ],
+        "sha256": "3aeba6e7cae924b117a2b623bb48e016d0b06bc3656d8d80e3c60eb464112969"
+      }
+    ],
+    "story": "src/preview/demos/primitive-button-group.tsx",
+    "contract": "docs/references/components/primitive-button-group.md"
+  },
+  {
+    "slug": "primitive-calendar",
+    "name": "calendar",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/calendar.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-calendar.tsx",
+        "exports": [
+          "Calendar",
+          "CalendarDayButton"
+        ],
+        "sha256": "0a8b9da577e30ee3db931cf04e060ac1e1d7391f2da6255ca4c2deb307204271"
+      }
+    ],
+    "story": "src/preview/demos/primitive-calendar.tsx",
+    "contract": "docs/references/components/primitive-calendar.md"
+  },
+  {
+    "slug": "primitive-carousel",
+    "name": "carousel",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/carousel.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-carousel.tsx",
+        "exports": [
+          "CarouselApi",
+          "Carousel",
+          "CarouselContent",
+          "CarouselItem",
+          "CarouselPrevious",
+          "CarouselNext"
+        ],
+        "sha256": "d6963a5665da4710a4859bfb999c30108f441e01ed9e1c4dc85529e5fc06ca73"
+      }
+    ],
+    "story": "src/preview/demos/primitive-carousel.tsx",
+    "contract": "docs/references/components/primitive-carousel.md"
+  },
+  {
+    "slug": "primitive-chart",
+    "name": "chart",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/chart.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-chart.tsx",
+        "exports": [
+          "ChartConfig",
+          "ChartContainer",
+          "ChartTooltip",
+          "ChartTooltipContent",
+          "ChartLegend",
+          "ChartLegendContent",
+          "ChartStyle"
+        ],
+        "sha256": "c4ff6bf0675f24df7bcf405c70d8ec51f6901d209446de365e1fc4294a755fbf"
+      }
+    ],
+    "story": "src/preview/demos/primitive-chart.tsx",
+    "contract": "docs/references/components/primitive-chart.md"
+  },
+  {
+    "slug": "primitive-checkbox",
+    "name": "checkbox",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/checkbox.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-checkbox.tsx",
+        "exports": [
+          "Checkbox"
+        ],
+        "sha256": "0a8d60425b8d7a3743379ece555e92134a4727cc1027471e881d7d2f4615b272"
+      }
+    ],
+    "story": "src/preview/demos/primitive-checkbox.tsx",
+    "contract": "docs/references/components/primitive-checkbox.md"
+  },
+  {
+    "slug": "primitive-collapsible",
+    "name": "collapsible",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/collapsible.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-collapsible.tsx",
+        "exports": [
+          "Collapsible",
+          "CollapsibleTrigger",
+          "CollapsibleContent"
+        ],
+        "sha256": "aedcd10b62404b39d8d5544c01fee90aa7b66e7280bb80a215601ad198a1b8fd"
+      }
+    ],
+    "story": "src/preview/demos/primitive-collapsible.tsx",
+    "contract": "docs/references/components/primitive-collapsible.md"
+  },
+  {
+    "slug": "primitive-command",
+    "name": "command",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/command.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-command.tsx",
+        "exports": [
+          "Command",
+          "CommandDialog",
+          "CommandInput",
+          "CommandList",
+          "CommandEmpty",
+          "CommandGroup",
+          "CommandItem",
+          "CommandShortcut",
+          "CommandSeparator"
+        ],
+        "sha256": "d80df0a1f437064dc5d32647044e5d133dae7be9bd4f01800dc16c97200d0216"
+      }
+    ],
+    "story": "src/preview/demos/primitive-command.tsx",
+    "contract": "docs/references/components/primitive-command.md"
+  },
+  {
+    "slug": "primitive-context-menu",
+    "name": "context-menu",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/context-menu.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-context-menu.tsx",
+        "exports": [
+          "ContextMenu",
+          "ContextMenuTrigger",
+          "ContextMenuContent",
+          "ContextMenuItem",
+          "ContextMenuCheckboxItem",
+          "ContextMenuRadioItem",
+          "ContextMenuLabel",
+          "ContextMenuSeparator",
+          "ContextMenuShortcut",
+          "ContextMenuGroup",
+          "ContextMenuPortal",
+          "ContextMenuSub",
+          "ContextMenuSubContent",
+          "ContextMenuSubTrigger",
+          "ContextMenuRadioGroup"
+        ],
+        "sha256": "116b88a91c427edf6daf5ef4bd7e293a70835e2f6009bc390b348d874b3a60eb"
+      }
+    ],
+    "story": "src/preview/demos/primitive-context-menu.tsx",
+    "contract": "docs/references/components/primitive-context-menu.md"
+  },
+  {
+    "slug": "primitive-drawer",
+    "name": "drawer",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/drawer.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-drawer.tsx",
+        "exports": [
+          "Drawer",
+          "DrawerPortal",
+          "DrawerOverlay",
+          "DrawerTrigger",
+          "DrawerClose",
+          "DrawerContent",
+          "DrawerHeader",
+          "DrawerFooter",
+          "DrawerTitle",
+          "DrawerDescription"
+        ],
+        "sha256": "d98320ea37028c79a37120c72203cc0839f358dc3fc8cc8ff8b26525f35fba92"
+      }
+    ],
+    "story": "src/preview/demos/primitive-drawer.tsx",
+    "contract": "docs/references/components/primitive-drawer.md"
+  },
+  {
+    "slug": "primitive-dropdown-menu",
+    "name": "dropdown-menu",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/dropdown-menu.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-dropdown-menu.tsx",
+        "exports": [
+          "DropdownMenu",
+          "DropdownMenuTrigger",
+          "DropdownMenuContent",
+          "DropdownMenuItem",
+          "DropdownMenuCheckboxItem",
+          "DropdownMenuRadioItem",
+          "DropdownMenuLabel",
+          "DropdownMenuSeparator",
+          "DropdownMenuShortcut",
+          "DropdownMenuGroup",
+          "DropdownMenuPortal",
+          "DropdownMenuSub",
+          "DropdownMenuSubContent",
+          "DropdownMenuSubTrigger",
+          "DropdownMenuRadioGroup"
+        ],
+        "sha256": "26de1838172e8f311249bee817c04f9d3112491fbd95a46e9b75a4c369a3090d"
+      }
+    ],
+    "story": "src/preview/demos/primitive-dropdown-menu.tsx",
+    "contract": "docs/references/components/primitive-dropdown-menu.md"
+  },
+  {
+    "slug": "primitive-empty",
+    "name": "empty",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/empty.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-empty.tsx",
+        "exports": [
+          "Empty",
+          "EmptyHeader",
+          "EmptyTitle",
+          "EmptyDescription",
+          "EmptyContent",
+          "EmptyMedia"
+        ],
+        "sha256": "5b071ebe2904a39c559323df1ec29520c24246067f86a7b0bd788e225eadfba0"
+      }
+    ],
+    "story": "src/preview/demos/primitive-empty.tsx",
+    "contract": "docs/references/components/primitive-empty.md"
+  },
+  {
+    "slug": "primitive-field",
+    "name": "field",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/field.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-field.tsx",
+        "exports": [
+          "Field",
+          "FieldLabel",
+          "FieldDescription",
+          "FieldError",
+          "FieldGroup",
+          "FieldLegend",
+          "FieldSeparator",
+          "FieldSet",
+          "FieldContent",
+          "FieldTitle"
+        ],
+        "sha256": "72ffd1c5fab39b84e9df253f35a1db05a1ad8cdb314cf94101a8af5d3335b853"
+      }
+    ],
+    "story": "src/preview/demos/primitive-field.tsx",
+    "contract": "docs/references/components/primitive-field.md"
+  },
+  {
+    "slug": "primitive-form",
+    "name": "form",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/form.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-form.tsx",
+        "exports": [
+          "useFormField",
+          "Form",
+          "FormItem",
+          "FormLabel",
+          "FormControl",
+          "FormDescription",
+          "FormMessage",
+          "FormField"
+        ],
+        "sha256": "f89ac89e4c3560af61f5689c3f9e61e6cdc59fdd791294313ed0aa269e18814b"
+      }
+    ],
+    "story": "src/preview/demos/primitive-form.tsx",
+    "contract": "docs/references/components/primitive-form.md"
+  },
+  {
+    "slug": "primitive-hover-card",
+    "name": "hover-card",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/hover-card.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-hover-card.tsx",
+        "exports": [
+          "HoverCard",
+          "HoverCardTrigger",
+          "HoverCardContent"
+        ],
+        "sha256": "76777e26b5e61af61b71b2776d9fb7505b6d411c3a751c3f3a84c4f64325eed7"
+      }
+    ],
+    "story": "src/preview/demos/primitive-hover-card.tsx",
+    "contract": "docs/references/components/primitive-hover-card.md"
+  },
+  {
+    "slug": "primitive-input-group",
+    "name": "input-group",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/input-group.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-input-group.tsx",
+        "exports": [
+          "InputGroup",
+          "InputGroupAddon",
+          "InputGroupButton",
+          "InputGroupText",
+          "InputGroupInput",
+          "InputGroupTextarea"
+        ],
+        "sha256": "c21fdcdcee446b1c7fca53040a12948a4ba5a00fec88c8c16d0d5329af79f2e5"
+      }
+    ],
+    "story": "src/preview/demos/primitive-input-group.tsx",
+    "contract": "docs/references/components/primitive-input-group.md"
+  },
+  {
+    "slug": "primitive-input-otp",
+    "name": "input-otp",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/input-otp.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-input-otp.tsx",
+        "exports": [
+          "InputOTP",
+          "InputOTPGroup",
+          "InputOTPSlot",
+          "InputOTPSeparator"
+        ],
+        "sha256": "09493dbf8a728d98bce088a983f8a809bea66da50f40a03898757f60ac5aa3db"
+      }
+    ],
+    "story": "src/preview/demos/primitive-input-otp.tsx",
+    "contract": "docs/references/components/primitive-input-otp.md"
+  },
+  {
+    "slug": "primitive-item",
+    "name": "item",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/item.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-item.tsx",
+        "exports": [
+          "Item",
+          "ItemMedia",
+          "ItemContent",
+          "ItemActions",
+          "ItemGroup",
+          "ItemSeparator",
+          "ItemTitle",
+          "ItemDescription",
+          "ItemHeader",
+          "ItemFooter"
+        ],
+        "sha256": "92cdc81641817de21faec2eed16f8b40eecbe99acc94e3c1a2961a3a7c60c434"
+      }
+    ],
+    "story": "src/preview/demos/primitive-item.tsx",
+    "contract": "docs/references/components/primitive-item.md"
+  },
+  {
+    "slug": "primitive-kbd",
+    "name": "kbd",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/kbd.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-kbd.tsx",
+        "exports": [
+          "Kbd",
+          "KbdGroup"
+        ],
+        "sha256": "11b29bead5389d6e1ed60d89fe1bf62c2ab7805a34e026308888b199e3e26ada"
+      }
+    ],
+    "story": "src/preview/demos/primitive-kbd.tsx",
+    "contract": "docs/references/components/primitive-kbd.md"
+  },
+  {
+    "slug": "primitive-menubar",
+    "name": "menubar",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/menubar.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-menubar.tsx",
+        "exports": [
+          "Menubar",
+          "MenubarMenu",
+          "MenubarTrigger",
+          "MenubarContent",
+          "MenubarItem",
+          "MenubarSeparator",
+          "MenubarLabel",
+          "MenubarCheckboxItem",
+          "MenubarRadioGroup",
+          "MenubarRadioItem",
+          "MenubarPortal",
+          "MenubarSubContent",
+          "MenubarSubTrigger",
+          "MenubarGroup",
+          "MenubarSub",
+          "MenubarShortcut"
+        ],
+        "sha256": "b6e1c21f69542a5a27797420c0c13b263067d93cff97b0047f113c5995bb8a4f"
+      }
+    ],
+    "story": "src/preview/demos/primitive-menubar.tsx",
+    "contract": "docs/references/components/primitive-menubar.md"
+  },
+  {
+    "slug": "primitive-navigation-menu",
+    "name": "navigation-menu",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/navigation-menu.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-navigation-menu.tsx",
+        "exports": [
+          "navigationMenuTriggerStyle",
+          "NavigationMenu",
+          "NavigationMenuList",
+          "NavigationMenuItem",
+          "NavigationMenuContent",
+          "NavigationMenuTrigger",
+          "NavigationMenuLink",
+          "NavigationMenuIndicator",
+          "NavigationMenuViewport"
+        ],
+        "sha256": "033c3c998b5dd08ff8ce63cfa217b4983d3138c57d3c025c6eb152c6466159d8"
+      }
+    ],
+    "story": "src/preview/demos/primitive-navigation-menu.tsx",
+    "contract": "docs/references/components/primitive-navigation-menu.md"
+  },
+  {
+    "slug": "primitive-pagination",
+    "name": "pagination",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/pagination.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-pagination.tsx",
+        "exports": [
+          "Pagination",
+          "PaginationContent",
+          "PaginationLink",
+          "PaginationItem",
+          "PaginationPrevious",
+          "PaginationNext",
+          "PaginationEllipsis"
+        ],
+        "sha256": "5a13ca441ef976cbed5f7e1c53374db0ca5d36ff36b8598b80db52122abe43b1"
+      }
+    ],
+    "story": "src/preview/demos/primitive-pagination.tsx",
+    "contract": "docs/references/components/primitive-pagination.md"
+  },
+  {
+    "slug": "primitive-popover",
+    "name": "popover",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/popover.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-popover.tsx",
+        "exports": [
+          "Popover",
+          "PopoverTrigger",
+          "PopoverContent",
+          "PopoverAnchor"
+        ],
+        "sha256": "262b95d0ec3c7adbcafc91b9d5ff4aea8b677d8445c238612ec41c1a3d42554d"
+      }
+    ],
+    "story": "src/preview/demos/primitive-popover.tsx",
+    "contract": "docs/references/components/primitive-popover.md"
+  },
+  {
+    "slug": "primitive-progress",
+    "name": "progress",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/progress.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-progress.tsx",
+        "exports": [
+          "Progress"
+        ],
+        "sha256": "8f6f3f5ecc2eda6e49d7c226669bbfe66acdb994c4465b0f1cdf090ef491fe59"
+      }
+    ],
+    "story": "src/preview/demos/primitive-progress.tsx",
+    "contract": "docs/references/components/primitive-progress.md"
+  },
+  {
+    "slug": "primitive-radio-group",
+    "name": "radio-group",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/radio-group.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-radio-group.tsx",
+        "exports": [
+          "RadioGroup",
+          "RadioGroupItem"
+        ],
+        "sha256": "9a42bbcf633dc2a70bee5d45ab98ead64732aaaaaf31506eee0065f5fb1145ba"
+      }
+    ],
+    "story": "src/preview/demos/primitive-radio-group.tsx",
+    "contract": "docs/references/components/primitive-radio-group.md"
+  },
+  {
+    "slug": "primitive-resizable",
+    "name": "resizable",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/resizable.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-resizable.tsx",
+        "exports": [
+          "ResizablePanelGroup",
+          "ResizablePanel",
+          "ResizableHandle"
+        ],
+        "sha256": "749c1cdb10f98d059f60a7fb31b532228a0c86328b5a1c5ad1a571eaae9b5ca8"
+      }
+    ],
+    "story": "src/preview/demos/primitive-resizable.tsx",
+    "contract": "docs/references/components/primitive-resizable.md"
+  },
+  {
+    "slug": "primitive-scroll-area",
+    "name": "scroll-area",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/scroll-area.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-scroll-area.tsx",
+        "exports": [
+          "ScrollArea",
+          "ScrollBar"
+        ],
+        "sha256": "be330ce0727b8c261050f7d02758bdfdbcc5ee6aec36ae734987a57d8b5c9e50"
+      }
+    ],
+    "story": "src/preview/demos/primitive-scroll-area.tsx",
+    "contract": "docs/references/components/primitive-scroll-area.md"
+  },
+  {
+    "slug": "primitive-select",
+    "name": "select",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/select.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-select.tsx",
+        "exports": [
+          "Select",
+          "SelectGroup",
+          "SelectValue",
+          "SelectTrigger",
+          "SelectContent",
+          "SelectLabel",
+          "SelectItem",
+          "SelectSeparator",
+          "SelectScrollUpButton",
+          "SelectScrollDownButton"
+        ],
+        "sha256": "c017f8473bf3c5dd2b398dd46f509ff69bc7dabf718c8d3abe446db8c5dc887a"
+      }
+    ],
+    "story": "src/preview/demos/primitive-select.tsx",
+    "contract": "docs/references/components/primitive-select.md"
+  },
+  {
+    "slug": "primitive-sidebar",
+    "name": "sidebar",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/sidebar.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-sidebar.tsx",
+        "exports": [
+          "Sidebar",
+          "SidebarContent",
+          "SidebarFooter",
+          "SidebarGroup",
+          "SidebarGroupAction",
+          "SidebarGroupContent",
+          "SidebarGroupLabel",
+          "SidebarHeader",
+          "SidebarInput",
+          "SidebarInset",
+          "SidebarMenu",
+          "SidebarMenuAction",
+          "SidebarMenuBadge",
+          "SidebarMenuButton",
+          "SidebarMenuItem",
+          "SidebarMenuSkeleton",
+          "SidebarMenuSub",
+          "SidebarMenuSubButton",
+          "SidebarMenuSubItem",
+          "SidebarProvider",
+          "SidebarRail",
+          "SidebarSeparator",
+          "SidebarTrigger",
+          "useSidebar"
+        ],
+        "sha256": "e0eaf2f268a0aad0f4b620c426d2282f20ffe97823609eb9d67726289c942ff9"
+      }
+    ],
+    "story": "src/preview/demos/primitive-sidebar.tsx",
+    "contract": "docs/references/components/primitive-sidebar.md"
+  },
+  {
+    "slug": "primitive-slider",
+    "name": "slider",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/slider.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-slider.tsx",
+        "exports": [
+          "Slider"
+        ],
+        "sha256": "cd11c8a911ba0307a5eccf1fc85f26ff12ee709c885658980108a154b6c07469"
+      }
+    ],
+    "story": "src/preview/demos/primitive-slider.tsx",
+    "contract": "docs/references/components/primitive-slider.md"
+  },
+  {
+    "slug": "primitive-sonner",
+    "name": "sonner",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/sonner.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-sonner.tsx",
+        "exports": [
+          "Toaster"
+        ],
+        "sha256": "de5a5d9ae404545fcb0f21123530ffcf89d24a47812c70b3ca1376591e28dbdd"
+      }
+    ],
+    "story": "src/preview/demos/primitive-sonner.tsx",
+    "contract": "docs/references/components/primitive-sonner.md"
+  },
+  {
+    "slug": "primitive-spinner",
+    "name": "spinner",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/spinner.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-spinner.tsx",
+        "exports": [
+          "Spinner"
+        ],
+        "sha256": "482954602ea775261de89ededb7f812b4edb8821a98d83f7aedfe702ca9a70ae"
+      }
+    ],
+    "story": "src/preview/demos/primitive-spinner.tsx",
+    "contract": "docs/references/components/primitive-spinner.md"
+  },
+  {
+    "slug": "primitive-switch",
+    "name": "switch",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/switch.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-switch.tsx",
+        "exports": [
+          "Switch"
+        ],
+        "sha256": "d3b4bd7a2bd1feb0518f45eb23e42c240f88e3bf9b40ff1447bfdc035c70b457"
+      }
+    ],
+    "story": "src/preview/demos/primitive-switch.tsx",
+    "contract": "docs/references/components/primitive-switch.md"
+  },
+  {
+    "slug": "primitive-table",
+    "name": "table",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/table.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-table.tsx",
+        "exports": [
+          "Table",
+          "TableHeader",
+          "TableBody",
+          "TableFooter",
+          "TableHead",
+          "TableRow",
+          "TableCell",
+          "TableCaption"
+        ],
+        "sha256": "2c1920fd9c697e2fcc055217341490fb46d8842978ac0b0554c8917af4644982"
+      }
+    ],
+    "story": "src/preview/demos/primitive-table.tsx",
+    "contract": "docs/references/components/primitive-table.md"
+  },
+  {
+    "slug": "primitive-tabs",
+    "name": "tabs",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/tabs.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-tabs.tsx",
+        "exports": [
+          "Tabs",
+          "TabsList",
+          "TabsTrigger",
+          "TabsContent"
+        ],
+        "sha256": "04c2ac2484f4eb324f0d13e15c84dd3eeba2873bd725eb0be8282fdeab034fd9"
+      }
+    ],
+    "story": "src/preview/demos/primitive-tabs.tsx",
+    "contract": "docs/references/components/primitive-tabs.md"
+  },
+  {
+    "slug": "primitive-toggle-group",
+    "name": "toggle-group",
+    "kind": "auxiliary",
+    "sourceConsumerCount": 0,
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/toggle-group.tsx"
+    ],
+    "sourceCommit": "4bdb149b8455f39b34d886c1ea398834430d71f5",
+    "status": "implemented",
+    "modules": [
+      {
+        "path": "src/components/ui/primitive-toggle-group.tsx",
+        "exports": [
+          "ToggleGroup",
+          "ToggleGroupItem"
+        ],
+        "sha256": "2bc286441c784985a6a7bee1532af187a5d67a80b7ae801a7d3c92aa43b4fe32"
+      }
+    ],
+    "story": "src/preview/demos/primitive-toggle-group.tsx",
+    "contract": "docs/references/components/primitive-toggle-group.md"
+  }
+]

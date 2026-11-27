@@ -33,3 +33,9 @@ Compare source excerpts with the port, add a single registered story for the com
 - Portable evidence: `../source-excerpts/feedback.tsx.txt`.
 - Source definitions compared byte-for-byte; only recorded import/extraction adaptations differ.
 - Included in the 34 direct main-agent browser checks, successful package typecheck, production build and desktop/390 px screenshot review.
+
+## Final public package surface
+
+- `src/components/ui/feedback.tsx`: SkeletonRows, ErrorState, EmptyState. SHA-256: 5e713dbe5c62a5668168070738d2820b87a369b689b30e77bd4484cc8eabcd43.
+
+One family story: `src/preview/demos/feedback.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.

@@ -1,0 +1,285 @@
+[
+  {
+    "slug": "primitive-button",
+    "name": "Primitive: button",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/button.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/alert-dialog.tsx",
+      "artifacts/mahalo-care/src/components/ui/calendar.tsx",
+      "artifacts/mahalo-care/src/components/ui/carousel.tsx",
+      "artifacts/mahalo-care/src/components/ui/input-group.tsx",
+      "artifacts/mahalo-care/src/components/ui/pagination.tsx",
+      "artifacts/mahalo-care/src/components/ui/sidebar.tsx"
+    ],
+    "status": "implemented",
+    "used": 6,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/button.tsx",
+        "target": "src/components/ui/primitive-button.tsx",
+        "sourceHash": "9c20a340ca0c948d0164158eff44fca2e26343c8ee387ffc22f9cd677c59d27d",
+        "hash": "15edad3074338f4801e3cb163c2d35c0b61f454231d4d1750dce0c818acdc8f4",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-separator",
+    "name": "Primitive: separator",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/separator.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/button-group.tsx",
+      "artifacts/mahalo-care/src/components/ui/field.tsx",
+      "artifacts/mahalo-care/src/components/ui/item.tsx",
+      "artifacts/mahalo-care/src/components/ui/sidebar.tsx"
+    ],
+    "status": "implemented",
+    "used": 4,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/separator.tsx",
+        "target": "src/components/ui/primitive-separator.tsx",
+        "sourceHash": "2b129347f918742bf006099f7f56a9be373250de2ecc3ad201297563e3d1f807",
+        "hash": "46da9b241f64f74c3a3b84f8b17ddac00b5e6f81dbcfb3d2ec0382b0c34f007c",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-input",
+    "name": "Primitive: input",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/input.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/input-group.tsx",
+      "artifacts/mahalo-care/src/components/ui/sidebar.tsx"
+    ],
+    "status": "implemented",
+    "used": 2,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/input.tsx",
+        "target": "src/components/ui/primitive-input.tsx",
+        "sourceHash": "03ac1648171bd5ad90dbc03e9ebff9a9cc77708bcc53bdac914b80eeebfe3032",
+        "hash": "05f1a790cfdeff5fdb5be4be01f0859214ecbe3b2927eaa2abc2e1e77c491452",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-label",
+    "name": "Primitive: label",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/label.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/field.tsx",
+      "artifacts/mahalo-care/src/components/ui/form.tsx"
+    ],
+    "status": "implemented",
+    "used": 2,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/label.tsx",
+        "target": "src/components/ui/primitive-label.tsx",
+        "sourceHash": "fbc0c7db4221227941271a004bf71db5067aee9d8668f3351d91113cd5934c8c",
+        "hash": "990758cb48f09ac781a6911cf4cbfc404157233ba59ede098e49d83ee54fba4a",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-tooltip",
+    "name": "Primitive: tooltip",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/tooltip.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/App.tsx",
+      "artifacts/mahalo-care/src/components/ui/sidebar.tsx"
+    ],
+    "status": "implemented",
+    "used": 2,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/tooltip.tsx",
+        "target": "src/components/ui/primitive-tooltip.tsx",
+        "sourceHash": "e3c6ea9d4ecd62881af33564e25be013d35a8a7fa78475a6dcc98a06c7f894eb",
+        "hash": "ae436eaa502971ff74d63f7b4999ec6ef529485170166bbc7292fabf8f5ac2d0",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-card",
+    "name": "Primitive: card",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/card.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/pages/not-found.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/card.tsx",
+        "target": "src/components/ui/primitive-card.tsx",
+        "sourceHash": "9fed39a53303c12fa6ac6f5f8813c1683e2198df9ee067cffbdfe69044cf3e4f",
+        "hash": "30df3945837ff03de5c7c874b19fbee23055c5433f4394db6ac203c8f996fc75",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-sheet",
+    "name": "Primitive: sheet",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/sheet.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/sidebar.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/sheet.tsx",
+        "target": "src/components/ui/primitive-sheet.tsx",
+        "sourceHash": "ef2ae35ccab1252c4eee56e67e9f1b2499b5bbfb3ae39037d8d4be39915c272f",
+        "hash": "90596ed31153228f8ca6bf75f962c76d89cbc0b5775b043485f964e5c1bd5445",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-skeleton",
+    "name": "Primitive: skeleton",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/skeleton.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/sidebar.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/skeleton.tsx",
+        "target": "src/components/ui/primitive-skeleton.tsx",
+        "sourceHash": "d78130b2e311a750e7bb524e66e3af4c04e2ab02b04fd68539c1afd0bbb47152",
+        "hash": "166aedb72920089138ca94e10f05c18be0fb4cee9ba133b79a2bf9d35829140f",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-textarea",
+    "name": "Primitive: textarea",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/textarea.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/input-group.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/textarea.tsx",
+        "target": "src/components/ui/primitive-textarea.tsx",
+        "sourceHash": "63fb699771afe60c5073ed50e1a042d7d7f21eefd12d15bcb750cf3230985011",
+        "hash": "4b30b14b58a664295c2c4047ed5c54012f40728c6ff24a699b87118ca79e89f9",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-toast",
+    "name": "Primitive: toast",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/toast.tsx",
+      "artifacts/mahalo-care/src/components/ui/toaster.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/App.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/toast.tsx",
+        "target": "src/components/ui/primitive-toast.tsx",
+        "sourceHash": "04d4ef720079342e2f4380c22683f1544bd8e93a581fb55e447458f04a6127d5",
+        "hash": "7bbf070ced00defba68d7167cd590b7f91f7f31045cf044e2b3692e1349c2fdf",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      },
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/toaster.tsx",
+        "target": "src/components/ui/primitive-toaster.tsx",
+        "sourceHash": "d34c7cd51482ddd5703a13378d9ac69b3459a304581e42f56ac2c696e53163ac",
+        "hash": "a39b48365146c97c8cbf1984d577b541c2b70ef0baffeed00622c200280adcbe",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  },
+  {
+    "slug": "primitive-toggle",
+    "name": "Primitive: toggle",
+    "exports": [],
+    "sources": [
+      "artifacts/mahalo-care/src/components/ui/toggle.tsx"
+    ],
+    "chunk": 3,
+    "consumers": [
+      "artifacts/mahalo-care/src/components/ui/toggle-group.tsx"
+    ],
+    "status": "implemented",
+    "used": 1,
+    "deps": [],
+    "modules": [
+      {
+        "source": "artifacts/mahalo-care/src/components/ui/toggle.tsx",
+        "target": "src/components/ui/primitive-toggle.tsx",
+        "sourceHash": "5800d2099224ef90892e8c1d972d2a0964391c33cd43d7f5c6abf5cd42e023e1",
+        "hash": "35ca7122caf2394d842590f925bf6db29be30d3ffe293cb7d9c5dc453812d497",
+        "adaptation": "Import-only rewrite; implementation and styling unchanged."
+      }
+    ]
+  }
+]

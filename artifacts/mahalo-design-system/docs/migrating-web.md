@@ -1,48 +1,16 @@
-# Migrating web UI to Mahalo Care Design System
+# End-to-end restyling without breaking the application
 
-Read `artifacts/mahalo-design-system/docs/AGENTS.md` and
-`artifacts/mahalo-design-system/docs/consuming-web.md` first. Use this guide
-when a web app, including a fresh scaffold, already has local theme or component
-copies.
+1. Read START-HERE and the source catalog. Inventory every reachable route, role, responsive shell, feature, modal, menu, form, validation branch, table, chart, loading/error/empty state and notification.
+2. Record what must not change: routes, auth, permissions, APIs, payloads, identifiers, schemas, persistence, workflow states and existing content.
+3. Establish a reversible checkpoint. Run current build/type checks so pre-existing failures are distinguishable.
+4. Integrate tokens, fonts, brand assets and the shared component package. Check real computed styles and font loading; do not merely add a palette file.
+5. Adapt the target shell first: navigation, selected state, main width, responsive menu, page hierarchy and global density. The source care shell's permission/session logic does not belong in this package.
+6. Replace shared local presentational controls with actual package imports. Preserve callback signatures, form registration, loading/disabled states, focus and keyboard behavior. Maintain thin app adapters for its router, validation, upload and domain-specific semantics.
+7. Continue through every route and role, not only the landing page. Use the route/state matrix in CHECKLIST.md. Keep a feature's data handling intact while replacing its presentation.
+8. Inspect hardcoded colors, fonts, radii, shadows, duplicated button classes, icon styles and stale library components. Map meaningful semantic differences; do not flatten warning/destructive/status meaning to orange.
+9. Check 390 px, 768 px and wide desktop layouts, overflowing tables, long labels and zoom. Keep actual content and role-specific actions visible.
+10. Verify changed interactions, validation errors, dialog focus return, disabled controls, notifications, sorting/filtering/pagination and persistence. Critically verify sign-in, payment and data-saving paths with appropriate browser testing when changed.
+11. Remove only now-unused presentation duplicates. Never delete a local component until its required behaviors are covered by the imported library or an explicit adapter.
+12. Report completed routes/states, measured checks and remaining gaps honestly. Never call a token-only recolor an end-to-end migration.
 
-## Replace the local theme
-
-Replace the app's Tailwind/theme setup with the package import from the web
-consumption guide.
-
-- Remove the app's own `@import "tailwindcss"`, plugin imports, and generated
-  `:root` / `.dark` token definitions.
-- Keep app-specific CSS that is not a theme or package-provided primitive.
-- Keep Tailwind v3 directives and configure its package component source as
-  described in the web consumption guide.
-
-## Rewrite imports
-
-Rewrite every local import for a module this package provides:
-
-- `@/components/ui/<name>` →
-  `@workspace/mahalo-design-system/components/ui/<name>`
-- `@/lib/utils` (`cn`) → `@workspace/mahalo-design-system/lib/utils`
-- `@/hooks/use-toast` → `@workspace/mahalo-design-system/hooks/use-toast`
-
-Judge component ownership by the imported module, not by the file doing the
-import. App-specific components may remain local, but they must import shared
-primitives from this package.
-
-## Delete superseded files
-
-- Delete package-provided files from the app's `src/components/ui/`; remove the
-  directory if it becomes empty.
-- Delete local `src/lib/utils.ts` when it only provided `cn`.
-- Delete local `src/hooks/use-toast.ts` after every caller uses the package hook.
-- Remove dependencies used only by the deleted local component library when the
-  design-system package already supplies them transitively.
-
-## Verify migration
-
-Grep for `@/components/ui/`, `@/lib/utils`, and `@/hooks/use-toast`. Every
-remaining match must refer to an app-specific module or export the package does
-not provide. Run typecheck and the dev server after deleting local copies.
-
-Migration is complete when no package-provided component, `cn`, toast hook, or
-theme token block remains local.
+No migration of the original Mahalo Care app is authorized by the creation or approval of this donor.

@@ -1,0 +1,7 @@
+import * as React from "react";import {useState} from "react";
+import * as C from "../../components/ui/primitive-avatar";
+import {Button as PB} from "../../components/ui/primitive-button";
+import {Btn} from "../../components/ui/buttons";import {inputCls} from "../../components/ui/form-fields";
+import {Plus,Info,Layers,Inbox} from "lucide-react";import {Section,Frame} from "../foundations";
+
+export default function Demo(){const [value,setValue]=useState("one"),[checked,setChecked]=useState(false),[number,setNumber]=useState(35),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[page,setPage]=useState(1),[notice,setNotice]=useState("Local demonstration; no backend connected"),[date,setDate]=useState<Date|undefined>(new Date(2026,0,15));return <div data-story="primitive-avatar"><p className="mb-5 text-xs leading-6 text-muted-foreground">Source-shipped auxiliary primitive; no direct product consumer recorded. Do not mistake its default variants for the product's primary visual authority.</p><Section title="avatar"><Frame><div className="flex flex-wrap items-center gap-6"><C.Avatar><C.AvatarImage src={import.meta.env.BASE_URL+"brand/mahalo-mark-color.svg"} alt="Mahalo"/><C.AvatarFallback>MH</C.AvatarFallback></C.Avatar><C.Avatar><C.AvatarFallback>EX</C.AvatarFallback></C.Avatar></div></Frame></Section><p role="status" className="mt-6 text-xs text-muted-foreground">{notice}</p></div>}

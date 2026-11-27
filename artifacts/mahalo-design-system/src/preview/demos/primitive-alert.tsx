@@ -1,0 +1,7 @@
+import * as React from "react";import {useState} from "react";
+import * as C from "../../components/ui/primitive-alert";
+import {Button as PB} from "../../components/ui/primitive-button";
+import {Btn} from "../../components/ui/buttons";import {inputCls} from "../../components/ui/form-fields";
+import {Plus,Info,Layers,Inbox} from "lucide-react";import {Section,Frame} from "../foundations";
+
+export default function Demo(){const [value,setValue]=useState("one"),[checked,setChecked]=useState(false),[number,setNumber]=useState(35),[query,setQuery]=useState(""),[open,setOpen]=useState(false),[page,setPage]=useState(1),[notice,setNotice]=useState("Local demonstration; no backend connected"),[date,setDate]=useState<Date|undefined>(new Date(2026,0,15));return <div data-story="primitive-alert"><p className="mb-5 text-xs leading-6 text-muted-foreground">Source-shipped auxiliary primitive; no direct product consumer recorded. Do not mistake its default variants for the product's primary visual authority.</p><Section title="alert"><Frame><div className="space-y-4">{(["default","destructive"] as const).map(variant=><C.Alert key={variant} variant={variant}><Info className="size-4"/><C.AlertTitle>{variant==="default"?"Useful information":"Action needs attention"}</C.AlertTitle><C.AlertDescription>State the issue clearly and explain the next action.</C.AlertDescription></C.Alert>)}</div></Frame></Section><p role="status" className="mt-6 text-xs text-muted-foreground">{notice}</p></div>}

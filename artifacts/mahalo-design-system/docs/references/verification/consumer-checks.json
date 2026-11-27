@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-11-27T17:18:50.876Z",
+  "url": "http://127.0.0.1:55119/consumer-check/",
+  "checks": [
+    "Consumer loaded real Noto font",
+    "Consumer loaded real Victor Serif font",
+    "Copied logo resolves against the consumer base path",
+    "Imported Panel has source radius",
+    "Imported Btn retains charcoal and inset rule",
+    "Imported Field preserves consumer-owned state",
+    "Imported Btn invokes the consumer handler",
+    "Imported Radix dialog supplies title, portal and focus",
+    "Imported dialog dismisses with Escape",
+    "Consumer fits the phone viewport",
+    "Consumer has no runtime errors or care API writes: []"
+  ],
+  "errors": []
+}

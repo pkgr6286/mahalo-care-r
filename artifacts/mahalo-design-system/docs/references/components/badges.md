@@ -33,3 +33,9 @@ Compare source excerpts with the port, add a single registered story for the com
 - Portable evidence: `../source-excerpts/badges.tsx.txt`.
 - Source definitions compared byte-for-byte; only recorded import/extraction adaptations differ.
 - Included in the 34 direct main-agent browser checks, successful package typecheck, production build and desktop/390 px screenshot review.
+
+## Final public package surface
+
+- `src/components/ui/badges.tsx`: Tone, toneFor, Pill, StatusPill, ProgramTag, SimLabel. SHA-256: 4a5b2f6f3672aa639498521f994d1d35622b7b145fd8ae706e14f821d1897f38.
+
+One family story: `src/preview/demos/badges.tsx`. Final verification scope is recorded in `../../VERIFICATION.md`.
