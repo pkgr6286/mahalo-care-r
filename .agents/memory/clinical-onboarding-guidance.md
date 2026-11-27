@@ -13,3 +13,14 @@ Shipped clinical templates are documentation starters, not practice approval or 
 **Why:** The goal is less documentation work per patient, not default prescriptions, findings, or claims that a clinician completed an action. Existing patients must benefit without re-enrollment or changes to signed history.
 
 **How to apply:** Keep prescribing decisions, reconciliation dates, completed care, and patient-specific findings out of starter content. Preview additions and preserve existing chart data and clinician-entered text.
+
+Keep the customer-facing sandbox limited to the curated demo practice, without
+extra rehearsal charts. Preserve protected signed history when retiring extras.
+
+**Why:** The owner asked to remove “synthetic junk” and keep the customer sandbox
+“pristine,” then chose to keep curated demo patients and retire the extra charts.
+
+**How to apply:** Do not introduce new rehearsal patients into customer-facing
+production. Use isolated development or rollback fixtures for write-heavy
+verification. Do not erase genuine curated demo work, audit evidence or signed
+history merely to make the lists look clean.

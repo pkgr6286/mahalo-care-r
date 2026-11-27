@@ -1,4 +1,5 @@
 import {jsonFetch as sharedJsonFetch} from "@/lib/http";
+import {RehearsalRetirement} from "./rehearsal-retirement";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, CheckCircle2, Clock3, Cpu, Inbox, Play, RotateCw, Send, ShieldAlert, ShieldCheck } from "lucide-react";
@@ -50,6 +51,7 @@ export function OperationsTab() {
         <div className="space-y-5 py-2">
           <DeviceSimulator />
           <DemonstrationPrep />
+          <RehearsalRetirement />
         </div>
       </AdvancedDetails>
     </div>

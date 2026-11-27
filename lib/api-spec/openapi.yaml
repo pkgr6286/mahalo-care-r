@@ -153,6 +153,34 @@ paths:
       responses:
         "200": { description: Workspace unlocked, content: { application/json: { schema: { $ref: "#/components/schemas/WorkspaceUnlockResult" } } } }
         "401": { description: Incorrect password or locked account }
+  /operations/rehearsal-retirement:
+    get:
+      operationId: getRehearsalRetirement
+      tags: [operations]
+      responses:
+        "200":
+          description: Read-only exact-target retirement preview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RehearsalRetirementPreview" }
+        "403": { description: Administrator only }
+    post:
+      operationId: retireRehearsalCharts
+      tags: [operations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RehearsalRetirementInput" }
+      responses:
+        "200":
+          description: Approved rehearsal charts retired with protected history retained
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RehearsalRetirementResult" }
+        "400": { description: Explicit confirmation required }
+        "403": { description: Administrator and synthetic practice required }
+        "409": { description: Preview changed or target safety check failed }
   /operations/demonstration-status:
     get:
       operationId: getDemonstrationStatus
@@ -1969,6 +1997,40 @@ components:
         lastSeenAt: { type: string }
         expiresAt: { type: string }
         current: { type: boolean }
+    RehearsalRetirementInput:
+      type: object
+      required: [confirmation, fingerprint]
+      properties:
+        confirmation: { type: string }
+        fingerprint: { type: string }
+    RehearsalRetirementCandidate:
+      type: object
+      required: [id, mrn, name, state, recordCount, signedRecordCount, documentCount, portalAccounts]
+      properties:
+        id: { type: string }
+        mrn: { type: string }
+        name: { type: string }
+        state: { type: string, enum: [ready, retired, missing, blocked] }
+        recordCount: { type: integer }
+        signedRecordCount: { type: integer }
+        documentCount: { type: integer }
+        portalAccounts: { type: integer }
+    RehearsalRetirementPreview:
+      type: object
+      required: [fingerprint, curatedPatients, readyToRetire, blockers, candidates]
+      properties:
+        fingerprint: { type: string }
+        curatedPatients: { type: integer }
+        readyToRetire: { type: integer }
+        blockers: { type: array, items: { type: string } }
+        candidates: { type: array, items: { $ref: "#/components/schemas/RehearsalRetirementCandidate" } }
+    RehearsalRetirementResult:
+      type: object
+      required: [retiredPatients, disabledPortalAccounts, retainedRecords]
+      properties:
+        retiredPatients: { type: integer }
+        disabledPortalAccounts: { type: integer }
+        retainedRecords: { type: integer }
     PatientInput:
       type: object
       required: [firstName, lastName, dob, location]

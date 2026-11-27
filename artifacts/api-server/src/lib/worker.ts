@@ -31,7 +31,12 @@ async function runJob(s:Store,kind:string,payload:Record<string,unknown>):Promis
   // Clinical job effects serialize with normal mutations; SKIP LOCKED protects queue claims across API replicas.
   await s.execute(sql`select pg_advisory_xact_lock(7348202)`);
   if(kind==="device_ingest") return processDeviceEvent(s,String(payload.inboxId));
-  if(kind==="patient_rules") return {signals:(await runRules(s,systemActor,{action:"evaluateRules",patientId:String(payload.patientId)})).length};
+  if(kind==="patient_rules") {
+    const [patient]=await s.select({id:patients.id}).from(patients)
+      .where(and(eq(patients.id,String(payload.patientId)),eq(patients.status,"active"),clinicalPatient));
+    if(!patient)return {skipped:true,reason:"Patient is no longer active in the clinical dataset"};
+    return {signals:(await runRules(s,systemActor,{action:"evaluateRules",patientId:patient.id})).length};
+  }
   const ps=await s.select().from(patients).where(and(eq(patients.status,"active"),clinicalPatient));
   if(kind==="rule_sweep") {
     let signals=0,escalations=0;

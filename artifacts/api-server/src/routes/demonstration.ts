@@ -6,8 +6,23 @@ import { writeAudit,type Actor } from "../lib/store";
 import { authorize } from "../lib/access";
 import { config } from "../lib/config";
 import { AppError } from "../lib/errors";
+import {GetRehearsalRetirementResponse,RetireRehearsalChartsBody,RetireRehearsalChartsResponse} from "@workspace/api-zod";
+import {rehearsalRetirementPreview,retireRehearsalCharts} from "../lib/rehearsal-retirement";
 
 export const demonstrationRouter=Router();
+demonstrationRouter.get("/operations/rehearsal-retirement",async(_req,res)=>{
+  const actor=res.locals.actor as Actor;authorize(actor,"admin");
+  if(config.DATA_CLASS!=="synthetic")throw new AppError(403,"This operation is restricted to synthetic practices");
+  res.setHeader("Cache-Control","no-store");
+  res.json(GetRehearsalRetirementResponse.parse(await rehearsalRetirementPreview(db,actor)));
+});
+demonstrationRouter.post("/operations/rehearsal-retirement",async(req,res)=>{
+  const actor=res.locals.actor as Actor;authorize(actor,"admin");
+  if(config.DATA_CLASS!=="synthetic")throw new AppError(403,"This operation is restricted to synthetic practices");
+  const input=RetireRehearsalChartsBody.parse(req.body);
+  const result=await db.transaction(s=>retireRehearsalCharts(s,actor,input));
+  res.json(RetireRehearsalChartsResponse.parse(result));
+});
 demonstrationRouter.get("/operations/demonstration-status",async(_req,res)=>{
   authorize(res.locals.actor as Actor,"admin");
   const [state]=await db.select().from(settings).where(eq(settings.id,"clinical-demonstration-v1"));

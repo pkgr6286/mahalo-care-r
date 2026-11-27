@@ -40,6 +40,7 @@ export function scopedRecords(actor: Actor, rs: RecordRow[], ps: PatientRow[]) {
 }
 export async function assertPatientAccess(actor: Actor, patientId: string, s: Store = db) {
   const p = await getPatientRow(s, patientId);
+  if(p.dataset!=="clinical")throw new AppError(404,"Patient is not in the active clinical dataset");
   if (actor.emergencyContext?p.id!==actor.emergencyContext.patientId:actor.role === "patient" ? p.id !== actor.patientId : !inLocation(actor, p.location)) {
     throw new AppError(403, "This patient is outside your location scope");
   }

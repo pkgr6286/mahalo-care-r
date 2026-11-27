@@ -1276,6 +1276,46 @@ export interface SessionInfo {
   current: boolean;
 }
 
+export interface RehearsalRetirementInput {
+  confirmation: string;
+  fingerprint: string;
+}
+
+export type RehearsalRetirementCandidateState = typeof RehearsalRetirementCandidateState[keyof typeof RehearsalRetirementCandidateState];
+
+
+export const RehearsalRetirementCandidateState = {
+  ready: 'ready',
+  retired: 'retired',
+  missing: 'missing',
+  blocked: 'blocked',
+} as const;
+
+export interface RehearsalRetirementCandidate {
+  id: string;
+  mrn: string;
+  name: string;
+  state: RehearsalRetirementCandidateState;
+  recordCount: number;
+  signedRecordCount: number;
+  documentCount: number;
+  portalAccounts: number;
+}
+
+export interface RehearsalRetirementPreview {
+  fingerprint: string;
+  curatedPatients: number;
+  readyToRetire: number;
+  blockers: string[];
+  candidates: RehearsalRetirementCandidate[];
+}
+
+export interface RehearsalRetirementResult {
+  retiredPatients: number;
+  disabledPortalAccounts: number;
+  retainedRecords: number;
+}
+
 export type PatientInputStatus = typeof PatientInputStatus[keyof typeof PatientInputStatus];
 
 

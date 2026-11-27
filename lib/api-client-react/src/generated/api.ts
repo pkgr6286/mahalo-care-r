@@ -92,6 +92,9 @@ import type {
   RecordInput,
   RecordUpdateInput,
   RecoveryInput,
+  RehearsalRetirementInput,
+  RehearsalRetirementPreview,
+  RehearsalRetirementResult,
   ReportData,
   SecurityOverview,
   SecurityReportCreateInput,
@@ -1251,6 +1254,183 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getUnlockWorkspaceMutationOptions(options), queryClient);
+    }
+
+export const getGetRehearsalRetirementUrl = () => {
+
+
+
+
+  return `/api/operations/rehearsal-retirement`
+}
+
+export const getRehearsalRetirement = async ( options?: Parameters<typeof customFetch>[1]): Promise<RehearsalRetirementPreview> => {
+
+  return customFetch<RehearsalRetirementPreview>(getGetRehearsalRetirementUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRehearsalRetirementQueryKey = () => {
+    return [
+    `/api/operations/rehearsal-retirement`
+    ] as const;
+    }
+
+
+export const getGetRehearsalRetirementQueryOptions = <TData = Awaited<ReturnType<typeof getRehearsalRetirement>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRehearsalRetirement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRehearsalRetirementQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRehearsalRetirement>>> = ({ signal }) => getRehearsalRetirement({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRehearsalRetirement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRehearsalRetirementQueryResult = NonNullable<Awaited<ReturnType<typeof getRehearsalRetirement>>>
+export type GetRehearsalRetirementQueryError = ErrorType<void>
+
+
+export function useGetRehearsalRetirement<TData = Awaited<ReturnType<typeof getRehearsalRetirement>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRehearsalRetirement>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRehearsalRetirement>>,
+          TError,
+          Awaited<ReturnType<typeof getRehearsalRetirement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRehearsalRetirement<TData = Awaited<ReturnType<typeof getRehearsalRetirement>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRehearsalRetirement>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRehearsalRetirement>>,
+          TError,
+          Awaited<ReturnType<typeof getRehearsalRetirement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRehearsalRetirement<TData = Awaited<ReturnType<typeof getRehearsalRetirement>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRehearsalRetirement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetRehearsalRetirement<TData = Awaited<ReturnType<typeof getRehearsalRetirement>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRehearsalRetirement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRehearsalRetirementQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRetireRehearsalChartsUrl = () => {
+
+
+
+
+  return `/api/operations/rehearsal-retirement`
+}
+
+export const retireRehearsalCharts = async (rehearsalRetirementInput: RehearsalRetirementInput, options?: Parameters<typeof customFetch>[1]): Promise<RehearsalRetirementResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RehearsalRetirementResult>(getRetireRehearsalChartsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rehearsalRetirementInput)
+  }
+);}
+
+
+
+
+
+export const getRetireRehearsalChartsMutationKey = () => ['retireRehearsalCharts'] as const;
+
+export const getRetireRehearsalChartsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireRehearsalCharts>>, TError,RetireRehearsalChartsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retireRehearsalCharts>>, TError,RetireRehearsalChartsMutationVariables, TContext> => {
+
+const mutationKey = getRetireRehearsalChartsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retireRehearsalCharts>>, RetireRehearsalChartsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  retireRehearsalCharts(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetireRehearsalChartsMutationResult = NonNullable<Awaited<ReturnType<typeof retireRehearsalCharts>>>
+    export type RetireRehearsalChartsMutationBody = BodyType<RehearsalRetirementInput>
+    export type RetireRehearsalChartsMutationError = ErrorType<void>
+    export type RetireRehearsalChartsMutationVariables = {data: BodyType<RehearsalRetirementInput>}
+
+    export const useRetireRehearsalCharts = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireRehearsalCharts>>, TError,RetireRehearsalChartsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof retireRehearsalCharts>>,
+        TError,
+        RetireRehearsalChartsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRetireRehearsalChartsMutationOptions(options), queryClient);
     }
 
 export const getGetDemonstrationStatusUrl = () => {
