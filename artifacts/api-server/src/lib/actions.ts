@@ -3,7 +3,7 @@ import { db, records, patients, type RecordRow } from "@workspace/db";
 import { allRecords, addRecord, patchRecord, getRecord, getPatientRow, now, type Actor, type Store } from "./store";
 import { AppError } from "./errors";
 import { intervalsOverlap } from "./billing-engine";
-import { calculateBilling, closeBilling } from "./billing";
+import { calculateBilling, closeBilling,assertBillingApprovalSafety } from "./billing";
 import { ingestReading, assertKind } from "./observations";
 import { runRules } from "./rules";
 import {resolutionCodes} from "./clinical-rule-schema";
@@ -59,7 +59,8 @@ export async function performAction(actor:Actor,a:Action) {
     await captureWorkflowDocuments(s,actor,a.action,record);
     const patientId=a.patientId??record.record?.patientId;
     if(patientId&&!["testRule","evaluateRules"].includes(a.action)) await enqueueJob(s,"patient_rules",`event:${record.record?.id??patientId}:${a.action}:${Date.now()}`,{patientId});
-    return {success:true,message:messages[a.action]||"Action completed",...record};
+    const message=a.action==="generateTasks"?(record.records?.length?`${record.records.length} scheduled tasks created`:"No new tasks due. Existing tasks are kept; patient tasks come from scheduled items in signed care plans."):(messages[a.action]||"Action completed");
+    return {success:true,message,...record};
   });
 }
 const messages:Record<string,string>={
@@ -154,6 +155,7 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
     const selected=await Promise.all([...new Set(payload.ids as string[])].map(lineId=>getRecord(s,lineId,"billing")));
     if(selected.some(r=>r.metadata.met!==true||r.status!=="candidate")) fail("Every selected line must be an eligible candidate");
     if(selected.some(r=>r.metadata.closed!==true)) throw new AppError(409,"Close the period to freeze evidence before approving lines");
+    await assertBillingApprovalSafety(s,selected);
     const changed=[];
     for(const line of selected) changed.push(await patchRecord(s,line,{status:"approved",metadata:{...line.metadata,decidedBy:actor.name,decidedAt:now(),reason:"Bulk review confirmed by billing staff"}},actor,"approveLine"));
     return {records:changed};
@@ -300,6 +302,9 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
       if(r.metadata.closed!==true) throw new AppError(409,"Close the period to freeze evidence before reviewing lines");
       if(a.action==="approveLine" && r.metadata.met!==true) fail("Unmet evidence requirements block approval");
       if(a.action==="approveLine" && r.status==="rejected") fail("Recalculate the open period before approving a rejected line");
+      if(a.action==="approveLine") {
+        await assertBillingApprovalSafety(s,[r]);
+      }
       return {record:await patchRecord(s,r,{status:a.action==="approveLine"?"approved":"rejected",metadata:{...r.metadata,decidedBy:actor.name,decidedAt:now(),reason:a.action==="rejectLine"?reason(a):"Reviewed by billing staff"}},actor,a.action)};
     case "acceptDraft": {
       assertKind(r,"drafts");if(r.status!=="pending") throw new AppError(409,"Draft has already been reviewed");

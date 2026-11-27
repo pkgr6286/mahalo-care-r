@@ -27,6 +27,7 @@ import { EhrTab } from "@/components/ehr-context";
 import {EnrollmentPolicySummary,useEnrollmentPolicy} from "@/components/enrollment-policy";
 import {policyTitle} from "@/lib/policy";
 import {NoteEditor} from "@/components/note-editor";
+import {ContactLogDialog} from "@/components/contact-log-dialog";
 import { errMsg, fmtDate, fmtDateTime, fmtRel, initials, mBool, mNum, mStr, PROGRAMS, PROGRAM_NAMES, ACTIVITIES, activityLabel, useAction, useSaveRecord } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -103,7 +104,7 @@ function PatientHeader({ p, records }: { p: Patient; records: CareRecord[] }) {
     if (prog.isLoading) return { minutes: "…", device: "…" };
     if (prog.isError || !prog.data) return { minutes: "Unavailable", device: "Unavailable" };
     const items = prog.data;
-    const minutes = items.length ? items.map((x) => `${x.program} ${x.minutes}/${x.minuteTarget}`).join(" · ") : "Not enrolled";
+    const minutes = items.length ? items.map((x) => `${x.program} ${Number(x.minutes.toFixed(1))}/${x.minuteTarget}`).join(" · ") : "Not enrolled";
     const dev = items.filter((x) => x.deviceDayTarget > 0);
     const device = dev.length ? dev.map((x) => `${x.program} ${x.deviceDays}/${x.deviceDayTarget}`).join(" · ") : "Not monitored";
     return { minutes, device };
@@ -607,6 +608,7 @@ function LogTimeDialog({ p, open, onOpenChange }: { p: Patient; open: boolean; o
 
 /* ---------------- Messages & EHR ---------------- */
 function MessagesTab({ p, messages, interactions }: { p: Patient; messages: CareRecord[]; interactions: CareRecord[] }) {
+  const [contactOpen,setContactOpen]=useState(false);
   const { allow } = usePermission();
   const [text, setText] = useState("");
   const { save, pending: saving } = useSaveRecord();
@@ -647,18 +649,19 @@ function MessagesTab({ p, messages, interactions }: { p: Patient; messages: Care
           </div>
           {videoUrl && <AdvancedDetails label="Demo visit link created" className="mt-3"><span className="break-all font-mono" data-testid="text-video-url">{videoUrl}</span></AdvancedDetails>}
         </Panel>
-        <Panel title="Interactions" sub="Calls, visits, EHR exchanges">
+        <Panel title="Interactions" sub="Calls, visits, EHR exchanges" action={allow("clinical.write")?<Btn size="sm" onClick={()=>setContactOpen(true)} data-testid="button-record-contact"><Plus className="h-3.5 w-3.5"/>Record contact</Btn>:undefined}>
           {interactions.length ? [...interactions].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12).map((i) => (
             <div key={i.id} className="flex gap-3 border-b border-border py-2 last:border-b-0">
               <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <div className="min-w-0 flex-1 text-sm">
-                <div className="flex items-center gap-2">{i.title}{mBool(i, "simulated") && <SimLabel />}</div>
+                <div className="flex items-center gap-2">{i.title}{i.program&&<ProgramTag p={i.program}/>}<StatusPill value={i.status}/>{mBool(i, "simulated") && <SimLabel />}</div>
                 <div className="line-clamp-2 text-xs text-muted-foreground">{fmtDateTime(i.date ?? i.createdAt)}{i.description && ` · ${i.description}`}</div>
               </div>
             </div>
           )) : <p className="text-xs text-muted-foreground">No interactions recorded.</p>}
         </Panel>
       </div>
+      {contactOpen&&<ContactLogDialog patient={p} open={contactOpen} onOpenChange={setContactOpen}/>}
     </div>
   );
 }

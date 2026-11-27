@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import {availablePatientCheckins,patientCheckinProgram,patientCheckinLabel} from "@/lib/clinical-readiness";
 import { Link } from "wouter";
 import { CheckCircle2, ClipboardCheck, UserCog, Dumbbell, Home, LogOut, MessageCircle, Pill as PillIcon, Send, Target, Video } from "lucide-react";
 import { useGetPatient, useGetSettings, useListPatients, useListRecords, getGetPatientQueryKey, getGetSettingsQueryKey, type CareRecord, type Patient } from "@workspace/api-client-react";
@@ -99,7 +100,7 @@ function TodayScreen({ p, records, go }: { p: Patient; records: CareRecord[]; go
       <div><div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Aloha</div><div className="font-serif text-[28px] leading-tight" data-testid="text-patient-greeting">{p.firstName}</div></div>
       <div className="relative overflow-hidden rounded-3xl bg-[hsl(var(--brand-charcoal))] p-5 text-[hsl(var(--background))]">
         <div className="absolute inset-x-0 top-0 h-1 brand-rule" />
-        <div className="flex items-center justify-between text-xs text-[hsl(40_12%_76%)]"><span>Last blood pressure</span><span>From your connected cuff</span></div>
+        <div className="flex items-center justify-between text-xs text-[hsl(40_12%_76%)]"><span>Last blood pressure</span><span>{!last?"No reading yet":last.simulated?"Simulated reading":"Recorded device reading"}</span></div>
         <div className="tnum mt-2 text-[40px] font-medium leading-none tracking-tight" data-testid="text-last-reading">{last ? <>{last.systolic}/{last.diastolic}<span className="ml-2 text-sm font-normal">{last.unit}</span></> : "—"}</div>
         <div className="mt-2 text-xs text-[hsl(40_12%_76%)]">{last ? `${last.timeKind === "recorded" ? "Recorded " : ""}${fmtDateTime(last.timestamp)}` : "No valid blood-pressure readings yet"}</div>
       </div>
@@ -138,7 +139,7 @@ const INSTRUMENTS: Record<string, { label: string; count: number; min: number; m
 function CheckinScreen({ p }: { p: Patient }) {
   const inst = useListRecords("instruments");
   const { run, pending } = useAction();
-  const available = (inst.data ?? []).filter((i) => i.status !== "retired" && (INSTRUMENTS[mStr(i, "key")] || (readRange(i) && mArr(i, "questions").length > 0)));
+  const available = availablePatientCheckins(inst.data??[],p.id,p.programs).filter(i=>INSTRUMENTS[mStr(i,"key")]||(readRange(i)&&mArr(i,"questions").length>0));
   const [iid, setIid] = useState("");
   const instrument = available.find((i) => i.id === iid) ?? available[0];
   const key = mStr(instrument, "key");
@@ -155,7 +156,7 @@ function CheckinScreen({ p }: { p: Patient }) {
   const [urgentSeen, setUrgentSeen] = useState(false);
   const canonPhq9 = isCanonicalPhq9(instrument) && !practice;
   const urgentNow = canonPhq9 && (answers[8] ?? 0) > 0;
-  const program = instrument?.program && p.programs.includes(instrument.program) ? instrument.program : p.programs[0];
+  const program = instrument?patientCheckinProgram(instrument,p.programs):p.programs[0];
   if (done) return <div className="py-10 text-center"><CheckCircle2 className="mx-auto h-8 w-8 text-primary" strokeWidth={1.5} /><div className="mt-2 font-semibold">Submitted</div><p className="text-xs text-muted-foreground">The care team will review the responses.</p>{(urgentSeen || urgentNow) && <UrgentSupportNotice after className="mt-5" />}<Btn className="mt-4" onClick={() => { setDone(false); setAnswers({}); }}>Start another</Btn></div>;
   if (inst.isLoading) return <SkeletonRows rows={3} />;
   if (inst.isError) return <ErrorState error={inst.error} onRetry={() => inst.refetch()} />;
@@ -168,7 +169,7 @@ function CheckinScreen({ p }: { p: Patient }) {
     <div className="space-y-4">
       <div className="font-serif text-[22px]">Check-in</div>
       {available.length > 1 && (
-        <select className={inputCls} value={instrument.id} onChange={(e) => { setIid(e.target.value); setAnswers({}); }} data-testid="select-instrument">{available.map((i, n) => <option key={i.id} value={i.id}>{i.metadata?.nonValidatedDemo === true ? `Practice check-in ${n + 1}` : i.title}</option>)}</select>
+        <select className={inputCls} value={instrument.id} onChange={(e) => { setIid(e.target.value); setAnswers({}); }} data-testid="select-instrument">{available.map(i=><option key={i.id} value={i.id}>{patientCheckinLabel(i)}</option>)}</select>
       )}
       {practice && <div className="rounded-lg border border-dashed border-border bg-muted/40 p-2.5 text-[11px] text-muted-foreground" data-testid="note-practice-prompts"><span className="font-semibold text-foreground">Synthetic practice prompts.</span> These are demo questions, not a validated questionnaire, and the score is not a clinical result. Answer on a scale of {cfg.min} to {cfg.max}.</div>}
       {!practice && !supplied.length && <p className="rounded-lg border border-dashed border-border bg-muted/40 p-2.5 text-[11px] text-muted-foreground" data-testid="note-synthetic-items">Demo item labels are placeholders. Licensed instrument wording is not reproduced. Scale {cfg.min} to {cfg.max}.</p>}

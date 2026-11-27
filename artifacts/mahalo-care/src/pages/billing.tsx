@@ -30,7 +30,7 @@ export default function BillingPage() {
   const closed = data.some((l) => mBool(l, "closed") || mStr(l, "periodStatus") === "closed");
   const scoped = data.filter((l) => (!program || l.program === program) && (!patient || l.patientId === patient));
   const list = scoped.filter((l) => f === "all" ? true : f === "met" ? mBool(l, "met") : f === "blocked" ? mArr(l, "blockers").length > 0 : l.status === "approved");
-  const approvable = (l: (typeof list)[number]) => mBool(l,"closed") && l.status === "candidate" && mBool(l,"met") && mArr(l, "blockers").length === 0;
+  const approvable = (l: (typeof list)[number]) => mStr(l,"safeguardsVersion")==="core-billing.2" && mBool(l,"closed") && l.status === "candidate" && mBool(l,"met") && mArr(l, "blockers").length === 0;
   const selectable = canWrite?list.filter(approvable):[];
   const selected = selectable.filter((l) => sel.has(l.id));
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else if (n.size < MAX_BULK) n.add(id); return n; });
@@ -42,6 +42,8 @@ export default function BillingPage() {
 
   return (
     <div>
+      <p className="mb-3 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground" data-testid="billing-safeguards-notice">Safety checks include monitoring setup days, clinical qualification and overlapping billing periods. Older frozen candidates must be reopened and recalculated before approval. Reviewed policies and signed documents are not rewritten.</p>
+      {program==="BHI"&&<p role="note" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950" data-testid="cocm-scope-notice">Bundled CoCM rules use conservative full-time thresholds (70 initial / 60 subsequent minutes, full add-on blocks). They are not a complete implementation of every payer's time convention or the guide's 2026 BHI/APCM routes. Obtain coding review before using them for claims.</p>}
       <PageHeader eyebrow={"Period " + period} title="Billing evidence" desc={closed ? "Period closed. Candidate evidence is frozen; lines can still be approved or rejected. Reopen the period to recalculate." : "Each line shows the minutes, device days and documentation behind it. CPT thresholds are provisional demo defaults, not billing advice."}
         actions={<>
           <a href={"/api/exports/billing?" + q} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-card px-3.5 text-sm font-medium hover:bg-muted" data-testid="link-export-billing"><Download className="h-4 w-4" />CSV</a>
@@ -89,6 +91,7 @@ export default function BillingPage() {
                       <ProgramTag p={l.program} /><StatusPill value={l.status} />
                       {mBool(l, "met") ? <Pill tone="green">met</Pill> : <Pill tone="amber">not met</Pill>}
                       {mBool(l, "provisional") && <Pill tone="amber">provisional</Pill>}
+                      {l.status==="candidate"&&mStr(l,"safeguardsVersion")!=="core-billing.2"&&<Pill tone="amber">Recalculate required</Pill>}
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-4 text-xs text-muted-foreground tnum">
                       <span>{mNum(l, "minutes") ?? 0} min</span><span>{mNum(l, "deviceDays") ?? 0} device days</span><span>{mNum(l, "units") ?? 1} unit(s)</span>

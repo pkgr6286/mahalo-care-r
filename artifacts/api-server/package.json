@@ -10,6 +10,7 @@
     "start:worker": "node --enable-source-maps ./dist/worker-entry.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test src/lib/*.test.ts",
+    "test:core-billing": "tsx src/check-core-billing.ts",
     "test:api": "tsx src/run-validation.ts api",
     "test:access": "tsx src/run-validation.ts access",
     "test:policies": "tsx src/run-validation.ts policies",

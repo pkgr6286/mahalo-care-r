@@ -1,6 +1,7 @@
 import type { RecordRow, PatientRow } from "@workspace/db";
 import { AppError } from "./errors";
 import { planItems } from "./task-schedules";
+import {careManagementEligibilityErrors} from "./care-management-eligibility";
 
 const text=(v:unknown)=>Array.isArray(v)?v.map(String).filter(x=>x.trim()).join("\n"):typeof v==="string"?v.trim():"";
 export function planValidationErrors(plan:Pick<RecordRow,"metadata"|"program"|"description">,patient:Pick<PatientRow,"conditions">) {
@@ -13,6 +14,7 @@ export function planValidationErrors(plan:Pick<RecordRow,"metadata"|"program"|"d
   if(!Array.isArray(m.medications)) errors.push("Medication reconciliation must include a medication list (empty if none)");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(m.reconciledAt))||!Number.isFinite(Date.parse(String(m.reconciledAt)))||String(m.reconciledAt)>new Date().toISOString().slice(0,10)) errors.push("A valid medication reconciliation date is required");
   if(text(m.expectedOutcome).length<40) errors.push("Expected outcome and prognosis must contain at least 40 characters");
+  errors.push(...careManagementEligibilityErrors(plan.program??"",m));
   if(!text(m.careTeam)) errors.push("The coordinating care team is required");
   if(!Number.isInteger(m.reviewDays)||Number(m.reviewDays)<1||Number(m.reviewDays)>365) errors.push("Review interval must be 1–365 days");
   const requireText=(keys:string[])=>{for(const k of keys)if(!text(m[k]))errors.push(`${k} is required for ${plan.program}`);};

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { evaluateBilling, intervalsOverlap, type BillingInputs } from "./billing-engine";
 
 const base:BillingInputs={program:"RPM",minutes:20,practitionerMinutes:0,deviceDays:16,liveInteractions:1,consent:true,activePlan:true,setup:true,conditionCount:2,assessment:true,scoreInPeriod:true,cocm:false,initialMonth:true,hasConsultant:true,complexity:false};
+base.clinicalEligibility={problems:["Hypertension","Chronic pain"],eligibilityDurationBasis:"12_months",qualifyingCondition:"Hypertension",expectedDurationMonths:12,riskRationale:"Risk of decompensation and functional decline needs coordinated intensive chronic-condition management.",initiatingVisitReview:"Synthetic comprehensive initiating visit documented before care-management services."};
 const evidence=(overrides:Partial<BillingInputs>,cpt:string)=>evaluateBilling({...base,...overrides}).find(e=>e.cpt===cpt)!;
 test("Supply requires a complete, not previously approved window",()=>{
   assert.equal(evidence({supplyWindowComplete:false},"99454").met,false);

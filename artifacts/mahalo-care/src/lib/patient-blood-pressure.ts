@@ -7,6 +7,7 @@ export interface PatientBloodPressure {
   unit: "mmHg";
   timestamp: string;
   timeKind: "measured" | "recorded";
+  simulated: boolean;
 }
 
 const numericInRange = (value: unknown, min: number, max: number): value is number =>
@@ -70,7 +71,7 @@ export function selectPatientBloodPressure(records: readonly CareRecord[]): Pati
     if (!numericInRange(diastolic, 20, 200)) continue;
     readings.push({
       id: record.id, systolic: record.value, diastolic, unit: "mmHg",
-      timestamp: at, timeKind: record.date ? "measured" : "recorded",
+      timestamp: at, timeKind: record.date ? "measured" : "recorded",simulated:record.metadata?.simulated===true||record.metadata?.driver==="stub",
     });
   }
   // Preserve distinct measurements at the same time and use a stable tie-breaker.

@@ -12,6 +12,7 @@ import { fmtDate, fmtDateTime, mNum, mStr, useAction, useSaveRecord } from "@/li
 import { cn } from "@/lib/utils";
 import { usePermission } from "@/components/access";
 import { activeTemplate, policyTitle } from "@/lib/policy";
+import {planListFieldMissing} from "@/lib/clinical-readiness";
 
 /* ---------- schema ---------- */
 type Program = "RPM" | "RTM" | "CCM" | "PCM" | "BHI";
@@ -20,7 +21,7 @@ const COMMON: FieldDef[] = [
   { key: "problems", label: "Problems", type: "list", hint: "One per line. Prefilled from the chart's conditions." },
   { key: "goals", label: "Measurable goals", type: "list", hint: "One per line." },
   { key: "interventions", label: "Interventions", type: "list", hint: "One per line." },
-  { key: "medications", label: "Medications", type: "list", hint: "One per line. Prefilled from the chart." },
+  { key: "medications", label: "Medications", type: "list", hint: "One per line. Leave empty if there are no current medications; record the reconciliation date." },
   { key: "reconciledAt", label: "Medications reconciled on", type: "date" },
   { key: "expectedOutcome", label: "Expected outcome", type: "long", hint: "At least 40 characters." },
   { key: "careTeam", label: "Care team", type: "list", hint: "One member per line, with role." },
@@ -30,9 +31,13 @@ const COMMON: FieldDef[] = [
 const PROGRAM_FIELDS: Record<string, FieldDef[]> = {
   RPM: [{ key: "monitoredParameters", label: "Monitored parameters", type: "text" }, { key: "readingSchedule", label: "Reading schedule", type: "text" }, { key: "escalationContact", label: "Escalation contact", type: "text" }],
   RTM: [{ key: "diagnosis", label: "Diagnosis", type: "text" }, { key: "therapyReference", label: "Therapy reference", type: "text" }, { key: "exercises", label: "Exercises", type: "long" }],
-  PCM: [{ key: "qualifyingCondition", label: "Qualifying condition", type: "text" }, { key: "expectedDurationMonths", label: "Expected duration (months)", type: "int", min: 3, max: 120 }],
+  PCM: [{ key: "qualifyingCondition", label: "Qualifying condition", type: "text" }, { key: "expectedDurationMonths", label: "Expected duration (months)", type: "int", min: 3, max: 120 }, {key:"riskRationale",label:"Significant risk and intensive management rationale",type:"long",hint:"At least 20 characters. Explain this patient's high risk, complex management needs and expected ongoing care—not just a diagnosis."}, {key:"initiatingVisitReview",label:"Initiating visit or applicable exception",type:"long",hint:"At least 20 characters. Record the visit date/type, or the reviewed reason an established-patient exception applies."}],
   BHI: [{ key: "initialAssessment", label: "Initial assessment", type: "long" }, { key: "scaleKey", label: "Measurement scale", type: "text", hint: "e.g. PHQ-9, GAD-7" }, { key: "referralPath", label: "Referral path", type: "text" }],
-  CCM: [],
+  CCM: [
+    {key:"eligibilityDurationBasis",label:"Expected duration of qualifying chronic conditions",type:"select",options:[{v:"12_months",l:"At least 12 months"},{v:"until_death",l:"Until death"}],hint:"A clinician's expected duration, not how long the patient has already been diagnosed."},
+    {key:"riskRationale",label:"Significant risk and care-management rationale",type:"long",hint:"At least 20 characters. Describe this patient's risk of death, exacerbation/decompensation or functional decline and the need for coordinated care."},
+    {key:"initiatingVisitReview",label:"Initiating visit or applicable exception",type:"long",hint:"At least 20 characters. Record the visit date/type, or the reviewed reason an established-patient exception applies."},
+  ],
 };
 const fieldsFor = (program: string) => [...COMMON, ...(PROGRAM_FIELDS[program] ?? [])];
 const LABELS: Record<string, string> = Object.fromEntries([...COMMON, ...Object.values(PROGRAM_FIELDS).flat()].map((f) => [f.key, f.label]));
@@ -63,9 +68,10 @@ function missingFields(program: string, m: Record<string, unknown>, description?
   if (!description?.trim()) miss.push("Assessment summary");
   for (const f of fieldsFor(program)) {
     const v = m[f.key];
-    if (f.type === "list") { if (!toArr(v).length) miss.push(f.label); }
+    if (f.type === "list") { if (planListFieldMissing(f.key,v)) miss.push(f.label); }
     else if (f.type === "int") { const n = Number(v); if (!Number.isInteger(n) || n < (f.min ?? 1) || n > (f.max ?? 365)) miss.push(f.label); }
     else if (f.key === "expectedOutcome") { if (String(v ?? "").trim().length < 40) miss.push(f.label); }
+    else if (["riskRationale","initiatingVisitReview"].includes(f.key)) { if (String(v ?? "").trim().length < 20) miss.push(f.label); }
     else if (f.type === "date") { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? ""))) miss.push(f.label); }
     else if (!String(v ?? "").trim()) miss.push(f.label);
   }
@@ -128,12 +134,12 @@ function PlanCard({ c, hasPrior, onEdit, onCompare, onReview }: { c: CareRecord;
             {fieldsFor(program).filter((f) => f.key !== "complexity" && f.key !== "reviewDays").map((f) => {
               const v = m[f.key];
               const arr = f.type === "list" ? toArr(v) : [];
-              const has = f.type === "list" ? arr.length > 0 : String(v ?? "").trim() !== "";
+              const has = f.type === "list" ? !planListFieldMissing(f.key,v) : String(v ?? "").trim() !== "";
               return (
                 <div key={f.key} className="min-w-0">
                   <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{f.label}</div>
                   {!has ? <p className="text-xs text-destructive">Missing</p> : f.type === "list" ? (
-                    <ul className="space-y-0.5">{arr.map((g, i) => <li key={i} className="flex gap-2 text-sm"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[hsl(var(--brand-orange))]" />{g}</li>)}</ul>
+                    arr.length?<ul className="space-y-0.5">{arr.map((g, i) => <li key={i} className="flex gap-2 text-sm"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[hsl(var(--brand-orange))]" />{g}</li>)}</ul>:<p className="text-sm">None listed; reconciled {fmtDate(String(m.reconciledAt??""))}</p>
                   ) : <p className="whitespace-pre-line text-sm">{f.type === "date" ? fmtDate(String(v)) : String(v)}</p>}
                 </div>
               );

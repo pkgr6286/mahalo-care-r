@@ -1,4 +1,5 @@
 import {visitWithinCalendarMonths,type Rulepack} from "./program-policy-schema";
+import {careManagementEligibilityErrors} from "./care-management-eligibility";
 export type BillingInputs = {
   program: string; minutes: number; practitionerMinutes: number; deviceDays: number;
   liveInteractions: number; consent: boolean; activePlan: boolean; setup: boolean;
@@ -9,6 +10,7 @@ export type BillingInputs = {
   conditionDurationMonths?:number;initiatingVisitAt?:string;asOfDay?:string;
   consentTypes?:string[];
   instrumentsInPeriod?:string[];eligibleDevice?:boolean;
+  clinicalEligibility?:Record<string,unknown>;
 };
 export type Evidence = { cpt:string; units:number; met:boolean; blockers:string[]; minutes:number; deviceDays:number };
 export type Code = { cpt:string; min?:number; max?:number; maxExclusive?:number; days?:number; daysMax?:number; live?:boolean; liveMin?:number; setup?:boolean; base?:number; block?:number; cap?:number; practitioner?:boolean; assessment?:boolean; score?:boolean; complex?:boolean; cocm?:boolean;disabled?:boolean;parent?:string;excludes?:string[] };
@@ -46,10 +48,14 @@ export function evaluateBilling(input: BillingInputs,policy?:Rulepack): Evidence
     if (!input.activePlan) blockers.push("An active signed care plan is required");
     if (input.program === "CCM" && input.conditionCount < 2) blockers.push("Two chronic conditions must be documented");
     if (input.program === "PCM" && input.conditionCount < 1) blockers.push("A qualifying condition must be documented");
+    blockers.push(...careManagementEligibilityErrors(input.program,input.clinicalEligibility));
+    // This safety floor also applies to old pinned policies; their reviewed bodies stay immutable.
+    const setupDays=code.setup&&["RPM","RTM"].includes(input.program)?Math.max(2,code.days??0):0;
+    if(setupDays&&input.deviceDays<setupDays) blockers.push(`Setup requires at least ${setupDays} counted monitoring days`);
     if (code.setup && !input.setup) blockers.push("Device setup and education are not complete");
     if (code.setup && input.setupAlreadyBilled) blockers.push("Setup has already been approved for this enrollment");
-    if (code.days && input.supplyWindowComplete===false) blockers.push("The 30-day supply window is not complete");
-    if (code.days && input.supplyAlreadyBilled) blockers.push("A supply code has already been approved for this 30-day window");
+    if (code.days && !code.setup && input.supplyWindowComplete===false) blockers.push("The 30-day supply window is not complete");
+    if (code.days && !code.setup && input.supplyAlreadyBilled) blockers.push("A supply code has already been approved for this 30-day window");
     if (code.days && input.deviceDays < code.days) blockers.push(`Needs ${code.days-input.deviceDays} more counted device days`);
     if (code.daysMax && input.deviceDays > code.daysMax) blockers.push("Long-period supply code applies instead");
     if (code.min && minutes < code.min) blockers.push(`Needs ${(code.min-minutes).toFixed(1).replace(".0","")} more eligible minutes`);

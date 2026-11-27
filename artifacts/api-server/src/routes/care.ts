@@ -19,6 +19,7 @@ import {reviewedContentMetadata,educationAvailable} from "../lib/content-review"
 import {communicationPreferencesSchema} from "../lib/communication-preferences";
 import {isEhrCache} from "../lib/ehr-sync";
 import { validateReference } from "../lib/reference-validation";
+import {prepareManualContact} from "../lib/manual-contact";
 import { enqueueJob } from "../lib/job-store";
 import {prepareTemplatedNote} from "../lib/note-templates";
 import {attachCareplanTemplate} from "../lib/careplan-templates";
@@ -93,6 +94,12 @@ careRouter.get("/records/:kind/:id",async(req,res):Promise<void>=>{
 careRouter.post("/records/:kind",async (req,res):Promise<void>=>{
   const {kind}=CreateRecordParams.parse(req.params),input=CreateRecordBody.parse(req.body);
   input.metadata=reviewedContentMetadata(kind,input,actor(res));
+  if(kind==="interactions"&&input.metadata?.kind==="manual_contact") {
+    if(!hasPermission(actor(res),"clinical.write")) throw new AppError(403,"Clinical write access is required to record contact");
+    Object.assign(input,prepareManualContact(input,actor(res)));
+  }
+  if(kind==="interactions"&&input.metadata?.isLiveTwoWay===true&&input.metadata.kind!=="manual_contact")
+    throw new AppError(400,"Use the completed-contact attestation to record actual live-contact evidence");
   validateReference(kind,input);
   if(protectedKinds.includes(kind)) throw new AppError(400,"Use the dedicated workflow action to create this record");
   if(["notes","careplans"].includes(kind)&&input.status&&input.status!=="draft") throw new AppError(400,"Clinical documents must be created as drafts");
@@ -100,6 +107,8 @@ careRouter.post("/records/:kind",async (req,res):Promise<void>=>{
   if(kind==="interactions"&&input.metadata?.isLiveTwoWay===true&&input.status!=="completed") throw new AppError(400,"Only completed interactions can count as live contact");
   const r=await db.transaction(async s=>{
     if(kind==="staff")await assertManualDirectoryCreation(s,input.metadata);
+    if(kind==="interactions"&&input.metadata?.kind==="manual_contact"&&!(await allRecords(s,"enrollments")).some(e=>e.patientId===input.patientId&&e.program===input.program&&e.status==="active"))
+      throw new AppError(400,"Select one of this patient's active programs for contact documentation");
     if(kind==="careplans")input.metadata=await attachCareplanTemplate(s,input.program,input.metadata??{});
     const prepared=kind==="notes"?await prepareTemplatedNote(s,input):kind==="tasks"?await taskAssignment(s,input.patientId,input):input;
     const r=kind==="observations"?await ingestReading(s,input,actor(res)):await addRecord(s,kind,{...prepared,status:["notes","careplans"].includes(kind)?"draft":input.status},actor(res));
@@ -115,13 +124,15 @@ careRouter.patch("/records/:kind/:id",async (req,res):Promise<void>=>{
   const r=await db.transaction(async s=>{
     await s.select({id:records.id}).from(records).where(eq(records.id,id)).for("update");
     const old=await getRecord(s,id,kind);
+    if(kind==="interactions"&&(old.metadata.isLiveTwoWay===true||input.metadata?.isLiveTwoWay===true||input.metadata?.kind==="manual_contact"))
+      throw new AppError(400,"Contact evidence cannot be overwritten; record a new attestation instead");
     if(kind==="staff")assertManagedDirectoryIdentity(old,input);
     if(["notes","careplans"].includes(kind)&&old.status==="cancelled") throw new AppError(409,"Restore this discarded draft with a reason before editing it");
     if(expectedUpdatedAt&&expectedUpdatedAt.getTime()!==old.updatedAt.getTime()) throw new AppError(409,"This record changed while you were editing. Refresh it and review the latest version before saving.");
     if(isEhrCache(old))throw new AppError(400,"Cached EHR history is read-only; refresh or confirm identity instead");
     input.metadata=reviewedContentMetadata(kind,input,actor(res),old);
     validateReference(kind,{status:input.status??old.status,metadata:{...old.metadata,...input.metadata}});
-    if(old.kind==="interactions"&&old.metadata.kind==="consultant_review") throw new AppError(400,"Consultant review attestations are immutable; record a new review instead");
+    if(old.kind==="interactions"&&["consultant_review","manual_contact"].includes(String(old.metadata.kind))) throw new AppError(400,"Clinical attestations are immutable; record a new entry instead");
     if(input.patientId!==undefined&&input.patientId!==old.patientId) throw new AppError(400,"A clinical record cannot be moved to a different patient");
     if(["notes","careplans"].includes(kind)&&old.metadata.priorVersionId&&input.program!==undefined&&input.program!==old.program) throw new AppError(400,"A document revision must remain in its original program");
     let metadata={...old.metadata,...input.metadata};

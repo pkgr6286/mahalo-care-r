@@ -19,7 +19,9 @@ test("local task time survives daylight-saving and non-whole-hour offsets",()=>{
 });
 test("structured plan validation enforces shared and program-specific requirements",()=>{
   const plan={program:"CCM",description:"Comprehensive synthetic care plan",metadata:{schemaVersion:2,problems:["Hypertension","Diabetes"],goals:"Stable monitoring",interventions:"Daily review",medications:[],reconciledAt:"2026-01-01",expectedOutcome:"Support sustained self-management with a coordinated monthly review.",careTeam:["RN"],reviewDays:30}};
-  assert.deepEqual(planValidationErrors(plan,{conditions:["Hypertension","Diabetes"]}),[]);
+  const eligible={...plan,metadata:{...plan.metadata,eligibilityDurationBasis:"12_months",riskRationale:"Risk of clinical decompensation and functional decline requires coordinated care.",initiatingVisitReview:"Synthetic comprehensive initiating visit documented before care-management services."}};
+  assert.ok(planValidationErrors(plan,{conditions:["Hypertension","Diabetes"]}).some(e=>e.includes("CCM:")));
+  assert.deepEqual(planValidationErrors(eligible,{conditions:["Hypertension","Diabetes"]}),[]);
   assert.ok(planValidationErrors({...plan,metadata:{...plan.metadata,expectedOutcome:"Short"}},{conditions:[]}).some(e=>e.includes("40")));
   assert.ok(planValidationErrors({...plan,program:"RPM"},{conditions:[]}).some(e=>e.includes("monitoredParameters")));
   assert.ok(planValidationErrors({...plan,program:"PCM"},{conditions:[]}).some(e=>e.includes("qualifyingCondition")));

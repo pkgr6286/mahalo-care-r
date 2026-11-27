@@ -6,6 +6,7 @@ import {RulepackSchema,PayerOverrideSchema,tightenRulepack,visitWithinCalendarMo
 
 const input:BillingInputs={program:"RPM",minutes:40,practitionerMinutes:60,deviceDays:16,liveInteractions:1,consent:true,consentTypes:["program","device_sharing"],eligibleDevice:true,instrumentsInPeriod:["phq9"],activePlan:true,setup:true,conditionCount:2,assessment:true,scoreInPeriod:true,cocm:false,initialMonth:true,hasConsultant:true,complexity:false,supplyWindowComplete:true};
 test("Bundled JSON policies preserve existing decisions across all five programs and boundary scenarios",()=>{
+  input.clinicalEligibility={problems:["Hypertension","Chronic pain"],eligibilityDurationBasis:"12_months",qualifyingCondition:"Hypertension",expectedDurationMonths:12,riskRationale:"Risk of decompensation and functional decline requires coordinated clinical management.",initiatingVisitReview:"Synthetic comprehensive initiating visit documented before care-management services."};
   let scenarios=0;
   for(const program of ["RPM","RTM","CCM","PCM","BHI"]) for(const minutes of [0,10,19.9,20,39.9,40,60,69.9,70,100]) for(const deviceDays of [0,1,2,15,16,30]) for(const cocm of [false,true]) for(const initialMonth of [false,true]) {
     const facts={...input,program,minutes,deviceDays,cocm,initialMonth};
