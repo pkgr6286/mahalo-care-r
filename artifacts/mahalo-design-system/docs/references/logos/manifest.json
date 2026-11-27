@@ -1,0 +1,22 @@
+[
+  {
+    "file": "mahalo-care-color.svg",
+    "sha256": "5e12155989f47cf1d320be330e64f2d0fc4650056e8a7cc4f03fa65a39218fec",
+    "source": "Existing product asset, official owner-supplied brand kit; sanitized static SVG."
+  },
+  {
+    "file": "mahalo-care-white.svg",
+    "sha256": "129ae3588a5413a0503c8283efa43c5dd72e05a34d90ac2779187a05334199b0",
+    "source": "Existing product asset, official owner-supplied brand kit; sanitized static SVG."
+  },
+  {
+    "file": "mahalo-mark-color.svg",
+    "sha256": "a87fdbbf235785b971f215f4b20ae0ea0e8d95bff1a8d6325477bdc10ee36d74",
+    "source": "Existing product asset, official owner-supplied brand kit; sanitized static SVG."
+  },
+  {
+    "file": "mahalo-mark-white.svg",
+    "sha256": "cc3a78a2a8fa96670eb12bcd3c546ae72cc5ada33c2bb0c5dd6941af54219061",
+    "source": "Existing product asset, official owner-supplied brand kit; sanitized static SVG."
+  }
+]

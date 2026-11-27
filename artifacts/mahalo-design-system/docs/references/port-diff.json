@@ -1,0 +1,62 @@
+[
+  {
+    "family": "buttons",
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "portedHash": "38a75c88d59920ee3c6792274c6a48b4cc2a2665edc3bc61f0b3e031ae8871df",
+    "adaptations": [
+      "Extracted only the named pure definitions; imports made package-relative; pure errMsg adapter isolated from clinical API where required."
+    ],
+    "status": "implemented",
+    "validation": "Source-body equality, typecheck, build, 34 direct browser checks and desktop/mobile screenshots."
+  },
+  {
+    "family": "badges",
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "portedHash": "4a5b2f6f3672aa639498521f994d1d35622b7b145fd8ae706e14f821d1897f38",
+    "adaptations": [
+      "Extracted only the named pure definitions; imports made package-relative; pure errMsg adapter isolated from clinical API where required."
+    ],
+    "status": "implemented",
+    "validation": "Source-body equality, typecheck, build, 34 direct browser checks and desktop/mobile screenshots."
+  },
+  {
+    "family": "form-fields",
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "portedHash": "dd3049a375a32637139d88a76cbb09fe49dbda8b54e42967c617b0553ba81ea6",
+    "adaptations": [
+      "Extracted only the named pure definitions; imports made package-relative; pure errMsg adapter isolated from clinical API where required."
+    ],
+    "status": "implemented",
+    "validation": "Source-body equality, typecheck, build, 34 direct browser checks and desktop/mobile screenshots."
+  },
+  {
+    "family": "feedback",
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/kit.tsx"
+    ],
+    "portedHash": "5e713dbe5c62a5668168070738d2820b87a369b689b30e77bd4484cc8eabcd43",
+    "adaptations": [
+      "Extracted only the named pure definitions; imports made package-relative; pure errMsg adapter isolated from clinical API where required."
+    ],
+    "status": "implemented",
+    "validation": "Source-body equality, typecheck, build, 34 direct browser checks and desktop/mobile screenshots."
+  },
+  {
+    "family": "dialog",
+    "sourceFiles": [
+      "artifacts/mahalo-care/src/components/ui/dialog.tsx"
+    ],
+    "portedHash": "ea32621c7aadddae0f0e0fff3eb3c111bc5b2df20260a854b11214ec994fef48",
+    "adaptations": [
+      "Import alias rewritten to package-relative cn; source code otherwise unchanged."
+    ],
+    "status": "implemented",
+    "validation": "Source-body equality, typecheck, build, 34 direct browser checks and desktop/mobile screenshots."
+  }
+]

@@ -1,0 +1,19 @@
+kind = "design-system"
+previewPath = "/mahalo-design-system/"
+title = "Mahalo Care Design System"
+description = "A source-backed visual system extracted from Mahalo Care: genuine brand assets and fonts, exact product tokens and component APIs, documented composition rules, and portable adoption guidance for existing projects. The current stage is a five-family fidelity pilot; remaining source inventory and the final reusable package follow approval."
+version = "1.0.0"
+id = "artifacts/mahalo-design-system"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/mahalo-design-system/" ]
+localPort = 22828
+
+[services.development]
+run = "pnpm --filter @workspace/mahalo-design-system run dev"
+
+[services.env]
+PORT = "22828"
+BASE_PATH = "/mahalo-design-system/"

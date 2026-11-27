@@ -1,0 +1,4 @@
+/* Documentation chrome only. Not part of the portable component contract. */
+.ds-nav {color:hsl(var(--sidebar-foreground));transition:background-color .15s ease,color .15s ease;}
+.ds-nav:hover {background:hsl(var(--secondary));}
+.ds-nav[aria-current="page"] {background:hsl(var(--card));color:hsl(var(--foreground));box-shadow:0 0 0 1px hsl(var(--sidebar-border)),inset 2px 0 0 hsl(var(--brand-orange));}
