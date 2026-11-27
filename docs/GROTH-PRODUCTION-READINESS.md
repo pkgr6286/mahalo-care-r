@@ -1,5 +1,12 @@
 # Groth sandbox: background-processing readiness
 
+**Code update, 27 November 2026, approximately 12:55 UTC:** Bounded transient
+heartbeat recovery, code-less driver diagnostics, monotonic replica heartbeats
+and a worker shutdown fix passed development verification. See
+[background reliability verification](BACKGROUND-PROCESSING-VERIFICATION.md).
+These changes have **not** been published by this investigation. The historical
+production cause remains unconfirmed; the autoscale idle limitation remains.
+
 **Assessment date:** 27 November 2026, approximately 01:55–02:00 UTC
 (07:25–07:30 India time). This is a time-bounded investigation, not ongoing monitoring.
 

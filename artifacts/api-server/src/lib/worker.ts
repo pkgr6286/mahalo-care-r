@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
-import { db, jobs, ingestInbox, patients,settings,records, type RecordRow } from "@workspace/db";
+import { db, pool, jobs, ingestInbox, patients,records, type RecordRow } from "@workspace/db";
 import {randomUUID} from "node:crypto";
 import { config } from "./config";
 import { logger } from "./logger";
@@ -16,6 +16,8 @@ import {refreshTimeReminders} from "./time-reminders";
 import {captureNotificationOutbox} from "./notification-outbox";
 import {queueDueSecurityReports,runScheduledSecurityReport} from "./security-report-schedule";
 import {backgroundErrorEvidence} from "./background-error";
+import {persistHeartbeat,serialBackgroundTask} from "./worker-runtime";
+import {writeWorkerHeartbeat} from "./worker-heartbeat";
 
 async function runJob(s:Store,kind:string,payload:Record<string,unknown>):Promise<Record<string,unknown>> {
   // Report retention owns its transaction; do not hold the clinical mutation lock across it.
@@ -86,23 +88,29 @@ export async function processNextJob() {
 }
 
 export function startWorker(mode:"embedded"|"standalone"="embedded") {
-  let stopped=false,busy=false;
+  let stopped=false;
   const instanceId=randomUUID();
-  let beatBusy=false,heartbeat:Promise<void>=Promise.resolve();
-  const pulse=async()=>{
-    if(stopped||beatBusy)return;beatBusy=true;
-    try {
+  const poolError=(error:unknown)=>logger.warn({
+    operation:"worker_pool",instanceId,...backgroundErrorEvidence(error),
+  },"Worker database idle connection failed");
+  pool.on("error",poolError);
+  const heartbeat=serialBackgroundTask(async()=>{
+    const attempts=await persistHeartbeat(async()=>{
+      // Generate the timestamp on every attempt, not before a possible retry delay.
       const value={seenAt:new Date().toISOString(),instanceId,mode};
-      await db.insert(settings).values({id:"system.worker.heartbeat",value}).onConflictDoUpdate({target:settings.id,set:{value}});
-    } catch(error) {logger.warn({operation:"worker_heartbeat",...backgroundErrorEvidence(error)},"Worker heartbeat could not be recorded");}
-    finally{beatBusy=false;}
-  };
-  const heartbeatTimer=setInterval(()=>{heartbeat=pulse();},15000);heartbeatTimer.unref();
-  heartbeat=pulse();
-  let current:Promise<void>=Promise.resolve();
-  const tick=async()=>{
-    if(stopped||busy) return;busy=true;
-    try {
+      await writeWorkerHeartbeat(db,value);
+    },{
+      onRetry:(error,attempt)=>logger.warn({
+        operation:"worker_heartbeat",instanceId,attempt,...backgroundErrorEvidence(error),
+      },"Worker heartbeat retrying after a temporary database failure"),
+    });
+    if(attempts>1)logger.info({operation:"worker_heartbeat",instanceId,attempts},"Worker heartbeat recovered");
+  },error=>logger.warn({
+    operation:"worker_heartbeat",instanceId,...backgroundErrorEvidence(error),
+  },"Worker heartbeat could not be recorded"));
+  const heartbeatTimer=setInterval(()=>heartbeat.run(),15000);heartbeatTimer.unref();
+  heartbeat.run();
+  const tick=serialBackgroundTask(async()=>{
       const clock=new Date().toISOString();
       await enqueueJob(db,"rule_sweep",`hour:${clock.slice(0,13)}`);
       await enqueueJob(db,"task_materialize",`day:${clock.slice(0,10)}`);
@@ -111,11 +119,12 @@ export function startWorker(mode:"embedded"|"standalone"="embedded") {
       await enqueueJob(db,"notifications",`minute:${clock.slice(0,16)}`);
       await enqueueJob(db,"security_report_schedule",`security-schedule:${clock.slice(0,10)}`);
       for(let i=0;i<8&&!stopped;i++) if(!await processNextJob()) break;
-    } catch(error) {
-      logger.error({operation:"worker_tick",...backgroundErrorEvidence(error)},"Background worker tick failed");
-    } finally {busy=false;}
+  },error=>logger.error({operation:"worker_tick",instanceId,...backgroundErrorEvidence(error)},"Background worker tick failed"));
+  const timer=setInterval(()=>tick.run(),config.WORKER_INTERVAL_MS);timer.unref();
+  tick.run();
+  return async()=>{
+    stopped=true;clearInterval(timer);clearInterval(heartbeatTimer);
+    await Promise.all([tick.stop(),heartbeat.stop()]);
+    pool.off("error",poolError);
   };
-  const timer=setInterval(()=>{current=tick();},config.WORKER_INTERVAL_MS);timer.unref();
-  current=tick();
-  return async()=>{stopped=true;clearInterval(timer);clearInterval(heartbeatTimer);await Promise.all([current,heartbeat]);};
 }

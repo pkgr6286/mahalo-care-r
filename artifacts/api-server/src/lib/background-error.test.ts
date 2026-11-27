@@ -47,3 +47,26 @@ test("background diagnostics never mistake inherited property names for known da
   assert.equal(backgroundErrorEvidence({code: "constructor"}).errorCategory, "unclassified");
   assert.equal(backgroundErrorEvidence({code: "toString"}).errorCategory, "unclassified");
 });
+
+test("code-less pg driver failures are classified through wrappers without leaking messages",()=>{
+  for(const [message,category] of [
+    ["timeout exceeded when trying to connect","database_pool_timeout"],
+    ["Connection terminated due to connection timeout","database_connection_timeout"],
+    ["timeout expired","database_connection_timeout"],
+    ["Connection terminated unexpectedly","database_connection"],
+    ["Connection terminated","database_connection"],
+    ["Query read timeout","database_query_timeout"],
+  ]){
+    const evidence=backgroundErrorEvidence(new Error("SQL and secret parameters",{cause:new Error(message)}));
+    assert.equal(evidence.errorCategory,category);
+    assert.equal(JSON.stringify(evidence).includes(message!),false);
+    assert.equal(JSON.stringify(evidence).includes("secret"),false);
+  }
+});
+
+test("driver messages require exact matches and deeper codes take precedence",()=>{
+  assert.equal(backgroundErrorEvidence(new Error("Query read timeout: patient private")).errorCategory,"unclassified");
+  assert.equal(backgroundErrorEvidence(new Error("constructor")).errorCategory,"unclassified");
+  const error=new Error("Connection terminated",{cause:{code:"42501"}});
+  assert.equal(backgroundErrorEvidence(error).errorCategory,"database_permission");
+});

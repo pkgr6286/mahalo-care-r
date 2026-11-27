@@ -26,3 +26,15 @@ evidence, and the publicly probed web lifecycle did not prove idle availability.
 **How to apply:** Report inaccessible history explicitly. Never bypass the
 production database authorization boundary with alternate credentials or
 infer success from a lack of tick-level errors.
+
+Separate three claims when discussing a worker repair: a reproduced code defect,
+a verified mitigation, and the historical production root cause.
+
+**Why:** Production heartbeat warnings remained unclassified even after nested
+SQLSTATE logging; installed PostgreSQL drivers also emit code-less connection
+timeouts. Reproducing recovery from those errors does not identify which error
+actually occurred in the published process.
+
+**How to apply:** Use exact, allowlisted driver-message classification without
+logging raw messages. Publish bounded recovery only with explicit limits, then
+verify the new production evidence before declaring the incident resolved.
