@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Search, Upload, UserRound } from "lucide-react";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import {usePermission} from "@/components/access";
 import { sortPatients, type PatientSortKey, type SortDirection } from "@/lib/patient-sort";
 import { PatientImport } from "@/components/patient-import";
+import { displayMinutes } from "@/lib/time-display";
 
 // Zero intrinsic minimums keep long clinical text from moving individual rows' columns.
 const patientGrid = "lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,.75fr)_minmax(0,.75fr)_minmax(0,1.1fr)_minmax(0,1.1fr)]";
@@ -94,7 +95,7 @@ export default function PatientsPage() {
               <div className="flex min-w-0 flex-wrap gap-1">{p.programs.length ? p.programs.map((g) => <ProgramTag key={g} p={g} />) : <span className="text-xs text-muted-foreground">Not enrolled</span>}</div>
               <div className="min-w-0 truncate text-xs text-muted-foreground" title={p.location}>{p.location}</div>
               <div className="min-w-0"><Pill tone={toneFor(p.risk)} dot>{p.risk}</Pill></div>
-              <div className="tnum text-right text-sm lg:block hidden">{p.minutes}</div>
+              <div className="tnum text-right text-sm lg:block hidden" title={`${p.minutes} recorded minutes`}>{displayMinutes(p.minutes)}</div>
               <div className="hidden items-center justify-end gap-2 lg:flex">
                 <div className="h-1 w-12 overflow-hidden rounded-full bg-muted"><div className={cn("h-full", p.adherence < 60 ? "bg-destructive" : p.adherence < 80 ? "bg-[hsl(38_90%_52%)]" : "bg-primary")} style={{ width: `${Math.min(100, p.adherence)}%` }} /></div>
                 <span className="tnum w-9 text-right text-xs">{p.adherence}%</span>
@@ -115,30 +116,39 @@ function NewPatientDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
   const qc = useQueryClient();
   const { toast } = useToast();
   const create = useCreatePatient();
+  const creating = useRef(false);
+  const [createError, setCreateError] = useState<string | null>(null);
   const locations = useListRecords("locations", { query: { enabled: open, queryKey: getListRecordsQueryKey("locations") } });
   const staff = useListRecords("staff", { query: { enabled: open, queryKey: getListRecordsQueryKey("staff") } });
   const empty = { firstName: "", lastName: "", dob: "", sex: "", email: "", phone: "", location: "", timezone: "America/New_York", payer: "", careManager: "", conditions: "", medications: "" };
   const [v, setV] = useState(empty);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setV((s) => ({ ...s, [k]: e.target.value }));
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creating.current) return;
+    creating.current = true;
+    setCreateError(null);
     const data: PatientInput = {
       firstName: v.firstName.trim(), lastName: v.lastName.trim(), dob: v.dob, sex: v.sex, email: v.email || undefined, phone: v.phone || undefined,
       location: v.location, timezone: v.timezone, payer: v.payer, careManager: v.careManager || undefined, status: "active",
       conditions: v.conditions.split(",").map((s) => s.trim()).filter(Boolean),
       medications: v.medications.split(",").map((s) => s.trim()).filter(Boolean),
     };
-    create.mutate({ data }, {
-      onSuccess: (p) => {
-        qc.invalidateQueries();
+    try {
+        const p = await create.mutateAsync({ data });
         toast({ title: "Patient added", description: `${p.firstName} ${p.lastName} · ${p.mrn}` });
         onOpenChange(false);
         setV(empty);
         setLocation(`/patients/${p.id}`);
-      },
-      onError: (err) => toast({ title: "Could not add patient", description: errMsg(err), variant: "destructive" }),
-    });
+    } catch (err) {
+      const message = `${errMsg(err)}. Your entries are kept. If completion is uncertain, search the patient panel before retrying to avoid a duplicate chart.`;
+      setCreateError(message);
+      toast({ title: "Patient creation not confirmed", description: message, variant: "destructive" });
+    } finally {
+      void qc.invalidateQueries();
+      creating.current = false;
+    }
   };
 
   return (
@@ -149,6 +159,7 @@ function NewPatientDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
             <DialogTitle>Add a synthetic patient</DialogTitle>
             <DialogDescription>Do not enter real patient information. This demo stores synthetic records only.</DialogDescription>
           </DialogHeader>
+          {createError && <p role="alert" className="rounded-lg border border-destructive/30 p-3 text-sm text-destructive" data-testid="error-create-patient">{createError}</p>}
           <div className="grid grid-cols-2 gap-3">
             <Field label="First name"><input className={inputCls} value={v.firstName} onChange={set("firstName")} required data-testid="input-first-name" /></Field>
             <Field label="Last name"><input className={inputCls} value={v.lastName} onChange={set("lastName")} required data-testid="input-last-name" /></Field>

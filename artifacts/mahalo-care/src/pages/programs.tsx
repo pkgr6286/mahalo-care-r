@@ -8,6 +8,7 @@ import { PagedList } from "@/components/list-tools";
 import { EnrollDialog } from "@/pages/patient-detail";
 import { usePermission } from "@/components/access";
 import { fmtDate, mStr, PROGRAM_NAMES } from "@/lib/api";
+import { displayMinutes } from "@/lib/time-display";
 
 export default function ProgramsPage() {
   const dash = useGetDashboard();
@@ -32,7 +33,7 @@ export default function ProgramsPage() {
               <div className="flex items-center justify-between"><ProgramTag p={p.key} /><span className="h-2 w-2 rounded-full" style={{ background: p.color }} /></div>
               <div className="mt-2 text-xs text-muted-foreground">{p.name}</div>
               <div className="tnum mt-3 text-2xl font-semibold">{p.enrolled}</div>
-              <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span className={p.atRisk ? "text-destructive" : ""}>{p.atRisk} at risk</span><span className="tnum">{p.minutes} min</span></div>
+              <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span className={p.atRisk ? "text-destructive" : ""}>{p.atRisk} at risk</span><span className="tnum" title={`${p.minutes} recorded minutes`}>{displayMinutes(p.minutes)} min</span></div>
             </button>
           ))}
         </div>

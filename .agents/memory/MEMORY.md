@@ -18,4 +18,4 @@
 - [Production worker evidence](production-worker-evidence.md) — provider severity can hide warnings; a healthy heartbeat is not job-history or continuous-execution proof.
 - [Approved visual reference](approved-visual-reference.md) — preserve the current product’s visual language for reuse, rather than reinterpreting the marketing website.
 - [Customer sandbox cleanliness](customer-sandbox-cleanliness.md) — retain curated demos and history; retire proven test identities without hiding legitimate inactive staff.
-- [Published UI testing](published-ui-testing.md) — after browser resets, verify the target hostname before interpreting missing charts or recreating data.
+- [Clinical UI test evidence](published-ui-testing.md) — verify the target hostname, measured time and genuinely parseable PDFs; a successful save alone is not truthful evidence.

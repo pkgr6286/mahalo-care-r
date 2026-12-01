@@ -4,6 +4,7 @@ import { useListPatients, useGetPatientBillingPreview, getGetPatientBillingPrevi
 import type { BillingPreviewLine, BillingPreviewEvidence } from "@workspace/api-client-react";
 import { Btn, EmptyState, ErrorState, Field, Pill, ProgramTag, SkeletonRows, inputCls } from "@/components/kit";
 import { cn } from "@/lib/utils";
+import { billingGuidance } from "@/lib/billing-guidance";
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const thisMonth = () => new Date().toISOString().slice(0, 7);
@@ -105,7 +106,14 @@ function PreviewLine({ l }: { l: BillingPreviewLine }) {
         <p className="text-muted-foreground" data-testid={"text-preview-status-" + l.key}>{st.desc}</p>
         {l.blockers.length > 0 && (
           <ul className="space-y-1" data-testid={"list-preview-blockers-" + l.key}>
-            {l.blockers.map((b, i) => <li key={i} className="flex items-start gap-1.5 rounded border border-destructive/25 bg-[hsl(356_80%_98%)] px-2 py-1 text-destructive"><ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />{b}</li>)}
+            {l.blockers.map((b, i) => {
+              const guidance = billingGuidance(b);
+              return <li key={i} className="rounded border border-destructive/25 bg-[hsl(356_80%_98%)] px-2 py-1.5">
+                <div className="flex items-start gap-1.5 text-destructive"><ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />{b}</div>
+                <p className="mt-1 text-foreground">{guidance.category}</p>
+                <p className="mt-0.5 text-muted-foreground">{guidance.text}</p>
+              </li>;
+            })}
           </ul>
         )}
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">

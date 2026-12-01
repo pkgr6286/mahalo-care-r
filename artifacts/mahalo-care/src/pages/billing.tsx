@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { displayMinutes } from "@/lib/time-display";
 import { Link } from "wouter";
 import { AlertTriangle, Calculator, Check, CheckCheck, Download, Lock, Unlock, X } from "lucide-react";
 import { useListRecords } from "@workspace/api-client-react";
@@ -53,7 +54,7 @@ export default function BillingPage() {
   if (mode === "preview") return (
     <div>
       {modeSwitch}
-      <PageHeader eyebrow="Read-only preview" title="Patient billing preview" desc="See which documented activity would count toward RTM, RPM and CCM for one patient and month. A software calculation is not a paid claim." />
+      <PageHeader eyebrow="Read-only preview" title="Patient billing preview" desc="See which documented activity would count toward RPM, RTM, CCM, PCM and BHI for one patient and month. A software calculation is not a paid claim." />
       <div className="mb-3 flex flex-wrap items-end gap-3"><Field label="Program" className="w-36"><select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value)} data-testid="select-preview-program"><option value="">All programs</option>{PROGRAMS.map((p) => <option key={p} value={p}>{p}</option>)}</select></Field></div>
       <BillingPreviewPanel program={program} />
     </div>
@@ -114,7 +115,7 @@ export default function BillingPage() {
                       {l.status==="candidate"&&mStr(l,"safeguardsVersion")!=="core-billing.2"&&<Pill tone="amber">Recalculate required</Pill>}
                     </div>
                     <div className="mt-1 flex flex-wrap gap-x-4 text-xs text-muted-foreground tnum">
-                      <span>{mNum(l, "minutes") ?? 0} min</span><span>{mNum(l, "deviceDays") ?? 0} device days</span><span>{mNum(l, "units") ?? 1} unit(s)</span>
+                      <span title={`${mNum(l, "minutes") ?? 0} exact eligible minutes`}>{displayMinutes(mNum(l, "minutes") ?? 0)} min</span><span>{mNum(l, "deviceDays") ?? 0} device days</span><span>{mNum(l, "units") ?? 1} unit(s)</span>
                     </div>
                     {blockers.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{blockers.slice(0, 3).map((b, i) => <span key={i} className="rounded border border-destructive/25 bg-[hsl(356_80%_98%)] px-1.5 text-[11px] text-destructive">{b}</span>)}{blockers.length > 3 && <span className="text-[11px] text-muted-foreground" title={blockers.slice(3).join("\n")}>+{blockers.length - 3} more</span>}</div>}
                   </div>

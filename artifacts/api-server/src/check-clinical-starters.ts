@@ -38,11 +38,15 @@ try {
   const bundled=(items as Starter[]).filter(p=>p.status==="bundled");
   const templates=bundled.filter(p=>p.kind==="careplan_template");
   const notes=bundled.filter(p=>p.kind==="note_template");
-  assert.equal(templates.length,9);
-  assert.equal(notes.length,6);
-  assert.equal(new Set([...templates,...notes].map(p=>p.body.title)).size,15);
+  assert.equal(templates.length,11);
+  assert.equal(notes.length,10);
+  assert.equal(new Set([...templates,...notes].map(p=>p.body.title)).size,21);
   for(const program of ["RTM","RPM","CCM"]) {
     assert.equal(templates.filter(p=>p.program===program).length,3);
+    assert.equal(notes.filter(p=>p.program===program).length,2);
+  }
+  for(const program of ["PCM","BHI"]) {
+    assert.equal(templates.filter(p=>p.program===program).length,1);
     assert.equal(notes.filter(p=>p.program===program).length,2);
   }
   assert.ok(templates.every(t=>t.body.items?.length===0),"Shipped drafts do not prescribe scheduled tasks");

@@ -9,6 +9,7 @@ import {policyCatalog,selectRulepack,bundledPolicyId} from "./program-policies";
 import {isCountedMonitoring} from "./counted-monitoring";
 import {timeEvidence} from "./time-evidence";
 import {BILLING_SAFEGUARDS_VERSION,billingConflictErrors,billingApprovalErrors} from "./billing-safeguards";
+import {enrollmentEvidence} from "./enrollment-evidence";
 
 export const billingPeriod=()=>now().slice(0,7);
 export function validatePeriod(value:unknown) {
@@ -42,11 +43,7 @@ export function evaluateBillingRecords(rs:RecordRow[],ps:PatientRow[],policies:P
     const priorSnapshot=existing.find(r=>r.metadata.enrollmentId===enrollment.id);
     const periodPayer=typeof priorSnapshot?.metadata.payer==="string"?priorSnapshot.metadata.payer:p.payer;
     const selected=selectRulepack(policies,enrollment.program!,String(enrollment.metadata.rulepackId??bundledPolicyId(enrollment.program!)),periodPayer,localDay(clock,p.timezone),priorSnapshot&&"payerPolicyId" in priorSnapshot.metadata?priorSnapshot.metadata.payerPolicyId as string|null:undefined);
-    const episodeStart=Date.parse(enrollment.date);
-    const episodeEnd=Math.min(clock.getTime(),enrollment.metadata.endedAt?Date.parse(String(enrollment.metadata.endedAt)):Infinity);
-    const mine=rs.filter(r=>r.patientId===p.id && r.program===enrollment.program&&
-      (!r.metadata.enrollmentId||r.metadata.enrollmentId===enrollment.id)&&
-      Date.parse(r.date)>=episodeStart&&Date.parse(r.date)<=episodeEnd);
+    const mine=enrollmentEvidence(rs,enrollment,clock);
     const inPeriod=mine.filter(r=>localDay(r.date,p.timezone).startsWith(period)&&Date.parse(r.date)<=clock.getTime());
     const allTime=inPeriod.filter(r=>r.kind==="time");
     const time=allTime.filter(r=>r.status==="committed" && !["admin","billing"].includes(String(r.metadata.credential)));

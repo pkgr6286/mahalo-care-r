@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { usePermission } from "@/components/access";
 import { activeTemplate, policyTitle } from "@/lib/policy";
 import {planListFieldMissing} from "@/lib/clinical-readiness";
+import { TemplateReadiness } from "@/components/template-readiness";
 
 /* ---------- schema ---------- */
 type Program = "RPM" | "RTM" | "CCM" | "PCM" | "BHI";
@@ -259,7 +260,7 @@ function PlanDialog({ p, plan, onClose }: { p: Patient; plan: CareRecord | null;
                   <option value="">Choose a published {program} template</option>
                   {templates.map(t => <option key={t.id} value={t.id}>{policyTitle(t)} · {t.version}</option>)}
                 </select>
-              </Field> : <p className="text-xs text-muted-foreground">No effective {program} template has been published. Published starters are managed in <Link href="/policies" className="font-medium underline" data-testid="link-careplan-template-library">Policies and templates</Link>.</p>}
+              </Field> : <TemplateReadiness items={policies.data?.items ?? []} program={program} kind="careplan_template" />}
             {chosen && <div className="space-y-2 text-xs" data-testid="preview-careplan-template">
               <p>{typeof chosen.body.description === "string" ? chosen.body.description : ""}</p>
               {additions.length > 0 && <dl className="space-y-1">{additions.map(f => <div key={f.key}><dt className="font-medium">{f.label}</dt><dd className="whitespace-pre-line text-muted-foreground">{f.value}</dd></div>)}</dl>}

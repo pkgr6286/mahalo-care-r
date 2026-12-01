@@ -29,6 +29,7 @@ import {resolveTimeReminder} from "./time-reminders";
 import {acknowledgeEducation} from "./education";
 import {importConfiguration} from "./configuration";
 import {instrumentContentHash,instrumentAvailable} from "./content-review";
+import {enrollmentTransitionErrors} from "./enrollment-lifecycle";
 
 export type Action = {
   action: string; id?: string; patientId?: string; program?: string;
@@ -203,7 +204,14 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
       const why=z.string().trim().min(5).max(2000).parse(a.reason);
       return {record:await patchRecord(s,r,{status:discard?"cancelled":"draft",metadata:{...r.metadata,...(discard?{draftDiscardedAt:now(),draftDiscardedById:actor.id,draftDiscardReason:why}:{draftRestoredAt:now(),draftRestoredById:actor.id,draftRestoreReason:why})}},actor,a.action)};
     }
-    case "pauseEnrollment": assertKind(r,"enrollments");return {record:await patchRecord(s,r,{status:"paused"},actor,"pause")};
+    case "pauseEnrollment":
+    case "resumeEnrollment": {
+      assertKind(r,"enrollments");
+      const patient=await getPatientRow(s,r.patientId!);
+      const errors=enrollmentTransitionErrors(a.action,r,patient.status,await allRecords(s));
+      if(errors.length) throw new AppError(409,errors.join("; "));
+      return {record:await patchRecord(s,r,{status:a.action==="resumeEnrollment"?"active":"paused",metadata:{...r.metadata,...(a.action==="resumeEnrollment"?{resumedAt:now(),resumedById:actor.id}:{pausedAt:now(),pausedById:actor.id})}},actor,a.action==="resumeEnrollment"?"resume":"pause")};
+    }
     case "discharge": {
       assertKind(r,"enrollments");const why=reason(a);
       for(const plan of await allRecords(s,"careplans")) if(plan.patientId===r.patientId && plan.program===r.program && plan.status==="active") await patchRecord(s,plan,{status:"closed",metadata:{...plan.metadata,closedReason:why,closedAt:now()}},actor,"close");

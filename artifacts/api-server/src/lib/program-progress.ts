@@ -3,6 +3,8 @@ import { policyCatalog, selectRulepack, bundledPolicyId } from "./program-polici
 import { allRecords, type Store } from "./store";
 import { countDeviceDays, localDay, rollingSupplyWindow } from "./periods";
 import { isCountedMonitoring } from "./counted-monitoring";
+import { timeProgressExplanation } from "./time-progress-explanation";
+import { enrollmentEvidence } from "./enrollment-evidence";
 
 /** Uses billing's source, credential, activity and local-period predicates, never raw observation counts. */
 export async function programProgress(s: Store, p: PatientRow, clock = new Date()) {
@@ -10,10 +12,10 @@ export async function programProgress(s: Store, p: PatientRow, clock = new Date(
   return rs.filter(r => r.kind === "enrollments" && r.patientId === p.id && ["active", "paused"].includes(r.status)).map(enrollment => {
     const program = enrollment.program!, period = localDay(clock, p.timezone).slice(0, 7);
     const selected = selectRulepack(catalog, program, String(enrollment.metadata.rulepackId ?? bundledPolicyId(program)), p.payer, localDay(clock, p.timezone));
-    const mine = rs.filter(r => r.patientId === p.id && r.program === program && Date.parse(r.date) <= clock.getTime());
+    const mine = enrollmentEvidence(rs, enrollment, clock);
     const current = mine.filter(r => localDay(r.date, p.timezone).startsWith(period));
     const credentials = selected.body.time_rules.counts_for_management;
-    const eligible = current.filter(r => r.kind === "time" && r.status === "committed" && selected.body.time_rules.activities.includes(String(r.metadata.activity)) &&
+    const eligible = current.filter(r => r.kind === "time" && r.status === "committed" && !["admin", "billing"].includes(String(r.metadata.credential)) && selected.body.time_rules.activities.includes(String(r.metadata.activity)) &&
       [...credentials.clinical_staff_general_supervision, ...credentials.practitioner_only].includes(String(r.metadata.credential)));
     const staff = eligible.filter(r => !credentials.practitioner_only.includes(String(r.metadata.credential)));
     const minutes = (["RPM", "RTM"].includes(program) ? eligible : staff).reduce((n, r) => n + r.value, 0);
@@ -30,7 +32,11 @@ export async function programProgress(s: Store, p: PatientRow, clock = new Date(
     const minuteTarget = Math.max(0, ...management.map(c => c.requires.minutes_min ?? 0));
     const variant = enrollment.metadata.variant === "respiratory" ? "respiratory" : "msk";
     const deviceDayTarget = Math.max(0, ...selected.body.codes.filter(c => c.kind === "supply" && (c.applies_to === "all" || c.applies_to === variant)).map(c => c.requires.device_days_min ?? 0));
-    const nextSteps: string[] = [];
+    const nextSteps = timeProgressExplanation(program, current.filter(r => r.kind === "time" && r.status === "committed"), selected.body.time_rules);
+    const episodeIds = new Set(mine.map(r => r.id));
+    const outsideEpisode = rs.filter(r => r.patientId === p.id && r.program === program && r.kind === "time" && r.status === "committed" &&
+      Date.parse(r.date) <= clock.getTime() && localDay(r.date, p.timezone).startsWith(period) && !episodeIds.has(r.id));
+    if (outsideEpisode.length) nextSteps.push(`${outsideEpisode.length} recorded time ${outsideEpisode.length === 1 ? "entry is" : "entries are"} outside this enrollment episode and excluded from its progress. History remains in Time.`);
     if (!consent) nextSteps.push("Capture current program consent");
     if (!signedPlan) nextSteps.push("Review and sign the care plan");
     if (minuteTarget && minutes < minuteTarget) nextSteps.push(`${Number((minuteTarget - minutes).toFixed(2))} additional documented care minutes to the configured threshold`);

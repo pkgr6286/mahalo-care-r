@@ -2495,7 +2495,7 @@ components:
       properties:
         action:
           type: string
-          enum: [enroll, pauseEnrollment, discharge, signPlan, reviewPlan, signNote, discardDraft, restoreDraft, acknowledge, resolve, dismiss, commitTime, voidTime, startTimer, stopTimer, discardTimer, completeTask, submitCheckin, acknowledgeEducation, recordAdherence, updatePreferences, disconnectDevice, simulateReading, calculateBilling, closePeriod, reopenPeriod, approveLine, bulkApproveLines, rejectLine, draftSummary, acceptDraft, rejectDraft, syncEhr, testIntegration, createVideo, importConfiguration, importPatients, evaluateRules, testRule, generateTasks, revokeConsent, draftNote, draftMessage, prioritizeQueue, suggestTime]
+          enum: [enroll, pauseEnrollment, resumeEnrollment, discharge, signPlan, reviewPlan, signNote, discardDraft, restoreDraft, acknowledge, resolve, dismiss, commitTime, voidTime, startTimer, stopTimer, discardTimer, completeTask, submitCheckin, acknowledgeEducation, recordAdherence, updatePreferences, disconnectDevice, simulateReading, calculateBilling, closePeriod, reopenPeriod, approveLine, bulkApproveLines, rejectLine, draftSummary, acceptDraft, rejectDraft, syncEhr, testIntegration, createVideo, importConfiguration, importPatients, evaluateRules, testRule, generateTasks, revokeConsent, draftNote, draftMessage, prioritizeQueue, suggestTime]
         id: { type: string }
         patientId: { type: string }
         program: { type: string }

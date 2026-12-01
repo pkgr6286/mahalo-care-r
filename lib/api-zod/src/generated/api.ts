@@ -2797,7 +2797,7 @@ export const UpdateRecordResponse = zod.object({
 
 
 export const PerformActionBody = zod.object({
-  "action": zod.enum(['enroll', 'pauseEnrollment', 'discharge', 'signPlan', 'reviewPlan', 'signNote', 'discardDraft', 'restoreDraft', 'acknowledge', 'resolve', 'dismiss', 'commitTime', 'voidTime', 'startTimer', 'stopTimer', 'discardTimer', 'completeTask', 'submitCheckin', 'acknowledgeEducation', 'recordAdherence', 'updatePreferences', 'disconnectDevice', 'simulateReading', 'calculateBilling', 'closePeriod', 'reopenPeriod', 'approveLine', 'bulkApproveLines', 'rejectLine', 'draftSummary', 'acceptDraft', 'rejectDraft', 'syncEhr', 'testIntegration', 'createVideo', 'importConfiguration', 'importPatients', 'evaluateRules', 'testRule', 'generateTasks', 'revokeConsent', 'draftNote', 'draftMessage', 'prioritizeQueue', 'suggestTime']),
+  "action": zod.enum(['enroll', 'pauseEnrollment', 'resumeEnrollment', 'discharge', 'signPlan', 'reviewPlan', 'signNote', 'discardDraft', 'restoreDraft', 'acknowledge', 'resolve', 'dismiss', 'commitTime', 'voidTime', 'startTimer', 'stopTimer', 'discardTimer', 'completeTask', 'submitCheckin', 'acknowledgeEducation', 'recordAdherence', 'updatePreferences', 'disconnectDevice', 'simulateReading', 'calculateBilling', 'closePeriod', 'reopenPeriod', 'approveLine', 'bulkApproveLines', 'rejectLine', 'draftSummary', 'acceptDraft', 'rejectDraft', 'syncEhr', 'testIntegration', 'createVideo', 'importConfiguration', 'importPatients', 'evaluateRules', 'testRule', 'generateTasks', 'revokeConsent', 'draftNote', 'draftMessage', 'prioritizeQueue', 'suggestTime']),
   "id": zod.string().optional(),
   "patientId": zod.string().optional(),
   "program": zod.string().optional(),

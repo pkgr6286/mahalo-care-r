@@ -31,13 +31,17 @@ import {ContactLogDialog} from "@/components/contact-log-dialog";
 import { errMsg, fmtDate, fmtDateTime, fmtRel, initials, mBool, mNum, mStr, PROGRAMS, PROGRAM_NAMES, ACTIVITIES, activityLabel, useAction, useSaveRecord } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { displayMinutes } from "@/lib/time-display";
 
 type Tab = "overview" | "profile" | "timeline" | "readings" | "careplans" | "enrollment" | "notes" | "time" | "messages" | "work" | "ehr" | "files";
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const q = useGetPatient(id);
   const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(window.location.search).get("tab") === "time" ? "time" : "overview"));
+  const q = useGetPatient(id, { query: {
+    refetchOnWindowFocus: "always",
+    refetchInterval: ["enrollment", "time"].includes(tab) ? 15_000 : false,
+  } });
 
   if (q.isLoading) return <div className="space-y-4"><div className="h-28 animate-pulse rounded-xl bg-muted" /><SkeletonRows rows={6} /></div>;
   if (q.isError || !q.data) return <ErrorState error={q.error ?? new Error("Patient not found")} onRetry={() => q.refetch()} />;
@@ -150,7 +154,7 @@ function PatientHeader({ p, records }: { p: Patient; records: CareRecord[] }) {
       )}
       <div className="grid grid-cols-2 border-t border-border sm:grid-cols-4">
         {[
-          { l: "Care minutes", v: progressText.minutes },
+          { l: "Eligible care minutes", v: progressText.minutes },
           { l: "Device days", v: progressText.device },
           { l: "Reading adherence", v: `${p.adherence}%` },
           { l: "Last contact", v: p.lastContact ? fmtRel(p.lastContact) : "No contact recorded" },
@@ -192,18 +196,20 @@ function RunningTimer({ r }: { r: CareRecord }) {
 function StartTimerDialog({ p, open, onOpenChange }: { p: Patient; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [program, setProgram] = useState(p.programs[0] ?? "CCM");
   const [activity, setActivity] = useState("care_coordination");
-  const { run, pending } = useAction();
+  const { run, pending, error, clearError } = useAction();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={o => { if (!pending) { clearError(); onOpenChange(o); } }}>
       <DialogContent className="max-w-md">
         <DialogHeader><DialogTitle>Start care timer</DialogTitle><DialogDescription>Time is attributed to one program. Stop the timer to commit it as evidence.</DialogDescription></DialogHeader>
         <div className="space-y-3">
           <Field label="Program"><select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value)} data-testid="select-timer-program">{(p.programs.length ? p.programs : PROGRAMS).map((g) => <option key={g} value={g}>{g}</option>)}</select></Field>
           <Field label="Activity" hint="Only eligible activity codes count toward billing"><select className={inputCls} value={activity} onChange={(e) => setActivity(e.target.value)} data-testid="select-timer-activity">{ACTIVITIES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}</select></Field>
         </div>
+        {!p.programs.length && <p className="text-xs text-muted-foreground">Activate or resume an enrollment before starting a timer.</p>}
+        {error && <p role="alert" className="text-sm text-destructive" data-testid="error-start-timer">{error}</p>}
         <DialogFooter>
-          <Btn variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Btn>
-          <Btn variant="primary" disabled={pending || !activity.trim()} onClick={() => run({ action: "startTimer", patientId: p.id, program, payload: { activity } }, () => onOpenChange(false))} data-testid="button-confirm-timer"><Play className="h-3.5 w-3.5" />Start</Btn>
+          <Btn variant="ghost" disabled={pending} onClick={() => { clearError(); onOpenChange(false); }}>Cancel</Btn>
+          <Btn variant="primary" disabled={pending || !activity.trim() || !p.programs.includes(program)} onClick={() => run({ action: "startTimer", patientId: p.id, program, payload: { activity } }, () => onOpenChange(false))} data-testid="button-confirm-timer"><Play className="h-3.5 w-3.5" />Start</Btn>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -399,16 +405,17 @@ function EnrollmentTab({ p, enrollments, consents }: { p: Patient; enrollments: 
   const { run, pending } = useAction();
   return (
     <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-      <Panel title="Program enrollments" action={allow("clinical.write") ? <Btn size="sm" variant="primary" onClick={() => setOpen(true)} data-testid="button-enroll"><Plus className="h-3.5 w-3.5" />Enroll</Btn> : undefined} bodyClass="p-0">
+      <Panel title="Program enrollments" sub="Status refreshes every 15 seconds while open." action={allow("clinical.write") ? <Btn size="sm" variant="primary" onClick={() => setOpen(true)} data-testid="button-enroll"><Plus className="h-3.5 w-3.5" />Enroll</Btn> : undefined} bodyClass="p-0">
         {enrollments.length ? enrollments.map((e) => (
           <div key={e.id} className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-b-0 sm:flex-row sm:items-center" data-testid={`row-enrollment-${e.id}`}>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-sm font-medium"><ProgramTag p={e.program} />{PROGRAM_NAMES[e.program ?? ""] ?? e.title}<StatusPill value={e.status} /></div>
               <div className="text-xs text-muted-foreground">Since {fmtDate(e.date ?? e.createdAt)}{mStr(e, "billingProvider") && ` · Billing ${mStr(e, "billingProvider")}`}{mStr(e, "condition") && ` · ${mStr(e, "condition")}`}</div>
             </div>
-            {allow("clinical.write") && e.status === "active" && (
+            {allow("clinical.write") && ["active", "paused"].includes(e.status) && (
               <div className="flex gap-1.5">
-                <ConfirmButton label="Pause" icon={<Pause className="h-3.5 w-3.5" />} title={`Pause ${e.program}`} desc="Paused enrollments stop accruing billable time until resumed." confirmLabel="Pause" pending={pending} onConfirm={(_, close) => run({ action: "pauseEnrollment", id: e.id }, close)} testid={`button-pause-${e.id}`} />
+                {e.status === "active" ? <ConfirmButton label="Pause" icon={<Pause className="h-3.5 w-3.5" />} title={`Pause ${e.program}`} desc="Stop all running timers for this program first. Paused enrollments cannot start new time." confirmLabel="Pause" pending={pending} onConfirm={(_, close) => run({ action: "pauseEnrollment", id: e.id }, close)} testid={`button-pause-${e.id}`} />
+                  : <ConfirmButton label="Resume" icon={<Play className="h-3.5 w-3.5" />} title={`Resume ${e.program}`} desc="Resume the original enrollment with its existing history and current captured consent. Revoked consent cannot be bypassed; discharge and re-enroll with renewed consent instead." confirmLabel="Resume" pending={pending} onConfirm={(_, close) => run({ action: "resumeEnrollment", id: e.id }, close)} testid={`button-resume-${e.id}`} />}
                 <ConfirmButton label="Discharge" icon={<Ban className="h-3.5 w-3.5" />} variant="danger" title={`Discharge from ${e.program}`} desc="The patient leaves this program. Open work for the program will close." reason confirmLabel="Discharge" pending={pending} onConfirm={(reason, close) => run({ action: "discharge", id: e.id, reason }, close)} testid={`button-discharge-${e.id}`} />
               </div>
             )}
@@ -523,7 +530,7 @@ function NotesTab({ p, notes, drafts }: { p: Patient; notes: CareRecord[]; draft
         ))}
         <Pager {...notePage} noun="notes" className="rounded-lg border" testid="pager-notes" />
       </div>
-      <Panel className="min-w-0 self-start" title={<span className="flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-primary" />Drafts for review{pendingDrafts.length > 0 && <Pill tone="indigo">{pendingDrafts.length}</Pill>}</span>} sub="Nothing is filed, sent, signed or logged without a clinician.">
+      <Panel className="min-w-0 self-start" title={<span className="flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-primary" />AI drafts for review{pendingDrafts.length > 0 && <Pill tone="indigo">{pendingDrafts.length}</Pill>}</span>} sub="Assistant suggestions only. Manually saved note drafts appear in the Notes list. Nothing is filed, sent, signed or logged without a clinician.">
         {pendingDrafts.length ? draftPage.slice.map((d) => (
           <DraftCard key={d.id} d={d} />
         )) : <p className="text-xs text-muted-foreground" data-testid="text-no-drafts">No drafts waiting. Use Assist to prepare one.</p>}
@@ -558,7 +565,7 @@ function TimeTab({ p, time }: { p: Patient; time: CareRecord[] }) {
               <div className="flex flex-wrap items-center gap-2 text-sm"><span className={cn(t.status === "voided" && "line-through")}>{mStr(t, "activity") ? activityLabel(mStr(t, "activity")) : t.title}</span><ProgramTag p={t.program} />{mBool(t, "isInteractive") && <Pill tone="indigo">interactive</Pill>}<StatusPill value={t.status} /></div>
               <div className="text-xs text-muted-foreground">{fmtDateTime(mStr(t, "startedAt") || t.createdAt)} {mStr(t, "endedAt") && `to ${fmtDate(mStr(t, "endedAt"), "h:mm a")}`} · {t.assignee ?? "Care team"} · {mStr(t, "source") || "manual"}</div>
             </div>
-            <span className="tnum font-mono text-sm font-medium">{t.value ?? 0} min</span>
+            <span className="tnum font-mono text-sm font-medium" title={`Exact interval: ${t.value ?? 0} minutes`}>{displayMinutes(t.value ?? 0)} min</span>
             {allow("time.write") && canVoid(t) && t.status !== "voided" && t.status !== "running" && (
               <ConfirmButton label="Void" variant="ghost" title="Void time entry" desc="Voided time is excluded from billing but kept in the audit trail." reason confirmLabel="Void entry" pending={pending} onConfirm={(reason, close) => run({ action: "voidTime", id: t.id, reason }, close)} testid={`button-void-${t.id}`} />
             )}
@@ -576,24 +583,25 @@ function TimeTab({ p, time }: { p: Patient; time: CareRecord[] }) {
 
 function LogTimeDialog({ p, open, onOpenChange }: { p: Patient; open: boolean; onOpenChange: (o: boolean) => void }) {
   const now = new Date();
-  const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
   const [program, setProgram] = useState(p.programs[0] ?? "CCM");
   const [activity, setActivity] = useState("review_data");
-  const [start, setStart] = useState(local(new Date(now.getTime() - 20 * 60000)));
-  const [end, setEnd] = useState(local(now));
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [interactive, setInteractive] = useState(false);
   const [manualReason, setManualReason] = useState("");
   const { run, pending } = useAction();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
-        <DialogHeader><DialogTitle>Log care time</DialogTitle><DialogDescription>Overlapping or out-of-period time is rejected by the rules engine.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Log care time</DialogTitle><DialogDescription>Enter the actual completed interval, including seconds. No time is assumed. Overlapping, future or out-of-period time is rejected.</DialogDescription></DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Program"><select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value)} data-testid="select-time-program">{(p.programs.length ? p.programs : PROGRAMS).map((g) => <option key={g}>{g}</option>)}</select></Field>
           <Field label="Activity" hint="Only eligible activity codes count toward billing"><select className={inputCls} value={activity} onChange={(e) => setActivity(e.target.value)} data-testid="select-time-activity">{ACTIVITIES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}</select></Field>
-          <Field label="Started"><input type="datetime-local" className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} data-testid="input-time-start" /></Field>
-          <Field label="Ended"><input type="datetime-local" className={inputCls} value={end} onChange={(e) => setEnd(e.target.value)} data-testid="input-time-end" /></Field>
+          <Field label="Started"><input type="datetime-local" step="1" max={local(now)} className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} data-testid="input-time-start" /></Field>
+          <Field label="Ended"><input type="datetime-local" step="1" max={local(now)} className={inputCls} value={end} onChange={(e) => setEnd(e.target.value)} data-testid="input-time-end" /></Field>
         </div>
+        <p className="text-xs text-muted-foreground">These inputs use your browser timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}. Do not round a short review up to a full minute. Use the timer for work being performed now.</p>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={interactive} onChange={(e) => setInteractive(e.target.checked)} data-testid="checkbox-interactive" />Activity involved patient communication</label>
         <p className="text-xs text-muted-foreground">A completed phone or video interaction must be logged separately to support live-contact billing evidence.</p>
         <Field label="Manual-entry reason" hint="Required for entries longer than 30 minutes"><input className={inputCls} value={manualReason} onChange={e=>setManualReason(e.target.value)} data-testid="input-manual-time-reason" /></Field>

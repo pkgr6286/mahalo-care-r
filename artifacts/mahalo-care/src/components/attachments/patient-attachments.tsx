@@ -37,7 +37,11 @@ function validate(f: File): string | null {
 export function PatientAttachments({ patientId, audience }: { patientId: string; audience: "staff" | "patient" }) {
   const qc = useQueryClient();
   const key = getListPatientAttachmentsQueryKey(patientId);
-  const list = useListPatientAttachments(patientId, { query: { queryKey: key } });
+  const list = useListPatientAttachments(patientId, { query: {
+    queryKey: key,
+    refetchOnWindowFocus: "always",
+    refetchInterval: 15_000,
+  } });
   const requestUpload = useRequestPatientAttachmentUpload();
   const complete = useCompletePatientAttachment();
   const input = useRef<HTMLInputElement>(null);
@@ -86,7 +90,7 @@ export function PatientAttachments({ patientId, audience }: { patientId: string;
   return (
     <Panel
       title={<span className="flex items-center gap-2"><FileLock2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.6} />Supporting files</span>}
-      sub={audience === "staff" ? "Private PDFs, quarantined on upload. Separate from signed clinical documents." : "Share a PDF with your care team. Files stay private and are held for review."}
+      sub={audience === "staff" ? "Private PDFs, quarantined on upload. Separate from signed clinical documents. Review status refreshes every 15 seconds while open." : "Share a PDF with your care team. Files stay private and are held for review. Status refreshes every 15 seconds while open."}
       action={<Btn size="sm" onClick={() => input.current?.click()} disabled={busy} data-testid="button-pick-attachment"><FileUp className="h-3.5 w-3.5" strokeWidth={1.6} />Choose PDF</Btn>}
     >
       <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => pick(e.target.files?.[0])} data-testid="input-attachment-file" />

@@ -13,6 +13,7 @@ import { CaregiverAccessPanel } from "@/components/caregiver-access";
 import { errMsg, fmtDate, PROGRAM_NAMES } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { displayMinutes } from "@/lib/time-display";
 
 /* ============================ Hooks ============================ */
 export function useClinicalProfile(patientId: string) {
@@ -33,7 +34,7 @@ export function ProgressMeter({ label: l, value, target, sub }: { label: string;
     <div className="min-w-0">
       <div className="flex items-baseline justify-between gap-2 text-[11px] text-muted-foreground">
         <span>{l}</span>
-        <span className="tnum text-[13px] font-medium text-foreground">{value}<span className="text-[11px] font-normal text-muted-foreground"> / {target}</span></span>
+        <span className="tnum text-[13px] font-medium text-foreground" title={`Recorded precision: ${value}`}>{displayMinutes(value)}<span className="text-[11px] font-normal text-muted-foreground"> / {displayMinutes(target)}</span></span>
       </div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted"><div className={cn("h-full rounded-full transition-[width] duration-700", met ? "bg-[hsl(162_55%_38%)]" : "bg-primary")} style={{ width: `${pct}%` }} /></div>
       {sub && <div className="mt-1 text-[10.5px] text-muted-foreground">{sub}</div>}
@@ -65,7 +66,7 @@ function ProgressRow({ p, compact }: { p: ProgramProgress; compact: boolean }) {
         {p.policyLabel && <span className="truncate text-[11px] text-muted-foreground" title="Program policy applied to this enrollment">{p.policyLabel}</span>}
       </div>
       <div className={cn("mt-3 grid gap-4", device ? "sm:grid-cols-2" : "sm:grid-cols-1 sm:max-w-xs")}>
-        <ProgressMeter label="Care minutes" value={p.minutes} target={p.minuteTarget} sub={p.periodLabel} />
+        <ProgressMeter label="Policy-eligible care minutes" value={p.minutes} target={p.minuteTarget} sub={<>{p.periodLabel} · Recorded time may be excluded by activity or credential. See Time and billing evidence for details.</>} />
         {device && <ProgressMeter label="Device days" value={p.deviceDays} target={p.deviceDayTarget} sub={<>Monitoring window {day(p.windowStart)} to {day(p.windowEnd)}{p.supplyWindowComplete ? " · complete" : " · in progress"}</>} />}
       </div>
       <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">

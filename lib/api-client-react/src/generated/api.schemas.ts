@@ -1721,6 +1721,7 @@ export type ActionInputAction = typeof ActionInputAction[keyof typeof ActionInpu
 export const ActionInputAction = {
   enroll: 'enroll',
   pauseEnrollment: 'pauseEnrollment',
+  resumeEnrollment: 'resumeEnrollment',
   discharge: 'discharge',
   signPlan: 'signPlan',
   reviewPlan: 'reviewPlan',

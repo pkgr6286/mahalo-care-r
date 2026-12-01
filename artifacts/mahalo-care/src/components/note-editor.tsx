@@ -6,11 +6,12 @@ import {PROGRAMS,useSaveRecord} from "@/lib/api";
 import {ConflictNotice} from "@/components/draft-lifecycle";
 import {isConflict} from "@/lib/record-lifecycle";
 import {activeTemplate} from "@/lib/policy";
+import {TemplateReadiness} from "@/components/template-readiness";
 
 type Section={key:string;label:string;required:boolean};
 const sectionsFrom=(value:unknown):Section[]=>Array.isArray(value)?value.filter((v):v is Section=>!!v&&typeof v==="object"&&typeof v.key==="string"&&typeof v.label==="string"&&typeof v.required==="boolean"):[];
 export function NoteEditor({patient,record,onClose}:{patient:Patient;record:CareRecord|null;onClose:()=>void}) {
-  const policies=useListProgramPolicies(),{save,pending}=useSaveRecord();
+  const policies=useListProgramPolicies(),{save,pending,error}=useSaveRecord();
   const [startedAt]=useState(record?.updatedAt),[conflict,setConflict]=useState(false);
   const [program,setProgram]=useState(record?.program??patient.programs[0]??"CCM");
   const [title,setTitle]=useState(record?.title??"Care follow-up");
@@ -36,10 +37,12 @@ export function NoteEditor({patient,record,onClose}:{patient:Patient;record:Care
           </select>
         </Field>
         {policies.isError&&<ErrorState error={policies.error} onRetry={()=>policies.refetch()}/>}
+        {!policies.isLoading&&!policies.isError&&!templates.length&&<TemplateReadiness items={policies.data?.items??[]} program={program} kind="note_template"/>}
         {templateId?sections.length?sections.map(section=><Field key={section.key} label={section.label} hint={section.required?"Required before signing":"Optional"}>
           <textarea rows={4} className={`${inputCls} h-auto py-2`} value={values[section.key]??""} onChange={e=>setValues({...values,[section.key]:e.target.value})} maxLength={12000} data-testid={`input-note-section-${section.key}`}/>
         </Field>):<p className="text-sm text-destructive">This template is unavailable. Refresh the policy list or choose another template.</p>:<Field label="Note body"><textarea rows={10} className={`${inputCls} h-auto py-2`} value={description} onChange={e=>setDescription(e.target.value)} data-testid="input-note-body"/></Field>}
       </div>
+      {error&&!conflict&&<p role="alert" className="text-sm text-destructive">{error}</p>}
       <DialogFooter>
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
         <Btn variant="primary" disabled={pending||!title.trim()||(!!templateId&&!sections.length)} onClick={()=>save("notes",{title:title.trim(),patientId:patient.id,program,status:"draft",description,metadata:{...record?.metadata,templateId:templateId||null,sectionValues:templateId?values:{}}},record?.id,()=>onClose(),{expectedUpdatedAt:startedAt,onError:e=>setConflict(isConflict(e))})} data-testid="button-save-note">Save draft</Btn>

@@ -1,6 +1,6 @@
 import { CareplanTemplateSchema, NoteTemplateSchema } from "./program-policy-schema";
 
-type Program = "RTM" | "RPM" | "CCM";
+type Program = "RTM" | "RPM" | "CCM" | "PCM" | "BHI";
 
 function plan(program: Program, key: string, title: string, description: string, goals: string[], interventions: string[], fields: Record<string, unknown> = {}) {
   return {
@@ -69,6 +69,18 @@ const plans = [
     ["Confirm the documented kidney diagnosis and responsible clinician; do not infer a stage.",
       "Reconcile medications and route any kidney-related medication concerns for clinician review.",
       "Document pending follow-up from the treating teams and identify who will close each item."]),
+  plan("PCM", "pcm_default", "Principal-condition coordination",
+    "Document one clinician-identified complex condition and its patient-specific management needs. This starter does not establish eligibility.",
+    ["Agree on a measurable patient-specific goal for the principal condition."],
+    ["Confirm the exact qualifying problem, prospective duration and significant-risk rationale with the responsible clinician.",
+      "Reconcile the documented care plan and medication list without inferring treatment changes.",
+      "Assign follow-up ownership and clinician-approved escalation instructions."]),
+  plan("BHI", "bhi_default", "Behavioral health assessment and follow-up",
+    "Structure general BHI documentation around the responsible clinician's assessment, a reviewed measure and a clear follow-up pathway. Not a completed assessment or CoCM consultation.",
+    ["Agree on one patient-prioritized functional goal and how progress will be reviewed."],
+    ["Document the clinician's actual initial assessment and use an appropriate practice-reviewed symptom measure.",
+      "Identify the behavioral care owner, clinical reviewer and practice-approved escalation pathway.",
+      "Record follow-up responsibilities without inferring safety findings from a questionnaire score."]),
 ];
 
 const noteSections = {
@@ -84,8 +96,16 @@ const noteSections = {
     intake: ["Documented chronic conditions", "Patient priorities and barriers", "Medication and care-team review", "Agreed coordination plan"],
     followup: ["Progress on patient goals", "Condition or medication changes reported", "Coordination actually completed", "Next steps and ownership"],
   },
+  PCM: {
+    intake: ["Principal condition and documented complexity", "Expected duration and patient-specific risk", "Current treatment and responsible clinician", "Patient goals and follow-up ownership"],
+    followup: ["Progress on the principal-condition goal", "Reported symptoms, changes and barriers", "Coordination actually completed", "Next steps and responsible clinician"],
+  },
+  BHI: {
+    intake: ["Initial assessment and source", "Reviewed symptom measure and functioning", "Patient priorities and clinical review", "Referral pathway and follow-up ownership"],
+    followup: ["Symptoms and function since last review", "Measure results and clinical interpretation", "Coordination actually completed", "Next steps and escalation pathway"],
+  },
 };
-const notes = (["RTM", "RPM", "CCM"] as const).flatMap(program =>
+const notes = (["RTM", "RPM", "CCM", "PCM", "BHI"] as const).flatMap(program =>
   (["intake", "followup"] as const).map(purpose => ({
     kind: "note_template" as const, program,
     body: NoteTemplateSchema.parse({

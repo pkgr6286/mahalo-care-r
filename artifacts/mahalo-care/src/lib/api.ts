@@ -1,16 +1,22 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
 import {
   usePerformAction,
   useCreateRecord,
   useUpdateRecord,
-  type getListRecordsQueryKey,
+  getListRecordsQueryKey,
+  getGetPatientQueryKey,
+  getGetCurrentUserQueryKey,
   type ActionInput,
   type ActionResult,
   type CareRecord,
   type RecordInput,
+  type Patient,
+  type User,
 } from "@workspace/api-client-react";
 import { format, formatDistanceToNowStrict, isValid, parseISO } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { mergeRecords } from "@/lib/merge-records";
 
 export type Kind = Parameters<typeof getListRecordsQueryKey>[0];
 export type ActionName = ActionInput["action"];
@@ -32,27 +38,68 @@ export function isUnauthorized(e: unknown) {
   return !!e && typeof e === "object" && "status" in e && (e as { status: number }).status === 401;
 }
 
+function accessContext(qc: QueryClient) {
+  const user = qc.getQueryData<User>(getGetCurrentUserQueryKey());
+  return user ? JSON.stringify([user.id, user.role, user.credential, user.activeLocation, user.permissions, user.sessionLocked, user.emergencyContext]) : null;
+}
+
+async function applyConfirmedRecords(qc: QueryClient, changes: CareRecord[], context: string | null) {
+  // An old request must never populate a different identity/site's cache.
+  if (!context || accessContext(qc) !== context) return;
+  const patientIds = new Set(changes.map(r => r.patientId).filter((id): id is string => !!id));
+  for (const patientId of patientIds) {
+    const key = getGetPatientQueryKey(patientId);
+    await qc.cancelQueries({ queryKey: key, exact: true });
+    if (accessContext(qc) !== context) return;
+    qc.setQueryData<{ patient: Patient; records: CareRecord[] }>(key, old => old
+      ? { ...old, records: mergeRecords(old.records, changes.filter(r => r.patientId === patientId)) }
+      : old);
+  }
+  for (const kind of new Set(changes.map(r => r.kind))) {
+    const key = getListRecordsQueryKey(kind as Kind);
+    await qc.cancelQueries({ queryKey: key, exact: true });
+    if (accessContext(qc) !== context) return;
+    qc.setQueryData<CareRecord[]>(key, old => old ? mergeRecords(old, changes.filter(r => r.kind === kind)) : old);
+  }
+}
+
 export function useAction() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const m = usePerformAction();
-  const run = (input: ActionInput, onDone?: (r: ActionResult) => void, opts?: { always?: boolean }) =>
-    m.mutate(
-      { data: input },
-      {
-        onSuccess: (r) => {
-          qc.invalidateQueries();
-          toast({
-            title: r.success ? "Recorded" : "Not completed",
-            description: r.message,
-            variant: r.success ? undefined : "destructive",
-          });
-          if (r.success || opts?.always) onDone?.(r);
-        },
-        onError: (e) => toast({ title: "Action failed", description: errMsg(e), variant: "destructive" }),
-      },
-    );
-  return { run, pending: m.isPending };
+  const inFlight = useRef(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (input: ActionInput, onDone?: (r: ActionResult) => void, opts?: { always?: boolean }) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setRefreshing(true);
+    setError(null);
+    const context = accessContext(qc);
+    try {
+      // Per-call mutate callbacks can be lost when refetching unmounts an
+      // editor. Keep completion attached to the request promise instead.
+      const r = await m.mutateAsync({ data: input });
+      await applyConfirmedRecords(qc, [...(r.records ?? []), ...(r.record ? [r.record] : [])], context);
+      if (accessContext(qc) !== context) return;
+      if (!r.success) setError(r.message);
+      toast({
+        title: r.success ? "Recorded" : "Not completed",
+        description: r.message,
+        variant: r.success ? undefined : "destructive",
+      });
+      if (r.success || opts?.always) onDone?.(r);
+    } catch (e) {
+      setError(errMsg(e));
+      toast({ title: "Action failed", description: errMsg(e), variant: "destructive" });
+    } finally {
+      // Refresh even after an ambiguous transport error: never assume that a
+      // failed response means the server did not commit the operation.
+      try { await qc.invalidateQueries(); }
+      finally { inFlight.current = false; setRefreshing(false); }
+    }
+  };
+  return { run, pending: m.isPending || refreshing, error, clearError: () => setError(null) };
 }
 
 export function useSaveRecord() {
@@ -60,24 +107,38 @@ export function useSaveRecord() {
   const { toast } = useToast();
   const c = useCreateRecord();
   const u = useUpdateRecord();
+  const inFlight = useRef(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   /** opts.expectedUpdatedAt: updatedAt of the record when the user STARTED editing; a stale write returns 409. */
-  const save = (kind: Kind, data: RecordInput, id?: string, onDone?: (r: CareRecord) => void, opts?: { expectedUpdatedAt?: string; onError?: (e: unknown) => void }) => {
-    const cb = {
-      onSuccess: (r: CareRecord) => {
-        qc.invalidateQueries();
-        toast({ title: id ? "Changes saved" : "Created", description: r.title });
-        onDone?.(r);
-      },
-      onError: (e: unknown) => {
-        const conflict = !!e && typeof e === "object" && "status" in e && (e as { status: number }).status === 409;
-        toast({ title: conflict ? "Not saved: record changed" : "Could not save", description: conflict ? "Someone else saved a newer version. Your unsaved text is kept in the editor." : errMsg(e), variant: "destructive" });
-        opts?.onError?.(e);
-      },
-    };
-    if (id) u.mutate({ kind, id, data: opts?.expectedUpdatedAt ? { ...data, expectedUpdatedAt: opts.expectedUpdatedAt } : data }, cb);
-    else c.mutate({ kind, data }, cb);
+  const save = async (kind: Kind, data: RecordInput, id?: string, onDone?: (r: CareRecord) => void, opts?: { expectedUpdatedAt?: string; onError?: (e: unknown) => void }) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setRefreshing(true);
+    setError(null);
+    const context = accessContext(qc);
+    try {
+      const r = id
+        ? await u.mutateAsync({ kind, id, data: opts?.expectedUpdatedAt ? { ...data, expectedUpdatedAt: opts.expectedUpdatedAt } : data })
+        : await c.mutateAsync({ kind, data });
+      await applyConfirmedRecords(qc, [r], context);
+      if (accessContext(qc) !== context) return;
+      toast({ title: id ? "Changes saved" : "Created", description: r.title });
+      onDone?.(r);
+    } catch (e) {
+      const conflict = !!e && typeof e === "object" && "status" in e && (e as { status: number }).status === 409;
+      const message = conflict ? "Someone else saved a newer version. Your unsaved text is kept in the editor." : errMsg(e);
+      setError(message);
+      toast({ title: conflict ? "Not saved: record changed" : "Could not save", description: message, variant: "destructive" });
+      opts?.onError?.(e);
+    } finally {
+      try { await qc.invalidateQueries(); }
+      finally {
+        inFlight.current = false; setRefreshing(false);
+      }
+    }
   };
-  return { save, pending: c.isPending || u.isPending };
+  return { save, pending: c.isPending || u.isPending || refreshing, error };
 }
 
 /** Strip a record down to the RecordInput shape for updates */
