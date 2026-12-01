@@ -14,7 +14,7 @@ const SEVERITIES = ["low", "medium", "high", "critical"];
 const VIEWS = [{ id: "guided", label: "Guided" }, { id: "json", label: "Advanced JSON" }, { id: "preview", label: "Preview" }] as const;
 type View = (typeof VIEWS)[number]["id"];
 
-export function RuleEditor({ record, preset, readOnly, canPreview, onClose }: { record: CareRecord | null; preset?: RuleDraft; readOnly: boolean; canPreview: boolean; onClose: () => void }) {
+export function RuleEditor({ record, preset, readOnly, canPreview, initialView="guided",onClose }: { record: CareRecord | null; preset?: RuleDraft; readOnly: boolean; canPreview: boolean; initialView?:View; onClose: () => void }) {
   const init = useMemo(() => {
     if (record) {
       const c = canonicalize((record.metadata ?? {}) as Rule);
@@ -31,7 +31,7 @@ export function RuleEditor({ record, preset, readOnly, canPreview, onClose }: { 
   const [rule, setRule] = useState<Rule>(init.rule);
   const [text, setText] = useState(() => JSON.stringify(init.rule, null, 2));
   const [jsonErr, setJsonErr] = useState<string | null>(null);
-  const [view, setView] = useState<View>(readOnly ? "guided" : "guided");
+  const [view, setView] = useState<View>(initialView==="preview"&&(!record||!canPreview)?"guided":initialView);
   const [dropped, setDropped] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const { save, pending } = useSaveRecord();

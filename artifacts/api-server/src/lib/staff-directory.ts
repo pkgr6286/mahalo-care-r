@@ -1,5 +1,5 @@
 import {and,desc,eq,sql} from "drizzle-orm";
-import {db,records,users} from "@workspace/db";
+import {db,records,users,datasetMemberships} from "@workspace/db";
 import {addRecord,patchRecord,type Actor,type Store} from "./store";
 import {clinicalAccount,clinicalRecord} from "./datasets";
 import {isDeepStrictEqual} from "node:util";
@@ -21,6 +21,8 @@ export async function assertManualDirectoryCreation(s:Store,metadata:Record<stri
 }
 /** Directory labels mirror accounts; directory rows are never an authorization source. */
 export async function syncClinicalStaffDirectory(s:Store,u:StaffIdentity,actor:Actor){
+  const [retired]=await s.select({id:datasetMemberships.entityId}).from(datasetMemberships).where(and(eq(datasetMemberships.entityType,"user"),eq(datasetMemberships.entityId,u.id),sql`${datasetMemberships.dataset} IN ('legacy','validation')`));
+  if(retired)return;
   const [prior]=await s.select().from(records).where(and(eq(records.kind,"staff"),clinicalRecord,sql`${records.metadata}->>'userId'=${u.id}`)).orderBy(desc(records.createdAt)).limit(1);
   const roles=Object.keys(u.siteRoles).length?Object.values(u.siteRoles):[u.role];
   const eligible=!["patient","caregiver"].includes(u.role)&&professionalCredentials.has(u.credential)&&roles.some(r=>clinicalRoles.has(r));

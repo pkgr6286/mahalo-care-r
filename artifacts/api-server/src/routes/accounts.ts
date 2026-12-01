@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {syncClinicalStaffDirectory} from "../lib/staff-directory";
-import { eq } from "drizzle-orm";
+import { and,eq } from "drizzle-orm";
 import { db, users } from "@workspace/db";
 import { CreateAccountBody, UpdateAccountBody, UpdateAccountParams, IssueAccountInvitationParams, ListAccountsResponse, CreateAccountResponse, UpdateAccountResponse } from "@workspace/api-zod";
 import { accountView, issueInvitation, protectLastAdministrator, revokeUserSessions } from "../lib/account-security";
@@ -51,7 +51,7 @@ accountsRouter.patch("/accounts/:accountId",async (req,res):Promise<void>=>{
   const result=await db.transaction(async s=>{
     // Same lock ordering as last-admin protection to make concurrent changes deterministic.
     const {sql}=await import("drizzle-orm");await s.execute(sql`select pg_advisory_xact_lock(7348202)`);
-    const [old]=await s.select().from(users).where(eq(users.id,accountId)).for("update");
+    const [old]=await s.select().from(users).where(and(eq(users.id,accountId),clinicalAccount)).for("update");
     const u=requireValue(old,"Account not found");
     validateSiteRoles(input.role??u.role,input.siteRoles??u.siteRoles);
     if(input.siteRoles!==undefined){
@@ -73,7 +73,7 @@ accountsRouter.patch("/accounts/:accountId",async (req,res):Promise<void>=>{
 accountsRouter.post("/accounts/:accountId/invitation",async (req,res):Promise<void>=>{
   const {accountId}=IssueAccountInvitationParams.parse(req.params);
   const result=await db.transaction(async s=>{
-    const [u]=await s.select().from(users).where(eq(users.id,accountId)).for("update");
+    const [u]=await s.select().from(users).where(and(eq(users.id,accountId),clinicalAccount)).for("update");
     return issueInvitation(s,requireValue(u,"Account not found"),res.locals.actor as Actor);
   });
   res.json(CreateAccountResponse.parse(result));

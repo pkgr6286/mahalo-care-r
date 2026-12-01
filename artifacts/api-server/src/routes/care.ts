@@ -1,4 +1,5 @@
 import {assertManagedDirectoryIdentity,assertManualDirectoryCreation} from "../lib/staff-directory";
+import {validateLocationIdentity} from "../lib/location-identity";
 import { Router } from "express";
 import {isReleasedPatientDocument} from "../lib/document-access";
 import { eq, desc, and } from "drizzle-orm";
@@ -106,6 +107,10 @@ careRouter.post("/records/:kind",async (req,res):Promise<void>=>{
   if(["notes","careplans","exceptions","responses","interactions"].includes(kind)&&!input.patientId) throw new AppError(400,"Select a patient for this clinical record");
   if(kind==="interactions"&&input.metadata?.isLiveTwoWay===true&&input.status!=="completed") throw new AppError(400,"Only completed interactions can count as live contact");
   const r=await db.transaction(async s=>{
+    if(kind==="locations"){
+      const {sql}=await import("drizzle-orm");await s.execute(sql`select pg_advisory_xact_lock(7348202)`);
+      input.title=await validateLocationIdentity(s,input.title);
+    }
     if(kind==="staff")await assertManualDirectoryCreation(s,input.metadata);
     if(kind==="interactions"&&input.metadata?.kind==="manual_contact"&&!(await allRecords(s,"enrollments")).some(e=>e.patientId===input.patientId&&e.program===input.program&&e.status==="active"))
       throw new AppError(400,"Select one of this patient's active programs for contact documentation");
@@ -122,11 +127,13 @@ careRouter.patch("/records/:kind/:id",async (req,res):Promise<void>=>{
   if(protectedKinds.includes(kind)||kind==="observations") throw new AppError(400,"Use a workflow action to change this record; source readings cannot be overwritten");
   if(["notes","careplans"].includes(kind)&&input.status&&input.status!=="draft") throw new AppError(400,"Use the signing workflow to change document status");
   const r=await db.transaction(async s=>{
+    if(kind==="locations"){const {sql}=await import("drizzle-orm");await s.execute(sql`select pg_advisory_xact_lock(7348202)`);}
     await s.select({id:records.id}).from(records).where(eq(records.id,id)).for("update");
     const old=await getRecord(s,id,kind);
     if(kind==="interactions"&&(old.metadata.isLiveTwoWay===true||input.metadata?.isLiveTwoWay===true||input.metadata?.kind==="manual_contact"))
       throw new AppError(400,"Contact evidence cannot be overwritten; record a new attestation instead");
     if(kind==="staff")assertManagedDirectoryIdentity(old,input);
+    if(kind==="locations"&&input.title!==undefined)input.title=await validateLocationIdentity(s,input.title,id);
     if(["notes","careplans"].includes(kind)&&old.status==="cancelled") throw new AppError(409,"Restore this discarded draft with a reason before editing it");
     if(expectedUpdatedAt&&expectedUpdatedAt.getTime()!==old.updatedAt.getTime()) throw new AppError(409,"This record changed while you were editing. Refresh it and review the latest version before saving.");
     if(isEhrCache(old))throw new AppError(400,"Cached EHR history is read-only; refresh or confirm identity instead");
@@ -161,9 +168,9 @@ careRouter.get("/settings",async (_req,res):Promise<void>=>{
   res.json(GetSettingsResponse.parse(requireValue(r).value));
 });
 careRouter.patch("/settings",async (req,res):Promise<void>=>{
-  const input=UpdateSettingsBody.parse(req.body);
-  try {new Intl.DateTimeFormat("en",{timeZone:input.timezone});} catch {throw new AppError(400,"Invalid IANA timezone");}
-  await db.update(settings).set({value:input}).where(eq(settings.id,"practice"));
+  const {validatedPracticeSettings}=await import("../lib/practice-settings");
+  const input=validatedPracticeSettings(UpdateSettingsBody.parse(req.body));
+  await db.update(settings).set({value:{...input}}).where(eq(settings.id,"practice"));
   await writeAudit(db,actor(res),"update_practice_settings","practice");
   res.json(input);
 });

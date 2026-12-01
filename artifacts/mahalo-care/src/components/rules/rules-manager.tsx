@@ -70,7 +70,7 @@ export function RulesManager() {
                 <div className="mt-0.5 text-[11px] text-muted-foreground">{[rule.rule.owner_role ? `Owner ${String(rule.rule.owner_role).replace(/_/g, " ")}` : "", rule.rule.version ? `v${rule.rule.version}` : "", `updated ${fmtRel(r.updatedAt)}`].filter(Boolean).join(" · ")}</div>
               </div>
               <div className="flex shrink-0 gap-1.5">
-                {canPreview && <Btn size="sm" onClick={() => setOpen({ record: r, readOnly: !isAdmin })} data-testid={`button-preview-rule-${r.id}`}><FlaskConical className="h-3.5 w-3.5" />Preview</Btn>}
+                {canPreview && <Btn size="sm" onClick={() => setOpen({ record: r, readOnly: !isAdmin,view:"preview" })} data-testid={`button-preview-rule-${r.id}`}><FlaskConical className="h-3.5 w-3.5" />Preview</Btn>}
                 {isAdmin ? <Btn size="sm" variant="ghost" onClick={() => setOpen({ record: r, readOnly: false })} data-testid={`button-edit-${r.id}`}><Pencil className="h-3.5 w-3.5" />Edit</Btn>
                   : <Btn size="sm" variant="ghost" onClick={() => setOpen({ record: r, readOnly: true })} data-testid={`button-view-${r.id}`}><Eye className="h-3.5 w-3.5" />View</Btn>}
               </div>
@@ -78,7 +78,7 @@ export function RulesManager() {
           )} />
         </ul>
       )}
-      {open && <RuleEditor key={open.record?.id ?? open.preset?.title ?? "new"} record={open.record} preset={open.preset} readOnly={open.readOnly} canPreview={canPreview} onClose={() => setOpen(null)} />}
+      {open && <RuleEditor key={open.record?.id ?? open.preset?.title ?? "new"} record={open.record} preset={open.preset} readOnly={open.readOnly} canPreview={canPreview} initialView={open.view} onClose={() => setOpen(null)} />}
     </div>
   );
 }

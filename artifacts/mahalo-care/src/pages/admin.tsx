@@ -18,6 +18,7 @@ import { EducationAuthoring } from "@/components/admin/education-authoring";
 import { ConfigTransferPanel } from "@/components/admin/config-transfer";
 import { GovernanceReports } from "@/components/security-reports";
 import { PatientImport } from "@/components/patient-import";
+import { StaffRetirement } from "@/components/admin/staff-retirement";
 
 type T = "settings" | "accounts" | "operations" | "locations" | "staff" | "rules" | "templates" | "instruments" | "education" | "integrations" | "audit" | "governance";
 
@@ -25,7 +26,7 @@ const CFG: Record<"locations" | "staff" | "rules" | "templates", { title: string
   locations: { title: "Site", titleLabel: "Site name", fields: ["status", "description"], status: ["active", "inactive"], meta: [{ key: "address", label: "Address" }, { key: "phone", label: "Phone" }], descLabel: "Notes" },
   staff: { title: "Directory entry", titleLabel: "Full name", fields: ["status"], status: ["active", "inactive"], meta: [{ key: "role", label: "Role" }, { key: "credential", label: "Credential" }, { key: "email", label: "Email" }, { key: "location", label: "Primary site" }] },
   rules: { title: "Rule", fields: ["program", "severity", "status", "description"], status: ["active", "paused", "draft"], meta: [{ key: "kind", label: "Rule kind", hint: "threshold, trend, missing_data, adherence, score, time_budget or device_days_at_risk" }, { key: "condition", label: "Condition expression", hint: "e.g. systolic >= 160" }, { key: "threshold", label: "Threshold", type: "number" }, { key:"days",label:"Days without data",type:"number" }, { key:"windowDays",label:"Window (days)",type:"number" }, { key:"minPoints",label:"Minimum trend samples",type:"number" }, { key:"rate",label:"Minimum completion rate (0–1)",type:"number" }, { key:"escalateAfterHours",label:"Escalate after hours",type:"number" }], descLabel: "What the rule detects" },
-  templates: { title: "Template", meta: [], fields: ["program", "status", "description"], status: ["active", "draft"], descLabel: "Template body" },
+  templates: { title: "Template", meta: [], fields: ["program", "status", "description"], status: ["draft", "active"], descLabel: "Template body" },
 };
 
 export default function AdminPage() {
@@ -39,7 +40,7 @@ export default function AdminPage() {
         {tab === "settings" && <PatientImport />}
         {tab === "accounts" && <AccountsTab />}
         {tab === "operations" && <OperationsTab />}
-        {(tab === "locations" || tab === "staff" || tab === "templates") && <RecordList kind={tab} />}
+        {(tab === "locations" || tab === "staff" || tab === "templates") && <RecordList kind={tab} onManageAccount={()=>setTab("accounts")} />}
         {tab === "rules" && <RulesManager />}
         {tab === "instruments" && <InstrumentReviewPanel />}
         {tab === "education" && <EducationAuthoring />}
@@ -63,7 +64,7 @@ function SettingsTab() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     upd.mutate({ data: v }, {
-      onSuccess: (s) => { qc.setQueryData(getGetSettingsQueryKey(), s); qc.invalidateQueries(); toast({ title: "Settings saved" }); },
+      onSuccess: (s) => { setV(s); qc.setQueryData(getGetSettingsQueryKey(), s); qc.invalidateQueries(); toast({ title: "Settings saved" }); },
       onError: (err) => toast({ title: "Could not save", description: errMsg(err), variant: "destructive" }),
     });
   };
@@ -76,8 +77,8 @@ function SettingsTab() {
           <Field label="Support phone"><input className={inputCls} value={v.supportPhone} onChange={set("supportPhone")} data-testid="input-support-phone" /></Field>
           <Field label="Timezone"><input className={inputCls} value={v.timezone} onChange={set("timezone")} data-testid="input-tz" /></Field>
           <Field label="Patient app name"><input className={inputCls} value={v.patientAppName} onChange={set("patientAppName")} data-testid="input-app-name" /></Field>
-          <Field label="Accent color"><div className="flex gap-2"><input type="color" className="h-9 w-12 rounded border border-input" value={v.accentColor} onChange={set("accentColor")} data-testid="input-accent" /><input className={inputCls} value={v.accentColor} onChange={set("accentColor")} /></div></Field>
-          <Field label="Quiet hours"><input className={inputCls} value={v.quietHours} onChange={set("quietHours")} placeholder="21:00-07:00" data-testid="input-quiet" /></Field>
+          <Field label="Accent color" hint="Saved configuration only; the product’s approved visual theme stays fixed."><div className="flex gap-2"><input type="color" className="h-9 w-12 rounded border border-input" value={v.accentColor} onChange={set("accentColor")} data-testid="input-accent" /><input className={inputCls} value={v.accentColor} onChange={set("accentColor")} /></div></Field>
+          <Field label="Quiet hours" hint="Default in each patient’s timezone; their explicit preferences take priority."><input className={inputCls} value={v.quietHours} onChange={set("quietHours")} placeholder="21:00-07:00" data-testid="input-quiet" /></Field>
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={v.notifications} onChange={(e) => setV({ ...v, notifications: e.target.checked })} data-testid="checkbox-notifications" />Send patient notifications (simulated delivery)</label>
           <div className="sm:col-span-2"><Btn type="submit" variant="primary" disabled={upd.isPending} data-testid="button-save-settings">{upd.isPending ? "Saving…" : "Save settings"}</Btn></div>
         </form>
@@ -87,24 +88,25 @@ function SettingsTab() {
   );
 }
 
-function RecordList({ kind }: { kind: "locations" | "staff" | "rules" | "templates" }) {
+function RecordList({ kind,onManageAccount }: { kind: "locations" | "staff" | "rules" | "templates";onManageAccount:()=>void }) {
   const q = useListRecords(kind as Kind);
+  const [status,setStatus]=useState("all");
   const dlg = useRecordDialog();
   const c = CFG[kind];
   return (
     <>
-      {kind === "staff" && <div className="mb-3 rounded-lg border border-dashed border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground" data-testid="note-staff-directory">Staff directory entries only. Adding someone here does not create a sign-in account or grant access.</div>}
+      {kind === "staff" && <><div className="mb-3 rounded-lg border border-dashed border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground" data-testid="note-staff-directory">Staff directory entries only. Adding someone here does not create a sign-in account or grant access. Linked account identity is managed under Accounts.</div><StaffRetirement/><Field label="Directory status" className="mb-3 max-w-xs"><select className={inputCls} value={status} onChange={e=>setStatus(e.target.value)} data-testid="filter-staff-status"><option value="all">All legitimate staff</option><option value="active">Active</option><option value="inactive">Inactive</option></select></Field></>}
       <div className="mb-3 flex justify-end"><Btn variant="primary" onClick={dlg.create} data-testid={`button-new-${kind}`}><Plus className="h-4 w-4" />Add {c.title.toLowerCase()}</Btn></div>
       {q.isLoading ? <SkeletonRows rows={5} /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !q.data?.length ? <EmptyState title={`No ${kind}`} /> : (
         <div className="rise overflow-hidden rounded-xl border border-card-border bg-card">
-          <PagedList items={q.data} noun={kind} testid={`pager-${kind}`} render={(r) => (
+          <PagedList items={q.data.filter(r=>kind!=="staff"||status==="all"||r.status===status)} noun={kind} testid={`pager-${kind}`} render={(r) => (
             <div key={r.id} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0" data-testid={`row-${kind}-${r.id}`}>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">{r.title}<ProgramTag p={r.program} />{r.severity && <StatusPill value={r.severity} />}<StatusPill value={r.status} /></div>
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">{r.title}<ProgramTag p={r.program} />{kind==="rules"&&r.severity && <StatusPill value={r.severity} />}<StatusPill value={r.status} /></div>
                 <div className="truncate text-xs text-muted-foreground">{staffSummary(r) ?? c.meta.map((m) => mStr(r, m.key)).filter(Boolean).join(" · ")}{r.description ? ` · ${r.description}` : ""}</div>
               </div>
               {kind === "rules" && <RulePreview ruleId={r.id} title={r.title} />}
-              <Btn size="sm" variant="ghost" onClick={() => dlg.edit(r)} data-testid={`button-edit-${r.id}`}><Pencil className="h-3.5 w-3.5" /></Btn>
+              <Btn size="sm" variant="ghost" aria-label={kind==="staff"&&r.metadata?.identitySource==="staff_account"?`Manage account for ${r.title}`:`Edit ${r.title}`} onClick={() => kind==="staff"&&r.metadata?.identitySource==="staff_account"?onManageAccount():dlg.edit(r)} data-testid={`button-edit-${r.id}`}>{kind==="staff"&&r.metadata?.identitySource==="staff_account"?"Manage account":<Pencil className="h-3.5 w-3.5" />}</Btn>
             </div>
           )} />
         </div>

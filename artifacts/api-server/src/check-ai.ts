@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import "./validation-fetch";
+import {ownValidationUser} from "./validation-fetch";
 import {randomUUID} from "node:crypto";
 import {db,pool,users,sessions} from "@workspace/db";
 import {eq} from "drizzle-orm";
@@ -18,6 +18,7 @@ const admin=client(),scoped=client(),patient=client(),frontdesk=client();
 async function main() {
   let patientId="",enrollmentId="";
   await admin.request("/auth/login",{email:"demo@mahalo.care",password:"MahaloDemo2026!"});
+  await ownValidationUser(scopedId);
   await db.insert(users).values({id:scopedId,email:`${scopedId}@example.test`,name:`Synthetic scoped ${run}`,role:"care_manager",credential:"RN",locationScopes:["Garden City"],passwordHash:await hashPassword("AiReviewVerify2026!")});
   try {
     await scoped.request("/auth/login",{email:`${scopedId}@example.test`,password:"AiReviewVerify2026!"});

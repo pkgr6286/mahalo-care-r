@@ -90,7 +90,7 @@ function Jobs() {
   const activeCount = all.filter((j) => !isSettled(j.status)).length;
   const jobs = onlyFailed ? all.filter((j) => j.status.toLowerCase() === "failed") : all;
   return (
-    <Panel title={<span className="inline-flex items-center gap-2"><Cpu className="h-4 w-4 text-muted-foreground" strokeWidth={1.6} />Background jobs</span>} sub="Runs automatically on schedule" action={<LiveDot fetching={q.isFetching} />} bodyClass="p-0">
+    <Panel title={<span className="inline-flex items-center gap-2"><Cpu className="h-4 w-4 text-muted-foreground" strokeWidth={1.6} />Background jobs</span>} sub="Recent job history, not proof of continuous worker uptime" action={<LiveDot fetching={q.isFetching} />} bodyClass="p-0">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border px-4 py-3 text-xs" data-testid="summary-jobs">
         <span><span className="tnum font-semibold">{all.length}</span> <span className="text-muted-foreground">recent jobs</span></span>
         <span><span className="tnum font-semibold">{activeCount}</span> <span className="text-muted-foreground">queued or running</span></span>
@@ -269,7 +269,7 @@ function IngestInbox() {
 }
 
 function LiveDot({ fetching }: { fetching: boolean }) {
-  return <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className={cn("h-1.5 w-1.5 rounded-full bg-[hsl(162_60%_36%)]", fetching && "pulse-dot")} />Live</span>;
+  return <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className={cn("h-1.5 w-1.5 rounded-full bg-[hsl(162_60%_36%)]", fetching && "pulse-dot")} />Auto-refresh</span>;
 }
 
 /* ---------- Practice demonstration preparation (admin only, synthetic) ---------- */

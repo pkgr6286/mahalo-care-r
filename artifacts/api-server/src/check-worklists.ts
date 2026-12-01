@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import "./validation-fetch";
+import {ownValidationUser} from "./validation-fetch";
 import {randomUUID} from "node:crypto";
 import {db,pool,users,sessions} from "@workspace/db";
 import {eq} from "drizzle-orm";
@@ -46,6 +46,7 @@ async function main() {
     assert.equal((await admin.request(query("team_queue"))).appliedFilters.q,"");
     const p1=await admin.request("/patients",{firstName:"Synthetic",lastName:`Worklist ${run}`,dob:"1960-01-01",location:"Garden City",conditions:["Depression","Hypertension"],timezone:"America/New_York"},201);created.push(p1.id);
     const p2=await admin.request("/patients",{firstName:"Synthetic",lastName:`Outside ${run}`,dob:"1960-01-01",location:"Babylon",conditions:["Hypertension"]},201);created.push(p2.id);
+    await ownValidationUser(scopedId);
     await db.insert(users).values({id:scopedId,email:`${scopedId}@example.test`,name:`Scoped ${run}`,role:"care_manager",credential:"RN",locationScopes:["Garden City"],passwordHash:await hashPassword("WorklistVerify2026!")});
     await login(scoped,`${scopedId}@example.test`,"WorklistVerify2026!");
     const e1=await admin.request("/records/exceptions",{patientId:p1.id,program:"BHI",title:`Queue ${run}`,status:"open",severity:"high",assignee:`Scoped ${run}`,metadata:{ownerUserId:scopedId,ownerRole:"care_manager"}},201);

@@ -15,6 +15,7 @@
     "test:practice-reports": "tsx src/check-practice-reports.ts",
     "test:worker": "tsx src/check-worker-reliability.ts",
     "test:rehearsal-retirement": "tsx src/check-rehearsal-retirement.ts",
+    "test:staff-retirement": "tsx src/check-staff-retirement.ts",
     "test:api": "tsx src/run-validation.ts api",
     "test:access": "tsx src/run-validation.ts access",
     "test:policies": "tsx src/run-validation.ts policies",

@@ -47,7 +47,7 @@ function stateOf(r: CareRecord): State {
 const STATE: Record<State, { label: string; cls: string; icon: typeof CheckCircle2 }> = {
   active: { label: "Active", cls: "bg-[hsl(150_40%_94.5%)] text-[hsl(152_60%_24%)] border-[hsl(150_35%_80%)]", icon: CheckCircle2 },
   blocked: { label: "Active · review required", cls: "bg-[hsl(352_80%_97%)] text-[hsl(352_72%_36%)] border-[hsl(352_65%_86%)]", icon: ShieldAlert },
-  ready: { label: "Draft · reviewed", cls: "bg-accent text-accent-foreground border-primary/15", icon: FilePen },
+  ready: { label: "Draft · ready", cls: "bg-accent text-accent-foreground border-primary/15", icon: FilePen },
   review: { label: "Draft · review required", cls: "bg-[hsl(38_95%_95%)] text-[hsl(30_80%_34%)] border-[hsl(38_80%_82%)]", icon: CircleDashed },
   archived: { label: "Archived", cls: "bg-muted text-muted-foreground border-border", icon: Archive },
 };
@@ -64,7 +64,7 @@ export function EducationAuthoring() {
   const rows = useMemo(() => (q.data ?? []).filter((r) => !r.patientId).map((r) => ({ r, s: stateOf(r) })), [q.data]);
   const counts = { all: rows.length, active: rows.filter((x) => x.s === "active" || x.s === "blocked").length, draft: rows.filter((x) => x.s === "ready").length, review: rows.filter((x) => x.s === "review" || x.s === "blocked").length, archived: rows.filter((x) => x.s === "archived").length };
   const shown = rows.filter(({ s }) => filter === "all" || (filter === "active" && (s === "active" || s === "blocked")) || (filter === "draft" && s === "ready") || (filter === "review" && (s === "review" || s === "blocked")) || (filter === "archived" && s === "archived"));
-  const tabs: { id: Filter; l: string }[] = [{ id: "all", l: "All" }, { id: "active", l: "Active" }, { id: "review", l: "Review required" }, { id: "draft", l: "Reviewed drafts" }, { id: "archived", l: "Archived" }];
+  const tabs: { id: Filter; l: string }[] = [{ id: "all", l: "All" }, { id: "active", l: "Active" }, { id: "review", l: "Review required" }, { id: "draft", l: "Ready drafts" }, { id: "archived", l: "Archived" }];
 
   return (
     <div className="space-y-4">
@@ -91,7 +91,7 @@ export function EducationAuthoring() {
               <div className="flex flex-wrap items-center gap-2"><StateBadge s={s} /><ProgramTag p={r.program} /><span className="text-[11px] text-muted-foreground">{isNonClinical(r) ? "Non-clinical instructions" : "Clinical"}{mStr(r, "contentVersion") ? " · v" + mStr(r, "contentVersion") : ""}</span></div>
               <h3 className="mt-2 text-[15px] font-medium leading-snug">{r.title}</h3>
               <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{r.description || bodyOf(r) || "No text yet."}</p>
-              <div className="mt-3 text-[10.5px] text-muted-foreground">{mStr(r, "contentReviewedBy") ? "Reviewed by " + mStr(r, "contentReviewedBy") + " · " + fmtDateTime(mStr(r, "contentReviewedAt")) : "Not reviewed"}</div>
+              <div className="mt-3 text-[10.5px] text-muted-foreground">{isNonClinical(r)?"Non-clinical · no clinical attestation required":mStr(r, "contentReviewedBy") ? "Reviewed by " + mStr(r, "contentReviewedBy") + " · " + fmtDateTime(mStr(r, "contentReviewedAt")) : "Not reviewed"}</div>
               <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border pt-3">
                 <Btn size="sm" onClick={() => setEditing(r)} data-testid={"button-edit-education-" + r.id}><FilePen className="h-3.5 w-3.5" strokeWidth={1.6} />{s === "archived" ? "View" : "Edit and review"}</Btn>
                 {(s === "ready" || s === "review") && <Btn size="sm" variant="primary" disabled={s !== "ready"} title={s !== "ready" ? "Complete review first" : undefined} onClick={() => setTransition({ r, to: "active" })} data-testid={"button-activate-" + r.id}>Activate</Btn>}

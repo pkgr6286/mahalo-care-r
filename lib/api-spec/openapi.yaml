@@ -153,6 +153,31 @@ paths:
       responses:
         "200": { description: Workspace unlocked, content: { application/json: { schema: { $ref: "#/components/schemas/WorkspaceUnlockResult" } } } }
         "401": { description: Incorrect password or locked account }
+  /operations/staff-retirement:
+    get:
+      operationId: getStaffRetirement
+      tags: [operations]
+      responses:
+        "200":
+          description: Exact candidate and dependency preview for generated test accounts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffRetirementPreview" }
+    post:
+      operationId: retireTestStaff
+      tags: [operations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RehearsalRetirementInput" }
+      responses:
+        "200":
+          description: Audited retained classification applied
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffRetirementResult" }
+        "409": { description: Stale preview or dependency blocker }
   /operations/rehearsal-retirement:
     get:
       operationId: getRehearsalRetirement
@@ -2094,6 +2119,34 @@ components:
         lastSeenAt: { type: string }
         expiresAt: { type: string }
         current: { type: boolean }
+    StaffRetirementCandidate:
+      type: object
+      required: [id, name, email, state, directoryIds, blockers, provenance]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        state: { type: string, enum: [ready, retired, blocked] }
+        directoryIds: { type: array, items: { type: string } }
+        blockers: { type: array, items: { type: string } }
+        provenance: { type: string }
+    StaffRetirementPreview:
+      type: object
+      required: [fingerprint, candidates, ready, retired, blockers, curatedPatients]
+      properties:
+        fingerprint: { type: string }
+        candidates: { type: array, items: { $ref: "#/components/schemas/StaffRetirementCandidate" } }
+        ready: { type: integer }
+        retired: { type: integer }
+        curatedPatients: { type: integer }
+        blockers: { type: array, items: { type: string } }
+    StaffRetirementResult:
+      type: object
+      required: [retiredAccounts, retiredDirectoryEntries, remainingReady]
+      properties:
+        retiredAccounts: { type: integer }
+        retiredDirectoryEntries: { type: integer }
+        remainingReady: { type: integer }
     RehearsalRetirementInput:
       type: object
       required: [confirmation, fingerprint]

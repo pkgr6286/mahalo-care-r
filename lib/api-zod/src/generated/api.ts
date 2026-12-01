@@ -324,6 +324,36 @@ export const UnlockWorkspaceResponse = zod.object({
 })
 
 
+export const GetStaffRetirementResponse = zod.object({
+  "fingerprint": zod.string(),
+  "candidates": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "state": zod.enum(['ready', 'retired', 'blocked']),
+  "directoryIds": zod.array(zod.string()),
+  "blockers": zod.array(zod.string()),
+  "provenance": zod.string()
+})),
+  "ready": zod.number().int(),
+  "retired": zod.number().int(),
+  "curatedPatients": zod.number().int(),
+  "blockers": zod.array(zod.string())
+})
+
+
+export const RetireTestStaffBody = zod.object({
+  "confirmation": zod.string(),
+  "fingerprint": zod.string()
+})
+
+export const RetireTestStaffResponse = zod.object({
+  "retiredAccounts": zod.number().int(),
+  "retiredDirectoryEntries": zod.number().int(),
+  "remainingReady": zod.number().int()
+})
+
+
 export const GetRehearsalRetirementResponse = zod.object({
   "fingerprint": zod.string(),
   "curatedPatients": zod.number().int(),

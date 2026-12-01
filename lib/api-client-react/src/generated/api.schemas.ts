@@ -1345,6 +1345,40 @@ export interface SessionInfo {
   current: boolean;
 }
 
+export type StaffRetirementCandidateState = typeof StaffRetirementCandidateState[keyof typeof StaffRetirementCandidateState];
+
+
+export const StaffRetirementCandidateState = {
+  ready: 'ready',
+  retired: 'retired',
+  blocked: 'blocked',
+} as const;
+
+export interface StaffRetirementCandidate {
+  id: string;
+  name: string;
+  email: string;
+  state: StaffRetirementCandidateState;
+  directoryIds: string[];
+  blockers: string[];
+  provenance: string;
+}
+
+export interface StaffRetirementPreview {
+  fingerprint: string;
+  candidates: StaffRetirementCandidate[];
+  ready: number;
+  retired: number;
+  curatedPatients: number;
+  blockers: string[];
+}
+
+export interface StaffRetirementResult {
+  retiredAccounts: number;
+  retiredDirectoryEntries: number;
+  remainingReady: number;
+}
+
 export interface RehearsalRetirementInput {
   confirmation: string;
   fingerprint: string;

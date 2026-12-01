@@ -106,6 +106,8 @@ import type {
   SecurityReportVerification,
   SecurityReportView,
   SessionInfo,
+  StaffRetirementPreview,
+  StaffRetirementResult,
   User,
   WorklistAssignmentInput,
   WorklistAssignmentResult,
@@ -1257,6 +1259,183 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getUnlockWorkspaceMutationOptions(options), queryClient);
+    }
+
+export const getGetStaffRetirementUrl = () => {
+
+
+
+
+  return `/api/operations/staff-retirement`
+}
+
+export const getStaffRetirement = async ( options?: Parameters<typeof customFetch>[1]): Promise<StaffRetirementPreview> => {
+
+  return customFetch<StaffRetirementPreview>(getGetStaffRetirementUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStaffRetirementQueryKey = () => {
+    return [
+    `/api/operations/staff-retirement`
+    ] as const;
+    }
+
+
+export const getGetStaffRetirementQueryOptions = <TData = Awaited<ReturnType<typeof getStaffRetirement>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffRetirement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStaffRetirementQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStaffRetirement>>> = ({ signal }) => getStaffRetirement({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStaffRetirement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetStaffRetirementQueryResult = NonNullable<Awaited<ReturnType<typeof getStaffRetirement>>>
+export type GetStaffRetirementQueryError = ErrorType<unknown>
+
+
+export function useGetStaffRetirement<TData = Awaited<ReturnType<typeof getStaffRetirement>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffRetirement>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffRetirement>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffRetirement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetStaffRetirement<TData = Awaited<ReturnType<typeof getStaffRetirement>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffRetirement>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStaffRetirement>>,
+          TError,
+          Awaited<ReturnType<typeof getStaffRetirement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetStaffRetirement<TData = Awaited<ReturnType<typeof getStaffRetirement>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffRetirement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetStaffRetirement<TData = Awaited<ReturnType<typeof getStaffRetirement>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffRetirement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetStaffRetirementQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRetireTestStaffUrl = () => {
+
+
+
+
+  return `/api/operations/staff-retirement`
+}
+
+export const retireTestStaff = async (rehearsalRetirementInput: RehearsalRetirementInput, options?: Parameters<typeof customFetch>[1]): Promise<StaffRetirementResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<StaffRetirementResult>(getRetireTestStaffUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rehearsalRetirementInput)
+  }
+);}
+
+
+
+
+
+export const getRetireTestStaffMutationKey = () => ['retireTestStaff'] as const;
+
+export const getRetireTestStaffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireTestStaff>>, TError,RetireTestStaffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retireTestStaff>>, TError,RetireTestStaffMutationVariables, TContext> => {
+
+const mutationKey = getRetireTestStaffMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retireTestStaff>>, RetireTestStaffMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  retireTestStaff(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetireTestStaffMutationResult = NonNullable<Awaited<ReturnType<typeof retireTestStaff>>>
+    export type RetireTestStaffMutationBody = BodyType<RehearsalRetirementInput>
+    export type RetireTestStaffMutationError = ErrorType<void>
+    export type RetireTestStaffMutationVariables = {data: BodyType<RehearsalRetirementInput>}
+
+    export const useRetireTestStaff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireTestStaff>>, TError,RetireTestStaffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof retireTestStaff>>,
+        TError,
+        RetireTestStaffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRetireTestStaffMutationOptions(options), queryClient);
     }
 
 export const getGetRehearsalRetirementUrl = () => {

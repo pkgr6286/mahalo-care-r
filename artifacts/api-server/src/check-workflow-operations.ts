@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import "./validation-fetch";
+import {ownValidationUser} from "./validation-fetch";
 import {randomUUID} from "node:crypto";
 import {db,pool,users,sessions,records,programPolicies} from "@workspace/db";
 import {eq,inArray} from "drizzle-orm";
@@ -20,6 +20,7 @@ async function main(){
   await admin.request("/auth/login",{email:"demo@mahalo.care",password:"MahaloDemo2026!"});
   await patient.request("/auth/login",{email:"patient@mahalo.care",password:"MahaloDemo2026!"});
   await other.request("/auth/login",{email:"caremanager@mahalo.care",password:"MahaloDemo2026!"});
+  await ownValidationUser(userId);
   await db.insert(users).values({id:userId,email:`${userId}@example.test`,name:`Synthetic workflow ${run}`,role:"care_manager",credential:"RN",locationScopes:["Garden City"],passwordHash:await hashPassword("WorkflowVerify2026!")});
   try{
     await owner.request("/auth/login",{email:`${userId}@example.test`,password:"WorkflowVerify2026!"});

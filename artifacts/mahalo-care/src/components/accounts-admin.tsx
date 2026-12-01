@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 
 type Role = (typeof AccountRole)[keyof typeof AccountRole] | "caregiver";
 type Cred = (typeof AccountInputCredential)[keyof typeof AccountInputCredential] | "caregiver";
-const ROLES = [...Object.values(AccountRole), "caregiver"] as Role[];
-const CREDS = [...Object.values(AccountInputCredential), "caregiver"] as Cred[];
+const ROLES = [...new Set([...Object.values(AccountRole), "caregiver"])] as Role[];
+const CREDS = [...new Set([...Object.values(AccountInputCredential), "caregiver"])] as Cred[];
 const credLabel = (c: string) => (c === "psych_consultant" ? "Psychiatric consultant" : c === "admin" ? "Administrative" : c === "billing" ? "Billing" : c === "patient" ? "Patient" : c === "caregiver" ? "Family caregiver" : c);
 const SITE_ROLES = ["clinical_admin", "billing_provider", "care_manager", "behavioral_care_manager", "psychiatric_consultant", "therapist", "front_desk", "billing", "read_only"] as const;
 type SiteRow = { loc: string; role: string };
@@ -94,7 +94,7 @@ function AccountRow({ a, self, onEdit, onInvite }: { a: Account; self: boolean; 
   const locked = a.lockedUntil && new Date(a.lockedUntil) > new Date();
   const setStatus = (status: "active" | "inactive", close: () => void) =>
     upd.mutate({ accountId: a.id, data: { status } }, {
-      onSuccess: () => { close(); qc.invalidateQueries({ queryKey: getListAccountsQueryKey() }); toast({ title: status === "active" ? "Account activated" : "Account deactivated", description: status === "inactive" ? `${a.name} can no longer sign in.` : undefined }); },
+      onSuccess: () => { close(); qc.invalidateQueries({ queryKey: getListAccountsQueryKey() }); qc.invalidateQueries({queryKey:getListRecordsQueryKey("staff")}); toast({ title: status === "active" ? "Account activated" : "Account deactivated", description: status === "inactive" ? `${a.name} can no longer sign in.` : undefined }); },
       onError: (err) => toast({ title: "Could not update account", description: errMsg(err), variant: "destructive" }),
     });
   const doIssue = (close: () => void) =>
@@ -176,7 +176,7 @@ function AccountDialog({ target, onClose, onInvite }: { target: Account | null |
     const locationScopes = isPatient || isCaregiver ? [] : usePerSite ? rows.map((r) => r.loc) : scopes;
     const extraFields = isPatient || isCaregiver ? { siteRoles: {} } : { npi: npiVal || null, siteRoles };
     const credential = isCaregiver ? "caregiver" : cred;
-    const done = () => qc.invalidateQueries({ queryKey: getListAccountsQueryKey() });
+    const done = () => {void qc.invalidateQueries({ queryKey: getListAccountsQueryKey() });void qc.invalidateQueries({queryKey:getListRecordsQueryKey("staff")});};
     if (isNew) {
       create.mutate({ data: { name: name.trim(), email: email.trim(), role, credential, locationScopes, ...extraFields, ...(isPatient ? { patientId } : {}) } as Parameters<typeof create.mutate>[0]["data"] }, {
         onSuccess: (inv) => { done(); onClose(); onInvite(inv); },
@@ -227,7 +227,7 @@ function AccountDialog({ target, onClose, onInvite }: { target: Account | null |
             ) : <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Patient accounts are limited to their linked record ({acct?.patientId ?? "not linked"}).</div>
           ) : (<>
             <Field label="NPI" hint="Optional · 10 digits. Checks the format and check digit only; does not verify licensure.">
-              <input inputMode="numeric" maxLength={10} className={cn(inputCls, "tnum", npi.trim() && !npiChecksumOk(npi.trim()) && "border-destructive")} value={npi} onChange={(e) => setNpi(e.target.value.replace(/\D/g, ""))} placeholder="Leave blank if none" data-testid="input-account-npi" />
+              <input inputMode="numeric" maxLength={10} className={cn(inputCls, "tnum", npi.trim() && !npiChecksumOk(npi.trim()) && "border-destructive")} value={npi} onChange={(e) => {setNpi(e.target.value.replace(/\D/g, ""));setError(null);}} placeholder="Leave blank if none" data-testid="input-account-npi" />
               {npi.trim().length === 10 && !npiChecksumOk(npi.trim()) && <span className="mt-1 block text-[11px] text-destructive">Check digit doesn't match. Re-check the number.</span>}
             </Field>
             <div className="rounded-xl border border-border p-3" data-testid="section-site-roles">

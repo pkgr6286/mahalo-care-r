@@ -8,8 +8,21 @@ import { config } from "../lib/config";
 import { AppError } from "../lib/errors";
 import {GetRehearsalRetirementResponse,RetireRehearsalChartsBody,RetireRehearsalChartsResponse} from "@workspace/api-zod";
 import {rehearsalRetirementPreview,retireRehearsalCharts} from "../lib/rehearsal-retirement";
+import {GetStaffRetirementResponse,RetireTestStaffBody,RetireTestStaffResponse} from "@workspace/api-zod";
+import {staffRetirementPreview,retireTestStaff} from "../lib/staff-retirement";
 
 export const demonstrationRouter=Router();
+demonstrationRouter.get("/operations/staff-retirement",async(_req,res)=>{
+  const actor=res.locals.actor as Actor;authorize(actor,"admin");
+  if(config.DATA_CLASS!=="synthetic")throw new AppError(403,"Only synthetic practices support test staff retirement");
+  res.setHeader("Cache-Control","no-store");
+  res.json(GetStaffRetirementResponse.parse(await staffRetirementPreview(db,actor)));
+});
+demonstrationRouter.post("/operations/staff-retirement",async(req,res)=>{
+  const actor=res.locals.actor as Actor;authorize(actor,"admin");
+  if(config.DATA_CLASS!=="synthetic")throw new AppError(403,"Only synthetic practices support test staff retirement");
+  res.json(RetireTestStaffResponse.parse(await db.transaction(s=>retireTestStaff(s,actor,RetireTestStaffBody.parse(req.body)))));
+});
 demonstrationRouter.get("/operations/rehearsal-retirement",async(_req,res)=>{
   const actor=res.locals.actor as Actor;authorize(actor,"admin");
   if(config.DATA_CLASS!=="synthetic")throw new AppError(403,"This operation is restricted to synthetic practices");
