@@ -12,6 +12,7 @@
     "test": "tsx --test src/lib/*.test.ts",
     "test:core-billing": "tsx src/check-core-billing.ts",
     "test:billing-preview": "tsx src/check-billing-preview.ts",
+    "test:practice-reports": "tsx src/check-practice-reports.ts",
     "test:worker": "tsx src/check-worker-reliability.ts",
     "test:rehearsal-retirement": "tsx src/check-rehearsal-retirement.ts",
     "test:api": "tsx src/run-validation.ts api",

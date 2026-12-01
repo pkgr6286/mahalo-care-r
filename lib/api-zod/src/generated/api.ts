@@ -2859,6 +2859,100 @@ export const UpdateSettingsResponse = zod.object({
 })
 
 
+export const getPracticeReportsQueryStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getPracticeReportsQueryEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getPracticeReportsQueryProgramMax = 30;
+
+export const getPracticeReportsQueryLocationMax = 200;
+
+export const getPracticeReportsQueryStaffMax = 200;
+
+
+
+export const GetPracticeReportsQueryParams = zod.object({
+  "start": zod.coerce.string().regex(getPracticeReportsQueryStartRegExp).optional(),
+  "end": zod.coerce.string().regex(getPracticeReportsQueryEndRegExp).optional(),
+  "program": zod.coerce.string().max(getPracticeReportsQueryProgramMax).optional(),
+  "location": zod.coerce.string().max(getPracticeReportsQueryLocationMax).optional(),
+  "staff": zod.coerce.string().max(getPracticeReportsQueryStaffMax).optional()
+})
+
+export const GetPracticeReportsResponse = zod.object({
+  "generatedAt": zod.string(),
+  "timeZone": zod.string(),
+  "start": zod.string(),
+  "end": zod.string(),
+  "scopeLabel": zod.string(),
+  "notices": zod.array(zod.string()),
+  "options": zod.object({
+  "programs": zod.array(zod.object({
+  "value": zod.string(),
+  "label": zod.string()
+})),
+  "locations": zod.array(zod.object({
+  "value": zod.string(),
+  "label": zod.string()
+})),
+  "staff": zod.array(zod.object({
+  "value": zod.string(),
+  "label": zod.string()
+}))
+}),
+  "reports": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "definition": zod.string(),
+  "timeBasis": zod.string(),
+  "availability": zod.enum(['available', 'no_evidence', 'unsupported']),
+  "total": zod.number(),
+  "unit": zod.string(),
+  "rows": zod.array(zod.object({
+  "id": zod.string(),
+  "patientId": zod.string().nullable(),
+  "patientName": zod.string(),
+  "mrn": zod.string(),
+  "program": zod.string(),
+  "location": zod.string(),
+  "staff": zod.string(),
+  "date": zod.string(),
+  "status": zod.string(),
+  "measure": zod.number().nullable(),
+  "unit": zod.string(),
+  "detail": zod.string(),
+  "sourceIds": zod.array(zod.string())
+}))
+})),
+  "trend": zod.array(zod.object({
+  "day": zod.string(),
+  "readings": zod.number(),
+  "completed": zod.number(),
+  "enrolled": zod.number()
+}))
+})
+
+
+export const exportPracticeReportQueryProgramMax = 30;
+
+export const exportPracticeReportQueryLocationMax = 200;
+
+export const exportPracticeReportQueryStaffMax = 200;
+
+
+
+export const ExportPracticeReportQueryParams = zod.object({
+  "start": zod.coerce.string(),
+  "end": zod.coerce.string(),
+  "program": zod.coerce.string().max(exportPracticeReportQueryProgramMax).optional(),
+  "location": zod.coerce.string().max(exportPracticeReportQueryLocationMax).optional(),
+  "staff": zod.coerce.string().max(exportPracticeReportQueryStaffMax).optional(),
+  "report": zod.coerce.string(),
+  "format": zod.enum(['csv', 'xlsx'])
+})
+
+export const ExportPracticeReportResponse = zod.unknown()
+
+
 
 
 

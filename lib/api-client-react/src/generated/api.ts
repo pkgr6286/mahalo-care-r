@@ -55,10 +55,12 @@ import type {
   DownloadSecurityReportJson200,
   EmergencyAccessInput,
   ExportDataParams,
+  ExportPracticeReportParams,
   GetDependencyReadiness200,
   GetDependencyReadiness503,
   GetDocumentSource200,
   GetPatientBillingPreviewParams,
+  GetPracticeReportsParams,
   GetWorklistParams,
   GrantCaregiverAccess201,
   HealthStatus,
@@ -81,6 +83,7 @@ import type {
   PatientUpdate,
   PolicyCloneInput,
   PolicyReasonInput,
+  PracticeReportBundle,
   PracticeSettings,
   PrepareDemonstration202,
   ProgramPolicy,
@@ -6576,6 +6579,210 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateSettingsMutationOptions(options), queryClient);
     }
+
+export const getGetPracticeReportsUrl = (params?: GetPracticeReportsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reports/practice?${stringifiedParams}` : `/api/reports/practice`
+}
+
+export const getPracticeReports = async (params?: GetPracticeReportsParams, options?: Parameters<typeof customFetch>[1]): Promise<PracticeReportBundle> => {
+
+  return customFetch<PracticeReportBundle>(getGetPracticeReportsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPracticeReportsQueryKey = (params?: GetPracticeReportsParams,) => {
+    return [
+    `/api/reports/practice`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPracticeReportsQueryOptions = <TData = Awaited<ReturnType<typeof getPracticeReports>>, TError = ErrorType<unknown>>(params?: GetPracticeReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeReports>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPracticeReportsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPracticeReports>>> = ({ signal }) => getPracticeReports(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPracticeReports>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPracticeReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getPracticeReports>>>
+export type GetPracticeReportsQueryError = ErrorType<unknown>
+
+
+export function useGetPracticeReports<TData = Awaited<ReturnType<typeof getPracticeReports>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetPracticeReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeReports>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeReports>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeReports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPracticeReports<TData = Awaited<ReturnType<typeof getPracticeReports>>, TError = ErrorType<unknown>>(
+ params?: GetPracticeReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeReports>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeReports>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeReports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPracticeReports<TData = Awaited<ReturnType<typeof getPracticeReports>>, TError = ErrorType<unknown>>(
+ params?: GetPracticeReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeReports>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPracticeReports<TData = Awaited<ReturnType<typeof getPracticeReports>>, TError = ErrorType<unknown>>(
+ params?: GetPracticeReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeReports>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPracticeReportsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getExportPracticeReportUrl = (params: ExportPracticeReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reports/practice/export?${stringifiedParams}` : `/api/reports/practice/export`
+}
+
+export const exportPracticeReport = async (params: ExportPracticeReportParams, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getExportPracticeReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportPracticeReportQueryKey = (params?: ExportPracticeReportParams,) => {
+    return [
+    `/api/reports/practice/export`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getExportPracticeReportQueryOptions = <TData = Awaited<ReturnType<typeof exportPracticeReport>>, TError = ErrorType<unknown>>(params: ExportPracticeReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPracticeReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportPracticeReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportPracticeReport>>> = ({ signal }) => exportPracticeReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportPracticeReport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ExportPracticeReportQueryResult = NonNullable<Awaited<ReturnType<typeof exportPracticeReport>>>
+export type ExportPracticeReportQueryError = ErrorType<unknown>
+
+
+export function useExportPracticeReport<TData = Awaited<ReturnType<typeof exportPracticeReport>>, TError = ErrorType<unknown>>(
+ params: ExportPracticeReportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPracticeReport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportPracticeReport>>,
+          TError,
+          Awaited<ReturnType<typeof exportPracticeReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useExportPracticeReport<TData = Awaited<ReturnType<typeof exportPracticeReport>>, TError = ErrorType<unknown>>(
+ params: ExportPracticeReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPracticeReport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportPracticeReport>>,
+          TError,
+          Awaited<ReturnType<typeof exportPracticeReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useExportPracticeReport<TData = Awaited<ReturnType<typeof exportPracticeReport>>, TError = ErrorType<unknown>>(
+ params: ExportPracticeReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPracticeReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useExportPracticeReport<TData = Awaited<ReturnType<typeof exportPracticeReport>>, TError = ErrorType<unknown>>(
+ params: ExportPracticeReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPracticeReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getExportPracticeReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetReportsUrl = () => {
 

@@ -5,6 +5,75 @@
  * Mahalo Care single-practice synthetic-data demo API
  * OpenAPI spec version: 1.0.0
  */
+export interface PracticeReportRow {
+  id: string;
+  /** @nullable */
+  patientId: string | null;
+  patientName: string;
+  mrn: string;
+  program: string;
+  location: string;
+  staff: string;
+  date: string;
+  status: string;
+  /** @nullable */
+  measure: number | null;
+  unit: string;
+  detail: string;
+  sourceIds: string[];
+}
+
+export type PracticeReportAvailability = typeof PracticeReportAvailability[keyof typeof PracticeReportAvailability];
+
+
+export const PracticeReportAvailability = {
+  available: 'available',
+  no_evidence: 'no_evidence',
+  unsupported: 'unsupported',
+} as const;
+
+export interface PracticeReport {
+  id: string;
+  title: string;
+  description: string;
+  definition: string;
+  timeBasis: string;
+  availability: PracticeReportAvailability;
+  total: number;
+  unit: string;
+  rows: PracticeReportRow[];
+}
+
+export interface PracticeReportOption {
+  value: string;
+  label: string;
+}
+
+export type PracticeReportBundleOptions = {
+  programs: PracticeReportOption[];
+  locations: PracticeReportOption[];
+  staff: PracticeReportOption[];
+};
+
+export interface PracticeReportTrend {
+  day: string;
+  readings: number;
+  completed: number;
+  enrolled: number;
+}
+
+export interface PracticeReportBundle {
+  generatedAt: string;
+  timeZone: string;
+  start: string;
+  end: string;
+  scopeLabel: string;
+  notices: string[];
+  options: PracticeReportBundleOptions;
+  reports: PracticeReport[];
+  trend: PracticeReportTrend[];
+}
+
 export interface EmergencyAccessInput {
   /**
      * @minLength 2
@@ -1780,6 +1849,56 @@ search?: string;
 program?: string;
 status?: string;
 };
+
+export type GetPracticeReportsParams = {
+/**
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+start?: string;
+/**
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+end?: string;
+/**
+ * @maxLength 30
+ */
+program?: string;
+/**
+ * @maxLength 200
+ */
+location?: string;
+/**
+ * @maxLength 200
+ */
+staff?: string;
+};
+
+export type ExportPracticeReportParams = {
+start: string;
+end: string;
+/**
+ * @maxLength 30
+ */
+program?: string;
+/**
+ * @maxLength 200
+ */
+location?: string;
+/**
+ * @maxLength 200
+ */
+staff?: string;
+report: string;
+format: ExportPracticeReportFormat;
+};
+
+export type ExportPracticeReportFormat = typeof ExportPracticeReportFormat[keyof typeof ExportPracticeReportFormat];
+
+
+export const ExportPracticeReportFormat = {
+  csv: 'csv',
+  xlsx: 'xlsx',
+} as const;
 
 export type ExportDataParams = {
 /**

@@ -991,6 +991,38 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PracticeSettings" }
+  /reports/practice:
+    get:
+      operationId: getPracticeReports
+      parameters:
+        - { in: query, name: start, schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' } }
+        - { in: query, name: end, schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' } }
+        - { in: query, name: program, schema: { type: string, maxLength: 30 } }
+        - { in: query, name: location, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: staff, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200":
+          description: Scoped evidence-backed reporting; live snapshots are not historical reconstructions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PracticeReportBundle" }
+  /reports/practice/export:
+    get:
+      operationId: exportPracticeReport
+      parameters:
+        - { in: query, name: start, required: true, schema: { type: string } }
+        - { in: query, name: end, required: true, schema: { type: string } }
+        - { in: query, name: program, schema: { type: string, maxLength: 30 } }
+        - { in: query, name: location, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: staff, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: report, required: true, schema: { type: string } }
+        - { in: query, name: format, required: true, schema: { type: string, enum: [csv, xlsx] } }
+      responses:
+        "200":
+          description: Same scoped evidence rows as selected on-screen report, with definitions and period metadata
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
   /reports:
     get:
       operationId: getReports
@@ -1178,6 +1210,71 @@ components:
         type: string
         enum: [programs, enrollments, consents, careplans, observations, exceptions, tasks, time, notes, devices, messages, interactions, billing, rules, templates, locations, staff, instruments, responses, education, integrations, drafts, notifications, audit]
   schemas:
+    PracticeReportRow:
+      type: object
+      required: [id, patientId, patientName, mrn, program, location, staff, date, status, measure, unit, detail, sourceIds]
+      properties:
+        id: { type: string }
+        patientId: { type: ["string", "null"] }
+        patientName: { type: string }
+        mrn: { type: string }
+        program: { type: string }
+        location: { type: string }
+        staff: { type: string }
+        date: { type: string }
+        status: { type: string }
+        measure: { type: ["number", "null"] }
+        unit: { type: string }
+        detail: { type: string }
+        sourceIds: { type: array, items: { type: string } }
+    PracticeReport:
+      type: object
+      required: [id, title, description, definition, timeBasis, availability, total, unit, rows]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        definition: { type: string }
+        timeBasis: { type: string }
+        availability: { type: string, enum: [available, no_evidence, unsupported] }
+        total: { type: number }
+        unit: { type: string }
+        rows: { type: array, items: { $ref: "#/components/schemas/PracticeReportRow" } }
+    PracticeReportOption:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string }
+        label: { type: string }
+    PracticeReportBundle:
+      type: object
+      required: [generatedAt, timeZone, start, end, scopeLabel, notices, options, reports, trend]
+      properties:
+        generatedAt: { type: string }
+        timeZone: { type: string }
+        start: { type: string }
+        end: { type: string }
+        scopeLabel: { type: string }
+        notices: { type: array, items: { type: string } }
+        options:
+          type: object
+          required: [programs, locations, staff]
+          properties:
+            programs: { type: array, items: { $ref: "#/components/schemas/PracticeReportOption" } }
+            locations: { type: array, items: { $ref: "#/components/schemas/PracticeReportOption" } }
+            staff: { type: array, items: { $ref: "#/components/schemas/PracticeReportOption" } }
+        reports: { type: array, items: { $ref: "#/components/schemas/PracticeReport" } }
+        trend:
+          type: array
+          items: { $ref: "#/components/schemas/PracticeReportTrend" }
+    PracticeReportTrend:
+      type: object
+      required: [day, readings, completed, enrolled]
+      properties:
+        day: { type: string }
+        readings: { type: number }
+        completed: { type: number }
+        enrolled: { type: number }
     EmergencyAccessInput:
       type: object
       required: [mrn, reason, attested]
