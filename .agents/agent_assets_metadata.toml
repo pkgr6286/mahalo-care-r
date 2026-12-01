@@ -281,3 +281,31 @@ mtime_ms = 1795800955128
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/28c2ccd5-dd63-45b1-bb77-62fa6730637d/b928fd94-85f5-4961-8767-026ec046ea2c"
 storage_version_token = "1795800981031171"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "y8XfSd4DrLD_Sn5LUDPO8"
+uri = "file://generated-artifacts/five-patient-manual-test/Mahalo-Care-Five-Patient-Manual-Test.pdf"
+type = "pdf"
+title = "Five-patient manual test workbook — PDF"
+description = "26-page coordinator-led workbook: exact fictional entries for RPM, RTM, CCM, PCM and BHI, template choices, role handoffs, expected results and a completion scorecard."
+logical_id = "bc3563b9-7d90-4914-a21d-55b1c5aec784"
+content_hash = "sha256:7358918c134bdadf783f88e7323a4d7c5e439a13fc9d4f3caed67df53d8d5d48"
+size = 99245
+mtime_ms = 1796135577049
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/bc3563b9-7d90-4914-a21d-55b1c5aec784/e49609ef-0972-48c2-a9d9-e123fb0a0adc"
+storage_version_token = "1796135624482697"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "3Sg3qsSW4yQIqQV2hp0qT"
+uri = "file://generated-artifacts/five-patient-manual-test/Mahalo-Care-Five-Patient-Manual-Test.docx"
+type = "word_document"
+title = "Five-patient manual test workbook — editable Word"
+description = "Editable version for entering your MRNs, evidence, pass/fail outcomes and defects. All patient cases are fictional; no platform records were created."
+logical_id = "fbb50a05-3d98-4205-a085-4f6c86cd9ca5"
+content_hash = "sha256:c4b2c6034f4419c2b9f8b6e17d3c53fa56401914f1599496278caefcc47bb293"
+size = 26107
+mtime_ms = 1796135577401
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/fbb50a05-3d98-4205-a085-4f6c86cd9ca5/8f9d073e-f07f-46c5-b6ef-df479e7f57cd"
+storage_version_token = "1796135625984338"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
