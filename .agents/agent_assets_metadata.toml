@@ -309,3 +309,17 @@ mtime_ms = 1796135577401
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/fbb50a05-3d98-4205-a085-4f6c86cd9ca5/8f9d073e-f07f-46c5-b6ef-df479e7f57cd"
 storage_version_token = "1796135625984338"
 content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "riRNSUjFkEEOWsT1rdH5p"
+uri = "file://generated-artifacts/ui-only-workbook/Mahalo-Care-UI-Only-Execution-Report.html"
+type = "html"
+title = "Five-patient UI-only execution report"
+description = "Case links, verified workflows, blockers and corrections. Open to review or print/save as PDF. Not an all-fields pass."
+logical_id = "5e5fbd99-3314-4def-8830-51b51b845e96"
+content_hash = "sha256:72cd6cf158002b1dbc6cabe6c7c833cbab5a00fff518c767dd0f334d8b5c7549"
+size = 50866
+mtime_ms = 1796149165779
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/5e5fbd99-3314-4def-8830-51b51b845e96/1e23b038-0d2a-4db4-8bf2-0856d2e8e633"
+storage_version_token = "1796149167498493"
+content_type = "text/html"
