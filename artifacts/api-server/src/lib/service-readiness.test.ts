@@ -12,12 +12,19 @@ import {coordinationSummaryRecord,renderCoordinationSummary} from "./service-sum
 import {mkdir,writeFile} from "node:fs/promises";
 import {serviceAiRecords} from "./service-ai-context";
 import {buildAiContext} from "./ai-context";
-import {coordinationResponse} from "./care-coordination-response";
+import {coordinationResponse,practiceSetupResponse} from "./care-coordination-response";
 import {billingPreviewEvidence} from "./billing-preview";
 import {serviceSafetyRouting} from "./service-safety-routing";
 import {serviceSafetyDeadlineSql} from "./service-safety";
 import {PgDialect} from "drizzle-orm/pg-core";
 import {serviceReviews} from "@workspace/db";
+import {serviceMemory} from "./service-memory.test-support";
+import {calculateBilling,closeBilling} from "./billing";
+import {dispatchStoredAction} from "./actions";
+import {saveCoordinationEvidence,loadServiceContext} from "./care-coordination";
+import {setApcmAvailability,savePracticeServiceEvidence,practiceServiceSetup} from "./practice-service-setup";
+import type {Actor} from "./store";
+import {serviceCapabilities,serviceEpisodes,settings,patients} from "@workspace/db";
 
 // Pure unit fixtures, never inserted into a database or treated as clinical approval.
 const now=new Date("2026-11-28T15:00:00Z");
@@ -39,8 +46,8 @@ function reviewedPolicy(program:string):ProgramPolicyRow {
     reviewedAt:now,publishedAt:now,retiredAt:null,createdAt:now,updatedAt:now};
 }
 function fixture():ServiceContext {
-  return {
-    now,eligibleStaffIds:["unit-practitioner","unit-manager","unit-backup","unit-consultant"],
+  const c:ServiceContext={
+    now,apcmEnabled:true,eligibleStaffIds:["unit-practitioner","unit-manager","unit-backup","unit-consultant"],
     patient:{id:"unit-patient",mrn:"UNIT-NOT-A-PATIENT",firstName:"Unit",lastName:"Fixture",dob:"1900-01-01",sex:"",
       email:"",phone:"",location:"Unit home",timezone:"America/New_York",status:"active",dataset:"clinical",conditions:[],
       medications:[],payer:"Traditional Medicare",careManager:"Unit manager",communicationPreferences:{email:false,sms:false,push:false},createdAt:now,updatedAt:now},
@@ -52,7 +59,7 @@ function fixture():ServiceContext {
     attributions:[{...identity,...window,id:"attribution",patientId:"unit-patient",practitionerId:"unit-practitioner",
       billingEntity:"unit-group",billingHome:"Unit home",responsibility:"verified",externalConflict:"none",source:"UNIT ONLY: fictional responsibility evidence"}],
     qmbEvidence:[],
-    capabilities:[{...identity,...window,id:"capability",billingEntity:"unit-group",status:"reviewed",clinicalOwnerId:"unit-manager",
+    capabilities:[{...identity,...window,id:"capability",scope:"clinical",apcmPolicyApproval:"pending",apcmPolicySource:"",billingEntity:"unit-group",status:"reviewed",clinicalOwnerId:"unit-manager",
       backupOwnerId:"unit-backup",acknowledgementMinutes:15,accessAndContinuity:"UNIT ONLY: capability evidence",
       comprehensiveManagement:"UNIT ONLY: capability evidence",transitionsAndCommunity:"UNIT ONLY: capability evidence",
       enhancedCommunication:"UNIT ONLY: capability evidence",populationManagement:"UNIT ONLY: capability evidence",
@@ -73,6 +80,8 @@ function fixture():ServiceContext {
     records:[record("enrollment-apcm","enrollments"),record("consent-apcm","consents","APCM",{billingProviderId:"unit-practitioner",apcmNoticesExplained:true,enrollmentId:"enrollment-apcm"}),
       record("plan-apcm","careplans","APCM",{signedAt:"2026-11-01T13:00:00Z"})],
   };
+  c.capabilities.push({...c.capabilities[0]!,id:"capability-apcm",scope:"apcm",apcmPolicyApproval:"approved",apcmPolicySource:"UNIT ONLY: fictional APCM approval source"});
+  return c;
 }
 const evaluate=(c:ServiceContext)=>evaluateServiceArrangement(c.arrangements[0]!,c);
 const blockers=(c:ServiceContext)=>evaluate(c).flatMap(r=>r.blockers).join("; ");
@@ -418,6 +427,109 @@ test("APCM provided-service sources also distinguish actual care dates from late
   c.records.push(note);c.reviews[0]!.sourceRecordIds.push(note.id);
   assert.match(blockers(c),/service-dated.*medication management/);
   note.metadata.serviceOn="2026-11-20";assert.equal(evaluate(c)[0]!.met,true);
+});
+test("optional APCM and pending APCM-only capability profiles never suppress eligible standalone BHI",()=>{
+  const c=withBehavioral();c.apcmEnabled=false;
+  const before=evaluate(c)[0]!;assert.equal(before.met,true);
+  const hash=serviceEvidenceFingerprint(before,c),apcm=c.capabilities.find(r=>r.scope==="apcm")!;
+  apcm.status="draft";apcm.apcmPolicyApproval="pending";apcm.reportingPathway="";apcm.updatedAt=new Date();
+  assert.equal(evaluate(c)[0]!.met,true);
+  assert.equal(serviceEvidenceFingerprint(evaluate(c)[0]!,c),hash);
+  assert.equal(serviceSafetyRouting(c,"unit-group",now).staffed,true);
+  const primary=fixture();primary.apcmEnabled=false;assert.match(blockers(primary),/APCM is off/);
+  primary.apcmEnabled=true;primary.capabilities.find(r=>r.scope==="apcm")!.apcmPolicyApproval="pending";
+  assert.match(blockers(primary),/Separate APCM/);
+});
+const unitActor=(id="unit-practitioner",role="billing_provider"):Actor=>({id,role,name:id,email:"unit@example.test",credential:role==="care_manager"?"RN":"MD",locationScopes:[],siteRoles:{}});
+for(const cocm of [false,true])for(const bulk of [false,true])
+  test(`${cocm?"CoCM":"general BHI"} calculate → close → ${bulk?"bulk":"single"} approve retains clinical fingerprints after locking`,async()=>{
+    const c=withBehavioral(cocm);
+    if(cocm&&bulk){const time=c.records.find(r=>r.id==="time-bhi")!;time.value=100;time.metadata.endedAt="2026-11-27T13:40:00Z";}
+    const h=serviceMemory(c),actor=unitActor();
+    const calculated=await calculateBilling(h.store,actor,"2026-11");
+    const candidates=calculated.filter(r=>r.program==="BHI"&&r.status==="candidate");
+    const candidate=candidates[0];assert.ok(candidate);
+    const fingerprint=candidate.metadata.serviceFingerprint;
+    await closeBilling(h.store,actor,"2026-11");
+    assert.equal(h.records().find(r=>r.id==="time-bhi")!.metadata.locked,true);
+    const closed=h.records().find(r=>r.id===candidate.id)!;
+    assert.equal(closed.metadata.serviceFingerprint,fingerprint);
+    const result=await dispatchStoredAction(h.store,actor,bulk?{action:"bulkApproveLines"}:{action:"approveLine",id:closed.id},bulk?{ids:candidates.map(r=>r.id)}:{});
+    assert.equal((result.record??result.records?.[0])?.status,"approved");
+    if(cocm&&bulk){assert.ok((result.records?.length??0)>=2);assert.ok(result.records!.every(r=>r.status==="approved"));}
+  });
+test("a real clinical time change after locking still invalidates billing approval",async()=>{
+  const h=serviceMemory(withBehavioral()),actor=unitActor();
+  await calculateBilling(h.store,actor,"2026-11");await closeBilling(h.store,actor,"2026-11");
+  const line=h.records().find(r=>r.kind==="billing"&&r.status==="candidate")!;
+  const time=h.records().find(r=>r.id==="time-bhi")!;time.value=21;time.metadata.endedAt="2026-11-27T12:21:00Z";
+  await assert.rejects(()=>dispatchStoredAction(h.store,actor,{action:"approveLine",id:line.id},{}),/changed after calculation/);
+});
+test("APCM availability is admin-only, changes no approvals/history, and is enforced on new selections",async()=>{
+  const c=fixture(),h=serviceMemory(c),admin=unitActor("unit-admin","admin");
+  await assert.rejects(()=>setApcmAvailability(h.store,unitActor(),false),/does not permit/);
+  const before=structuredClone(h.rows(serviceCapabilities));
+  await setApcmAvailability(h.store,admin,false);
+  assert.equal((h.rows(settings)[0]!.value as Record<string,unknown>).apcmEnabled,false);
+  assert.deepEqual(h.rows(serviceCapabilities),before);
+  await assert.rejects(()=>dispatchStoredAction(h.store,admin,{action:"enroll",patientId:c.patient.id,program:"APCM"},{}),/APCM is off/);
+  const existing={...c.arrangements[0],id:"arrangement",expectedVersion:1,reason:"UNIT ONLY: retain historical selection while disabled"};
+  await saveCoordinationEvidence(h.store,admin,c.patient.id,"arrangements",existing,"2026-11");
+  const next={...existing,id:undefined,expectedVersion:undefined,period:"2026-10"};
+  await assert.rejects(()=>saveCoordinationEvidence(h.store,admin,c.patient.id,"arrangements",next,"2026-10"),/APCM is off/);
+});
+test("practice setup works without a patient roster and cannot approve incomplete APCM capabilities",async()=>{
+  const c=fixture(),h=serviceMemory(c),admin=unitActor("unit-admin","admin");
+  h.rows(patients).splice(0);
+  const setup=await practiceServiceSetup(h.store,admin);assert.ok(setup.staff.length);
+  const draft={...c.capabilities[1],id:undefined,status:"draft",apcmPolicyApproval:"pending",accessAndContinuity:"",
+    comprehensiveManagement:"",transitionsAndCommunity:"",enhancedCommunication:"",populationManagement:"",reportingPathway:"",apcmPolicySource:""};
+  await savePracticeServiceEvidence(h.store,admin,"capabilities",draft);
+  assert.equal(h.rows(serviceCapabilities).length,3);
+  await assert.rejects(()=>savePracticeServiceEvidence(h.store,admin,"capabilities",{...draft,status:"reviewed",apcmPolicyApproval:"approved"}),/actual source|actual practice evidence/);
+  await assert.rejects(()=>practiceServiceSetup(h.store,unitActor("unit-manager","care_manager")),/must verify/);
+});
+const reviewInput=(kind:string,outcome:string,occurredAt:string,relatedReviewId:string|null=null)=>({
+  kind,outcome,occurredAt,relatedReviewId,episodeId:"episode-bhi",summary:"UNIT ONLY: fictional recorded operational follow-up",
+  sourceRecordIds:[],applicableNeeds:{},patientGoals:"",treatmentPlan:"",nonresponseAction:"",assignedToId:null,nextReviewOn:null,responseId:null,
+});
+test("practice setup transports calendar dates without UTC conversion and rejects null bookkeeping timestamps",async()=>{
+  const c=fixture(),h=serviceMemory(c),setup=await practiceServiceSetup(h.store,unitActor("unit-admin","admin"));
+  const wire=practiceSetupResponse(setup);
+  assert.equal(wire.capabilities[0]!.effectiveFrom,c.capabilities[0]!.effectiveFrom);
+  assert.equal(wire.capabilities[0]!.effectiveUntil,c.capabilities[0]!.effectiveUntil);
+  assert.match(String(wire.capabilities[0]!.createdAt),/T.*Z$/);
+  assert.throws(()=>practiceSetupResponse({...setup,capabilities:[{...setup.capabilities[0],createdAt:null}]}),/No new changes were saved/);
+});
+test("the actual save path permits linked safety handoff, acknowledgement, resolution and consultant disposition after discharge",async()=>{
+  const c=withBehavioral(true),h=serviceMemory(c),manager=unitActor("unit-manager","care_manager"),practitioner=unitActor();
+  await saveCoordinationEvidence(h.store,manager,c.patient.id,"reviews",reviewInput("safety","not_assessed","2026-11-27T14:00:00Z"),"2026-11");
+  const root=h.rows(serviceReviews).find(r=>r.kind==="safety")!;
+  await saveCoordinationEvidence(h.store,unitActor("unit-consultant","psychiatric_consultant"),c.patient.id,"reviews",
+    {...reviewInput("recommendation","not_assessed","2026-11-27T15:00:00Z"),nextReviewOn:"2026-11-28"},"2026-11");
+  const recommendation=h.rows(serviceReviews).find(r=>r.kind==="recommendation")!;
+  const episode=c.episodes.find(e=>e.program==="BHI")!;
+  await saveCoordinationEvidence(h.store,practitioner,c.patient.id,"episodes",{...episode,expectedVersion:1,status:"discharged",endedOn:"2026-11-27"},"2026-11");
+  assert.equal(h.rows(serviceEpisodes).find(r=>r.id===episode.id)!.status,"discharged");
+  await saveCoordinationEvidence(h.store,manager,c.patient.id,"reviews",reviewInput("safety","acknowledged","2026-11-28T14:00:00Z",String(root.id)),"2026-11");
+  await saveCoordinationEvidence(h.store,manager,c.patient.id,"reviews",
+    {...reviewInput("safety","handed_off","2026-11-29T14:00:00Z",String(root.id)),assignedToId:"unit-backup"},"2026-11");
+  await assert.rejects(()=>saveCoordinationEvidence(h.store,manager,c.patient.id,"reviews",
+    reviewInput("safety","resolved","2026-11-29T15:00:00Z",String(root.id)),"2026-11"),/assigned safety clinician/);
+  const backup=unitActor("unit-backup","care_manager");
+  await saveCoordinationEvidence(h.store,backup,c.patient.id,"reviews",reviewInput("safety","acknowledged","2026-11-30T14:00:00Z",String(root.id)),"2026-11");
+  await saveCoordinationEvidence(h.store,backup,c.patient.id,"reviews",reviewInput("safety","resolved","2026-12-01T14:00:00Z",String(root.id)),"2026-11");
+  await assert.rejects(()=>saveCoordinationEvidence(h.store,manager,c.patient.id,"reviews",
+    reviewInput("disposition","accepted","2026-11-28T16:00:00Z",String(recommendation.id)),"2026-11"),/treating practitioner/);
+  await saveCoordinationEvidence(h.store,practitioner,c.patient.id,"reviews",
+    reviewInput("disposition","accepted","2026-11-28T16:00:00Z",String(recommendation.id)),"2026-11");
+  for(const source of [root.id,recommendation.id])assert.equal(h.records().find(r=>r.kind==="tasks"&&r.metadata.serviceSourceId===source)!.status,"completed");
+  await assert.rejects(()=>saveCoordinationEvidence(h.store,manager,c.patient.id,"reviews",
+    reviewInput("assessment","improving","2026-11-28T17:00:00Z"),"2026-11"),/outside this service episode/);
+  const context=await loadServiceContext(h.store,c.patient),result=evaluate(context);
+  const post=h.rows(serviceReviews).filter(r=>r.occurredAt instanceof Date&&r.occurredAt>new Date("2026-11-28T04:59:59.999Z"));
+  for(const row of post)assert.ok(result.every(r=>!r.sourceIds.includes(String(row.id))),"Post-discharge operational work cannot become ended-episode service evidence");
+  assert.equal(h.rows(serviceReviews).find(r=>r.id===root.id)!.outcome,"not_assessed");
 });
 test("an unstaffed safety concern is recorded as immediately unassigned instead of being hidden or inventing coverage",()=>{
   const c=fixture(),route=()=>serviceSafetyRouting(c,"unit-group",now);

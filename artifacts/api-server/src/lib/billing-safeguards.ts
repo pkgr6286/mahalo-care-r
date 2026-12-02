@@ -1,6 +1,6 @@
 import {careManagementEligibilityErrors} from "./care-management-eligibility";
 
-export const BILLING_SAFEGUARDS_VERSION="integrated-care.1";
+export const BILLING_SAFEGUARDS_VERSION="integrated-care.2";
 type Line={id:string;patientId:string|null;program:string|null;status:string;metadata:Record<string,unknown>};
 const monitoring=(program:string|null)=>program==="RPM"||program==="RTM";
 const setupCodes=new Set(["99453","98975"]);

@@ -39,6 +39,8 @@ const range: FieldSpec[] = [
   { key: "effectiveFrom", label: "Effective from", kind: "date", required: true },
   { key: "effectiveUntil", label: "Effective until", kind: "date", required: true },
 ];
+const apcmNarrative = (key: string, label: string, hint: string): FieldSpec => ({ key, label, kind: "textarea", maxLength: 4000, wide: true, hint: `${hint} Optional while drafting; required before APCM approval on an APCM-scope profile.` });
+const draftNarrative = (key: string, label: string, hint: string): FieldSpec => ({ key, label, kind: "textarea", maxLength: 4000, wide: true, hint: `${hint} Optional while drafting.` });
 const narrative = (key: string, label: string, hint: string): FieldSpec => ({ key, label, kind: "textarea", required: true, minLength: 10, maxLength: 4000, wide: true, hint });
 
 export const ENTITY: Record<Entity, { title: string; noun: string; desc: string; fields: FieldSpec[] }> = {
@@ -78,24 +80,27 @@ export const ENTITY: Record<Entity, { title: string; noun: string; desc: string;
   },
   capabilities: {
     title: "Practice capability", noun: "capability",
-    desc: "Practice-level services, staffing, safety owner and backup, and policy approval. This software supplies no clinical staff and no 24/7 response.",
+    desc: "Practice-level services, staffing, safety owner and backup, shared policy approval and separate APCM approval. This software supplies no clinical staff and no 24/7 response. Saving records evidence; it never verifies or approves anything.",
     fields: [
+      { key: "scope", label: "Profile scope", kind: "select", options: ["clinical", "apcm"], initial: "clinical", required: true, locked: true, hint: "Clinical is the shared profile used by BHI and safety routing. APCM is a separate profile; its drafts never replace clinical evidence. Fixed after creation." },
       { key: "billingEntity", label: "Billing entity", kind: "text", required: true, maxLength: 120 },
-      { key: "status", label: "Review status", kind: "select", options: ["draft", "reviewed", "withdrawn"], initial: "draft", required: true, hint: "Reviewed is not billing approval." },
+      { key: "status", label: "Review status", kind: "select", options: ["draft", "reviewed", "withdrawn"], initial: "draft", required: true, hint: "Reviewed is not billing approval. APCM eligibility needs a reviewed APCM-scope profile." },
       ...range,
       { key: "clinicalOwnerId", label: "Safety clinical owner", kind: "staff", required: true },
       { key: "backupOwnerId", label: "Safety backup owner", kind: "staff", required: true },
       { key: "acknowledgementMinutes", label: "Acknowledgement window (minutes)", kind: "number", required: true, min: 1, max: 1440, hint: "Staffed practice commitment, 1 to 1440." },
-      narrative("accessAndContinuity", "Access and continuity", "24/7 access to the care team and continuity with a designated clinician, as the practice staffs it."),
-      narrative("comprehensiveManagement", "Comprehensive care management", "Assessment, preventive services, medication management."),
-      narrative("transitionsAndCommunity", "Transitions and community resources", "Discharge follow-up and referrals to community services."),
-      narrative("enhancedCommunication", "Enhanced communication", "Asynchronous channels and who responds."),
-      narrative("populationManagement", "Population management", "Risk stratification and registry review."),
-      narrative("reportingPathway", "Reporting pathway", "Quality reporting route."),
-      narrative("safetyProtocol", "Safety protocol", "Crisis escalation and who acts outside business hours."),
-      narrative("staffingEvidence", "Staffing evidence", "Named staff and coverage schedule."),
-      narrative("policySource", "Policy source", "Approved policy document and version."),
-      { key: "policyApproval", label: "Policy approval", kind: "select", options: ["pending", "synthetic_only", "approved"], initial: "pending", required: true, hint: "Synthetic only is for demonstration and never authorizes billing." },
+      apcmNarrative("accessAndContinuity", "APCM: access and continuity", "24/7 access to the care team and continuity with a designated clinician, as the practice actually staffs it. Name the on-call schedule and the documented after-hours route."),
+      apcmNarrative("comprehensiveManagement", "APCM: comprehensive care management", "How assessment, preventive services and medication management are delivered, and where the electronic care plan lives in the certified EHR (CEHRT) the practice actually uses."),
+      apcmNarrative("transitionsAndCommunity", "APCM: transitions and community resources", "Discharge follow-up workflow and referral partners for community services that actually exist today."),
+      apcmNarrative("enhancedCommunication", "APCM: enhanced communication", "Asynchronous channels available now (portal, secure messaging) and who responds."),
+      apcmNarrative("populationManagement", "APCM: population management", "Risk stratification method and registry review cadence actually in place."),
+      apcmNarrative("reportingPathway", "APCM: quality reporting pathway", "The MIPS or other quality reporting route the billing practitioner actually uses, with the registry or CEHRT reporting source."),
+      draftNarrative("safetyProtocol", "Safety protocol", "Crisis escalation and who acts outside business hours."),
+      draftNarrative("staffingEvidence", "Staffing evidence", "Named staff and coverage schedule. Owners must be real staff; site coverage is checked separately."),
+      draftNarrative("policySource", "Shared clinical, coding and safety policy source", "Approved policy document and version, recorded on the clinical-scope profile. BHI and safety routing rely on it."),
+      { key: "policyApproval", label: "Shared clinical, coding and safety approval", kind: "select", options: ["pending", "synthetic_only", "approved"], initial: "pending", required: true, hint: "Belongs to the clinical-scope profile. On an APCM-scope profile leave this pending; do not record an approval that was not given here. Synthetic only never authorizes billing." },
+      { key: "apcmPolicyApproval", label: "APCM-specific policy approval", kind: "select", options: ["pending", "synthetic_only", "approved"], initial: "pending", required: true, hint: "Used on the APCM-scope profile only. Approved requires all six APCM narratives and an APCM policy source. Turning APCM on in setup does not approve this." },
+      { key: "apcmPolicySource", label: "APCM policy source", kind: "textarea", maxLength: 4000, wide: true, hint: "Optional for BHI-only setup. The approved APCM policy document, version and approver." },
     ],
   },
   episodes: {

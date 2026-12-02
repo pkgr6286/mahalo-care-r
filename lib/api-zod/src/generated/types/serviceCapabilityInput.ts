@@ -5,7 +5,9 @@
  * Mahalo Care single-practice synthetic-data demo API
  * OpenAPI spec version: 1.0.0
  */
+import type { ServiceCapabilityInputApcmPolicyApproval } from './serviceCapabilityInputApcmPolicyApproval';
 import type { ServiceCapabilityInputPolicyApproval } from './serviceCapabilityInputPolicyApproval';
+import type { ServiceCapabilityInputScope } from './serviceCapabilityInputScope';
 import type { ServiceCapabilityInputStatus } from './serviceCapabilityInputStatus';
 import type { ServiceEdit } from './serviceEdit';
 
@@ -15,6 +17,7 @@ export type ServiceCapabilityInput = ServiceEdit & {
      * @maxLength 120
      */
   billingEntity: string;
+  scope?: ServiceCapabilityInputScope;
   status: ServiceCapabilityInputStatus;
   effectiveFrom: Date;
   effectiveUntil: Date;
@@ -27,50 +30,26 @@ export type ServiceCapabilityInput = ServiceEdit & {
      * @maximum 1440
      */
   acknowledgementMinutes: number;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  accessAndContinuity: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  comprehensiveManagement: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  transitionsAndCommunity: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  enhancedCommunication: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  populationManagement: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  reportingPathway: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  safetyProtocol: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  staffingEvidence: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  policySource: string;
+  /** @maxLength 4000 */
+  accessAndContinuity?: string;
+  /** @maxLength 4000 */
+  comprehensiveManagement?: string;
+  /** @maxLength 4000 */
+  transitionsAndCommunity?: string;
+  /** @maxLength 4000 */
+  enhancedCommunication?: string;
+  /** @maxLength 4000 */
+  populationManagement?: string;
+  /** @maxLength 4000 */
+  reportingPathway?: string;
+  /** @maxLength 4000 */
+  safetyProtocol?: string;
+  /** @maxLength 4000 */
+  staffingEvidence?: string;
+  /** @maxLength 4000 */
+  policySource?: string;
   policyApproval: ServiceCapabilityInputPolicyApproval;
+  apcmPolicyApproval?: ServiceCapabilityInputApcmPolicyApproval;
+  /** @maxLength 4000 */
+  apcmPolicySource?: string;
 };

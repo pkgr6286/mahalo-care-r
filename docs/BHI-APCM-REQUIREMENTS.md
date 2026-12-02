@@ -135,6 +135,14 @@ existence alone.
 
 ## Software implementation and retained activation gates
 
+APCM is an optional practice choice, off by default. Admin Program setup works
+without a patient roster and records independent Clinical and APCM capability
+profiles. APCM drafts, missing primary-care attribution and APCM-only approval
+do not prevent otherwise eligible standalone BHI/CoCM or legacy programs.
+Shared clinical/safety evidence, professional scope and program-specific
+clinical/coding requirements remain enforced. Enabling availability never
+marks a capability, qualification or patient eligible.
+
 The integrated software now has separate clinical episodes and monthly payment
 arrangements, typed attribution/QMB/qualification/capability evidence, authored
 reviews and dispositions, source-owned follow-up queues, non-time service

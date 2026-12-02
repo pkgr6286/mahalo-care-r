@@ -10,6 +10,7 @@ requiredTables.push("care_primary_attributions","care_qmb_verifications","care_s
   "care_service_monthly_evidence","care_service_one_open_episode","care_service_one_arrangement_entity_month","care_service_one_apcm_patient_month");
 requiredColumns.push(["care_service_episodes","enrollment_id"]);
 requiredColumns.push(["care_monthly_service_arrangements","payer_evidence"]);
+requiredColumns.push(["care_service_capabilities","scope"],["care_service_capabilities","apcm_policy_approval"],["care_service_capabilities","apcm_policy_source"]);
 export async function assertClinicalSchema() {
   const statement = {
     text: "SELECT name,to_regclass(name) IS NOT NULL AS present FROM unnest($1::text[]) AS name UNION ALL SELECT name,to_regprocedure(name) IS NOT NULL AS present FROM unnest($2::text[]) AS name UNION ALL SELECT t.table_name||'.'||t.trigger_name,EXISTS(SELECT 1 FROM pg_trigger g WHERE g.tgrelid=to_regclass(t.table_name) AND g.tgname=t.trigger_name AND g.tgenabled IN ('O','A')) FROM unnest($3::text[],$4::text[]) AS t(table_name,trigger_name) UNION ALL SELECT 'valid_unique_open_alert_index',EXISTS(SELECT 1 FROM pg_index WHERE indexrelid=to_regclass('care_one_open_rule_exception') AND indisunique AND indisvalid) UNION ALL SELECT c.table_name||'.'||c.column_name,EXISTS(SELECT 1 FROM pg_attribute a WHERE a.attrelid=to_regclass(c.table_name) AND a.attname=c.column_name AND a.attnum>0 AND NOT a.attisdropped) FROM unnest($5::text[],$6::text[]) AS c(table_name,column_name)",

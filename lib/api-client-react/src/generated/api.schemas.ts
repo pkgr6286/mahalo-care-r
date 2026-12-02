@@ -111,6 +111,14 @@ export type ServiceQualificationInput = ServiceEdit & {
   scope: string;
 };
 
+export type ServiceCapabilityInputScope = typeof ServiceCapabilityInputScope[keyof typeof ServiceCapabilityInputScope];
+
+
+export const ServiceCapabilityInputScope = {
+  clinical: 'clinical',
+  apcm: 'apcm',
+} as const;
+
 export type ServiceCapabilityInputStatus = typeof ServiceCapabilityInputStatus[keyof typeof ServiceCapabilityInputStatus];
 
 
@@ -129,12 +137,22 @@ export const ServiceCapabilityInputPolicyApproval = {
   approved: 'approved',
 } as const;
 
+export type ServiceCapabilityInputApcmPolicyApproval = typeof ServiceCapabilityInputApcmPolicyApproval[keyof typeof ServiceCapabilityInputApcmPolicyApproval];
+
+
+export const ServiceCapabilityInputApcmPolicyApproval = {
+  pending: 'pending',
+  synthetic_only: 'synthetic_only',
+  approved: 'approved',
+} as const;
+
 export type ServiceCapabilityInput = ServiceEdit & {
   /**
      * @minLength 1
      * @maxLength 120
      */
   billingEntity: string;
+  scope?: ServiceCapabilityInputScope;
   status: ServiceCapabilityInputStatus;
   effectiveFrom: string;
   effectiveUntil: string;
@@ -147,52 +165,28 @@ export type ServiceCapabilityInput = ServiceEdit & {
      * @maximum 1440
      */
   acknowledgementMinutes: number;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  accessAndContinuity: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  comprehensiveManagement: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  transitionsAndCommunity: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  enhancedCommunication: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  populationManagement: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  reportingPathway: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  safetyProtocol: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  staffingEvidence: string;
-  /**
-     * @minLength 10
-     * @maxLength 4000
-     */
-  policySource: string;
+  /** @maxLength 4000 */
+  accessAndContinuity?: string;
+  /** @maxLength 4000 */
+  comprehensiveManagement?: string;
+  /** @maxLength 4000 */
+  transitionsAndCommunity?: string;
+  /** @maxLength 4000 */
+  enhancedCommunication?: string;
+  /** @maxLength 4000 */
+  populationManagement?: string;
+  /** @maxLength 4000 */
+  reportingPathway?: string;
+  /** @maxLength 4000 */
+  safetyProtocol?: string;
+  /** @maxLength 4000 */
+  staffingEvidence?: string;
+  /** @maxLength 4000 */
+  policySource?: string;
   policyApproval: ServiceCapabilityInputPolicyApproval;
+  apcmPolicyApproval?: ServiceCapabilityInputApcmPolicyApproval;
+  /** @maxLength 4000 */
+  apcmPolicySource?: string;
 };
 
 export type ServiceEpisodeInputProgram = typeof ServiceEpisodeInputProgram[keyof typeof ServiceEpisodeInputProgram];
@@ -2294,7 +2288,7 @@ export interface ActionResult {
   url?: string;
 }
 
-export interface PracticeSettings {
+export interface PracticeSettingsInput {
   name: string;
   supportEmail: string;
   supportPhone: string;
@@ -2304,6 +2298,11 @@ export interface PracticeSettings {
   notifications: boolean;
   quietHours: string;
 }
+
+export type PracticeSettings = PracticeSettingsInput & {
+  /** Availability only, never evidence verification. Changed through the dedicated APCM setup endpoint. */
+  apcmEnabled?: boolean;
+};
 
 export interface ReportData {
   programStats: ProgramStat[];
@@ -2356,6 +2355,39 @@ export interface ServiceCodeReadiness {
   arrangementId: string;
 }
 
+export interface ApcmAvailabilityInput {
+  enabled: boolean;
+}
+
+export type PracticeServiceEvidenceInputEntity = typeof PracticeServiceEvidenceInputEntity[keyof typeof PracticeServiceEvidenceInputEntity];
+
+
+export const PracticeServiceEvidenceInputEntity = {
+  capabilities: 'capabilities',
+  qualifications: 'qualifications',
+} as const;
+
+export interface PracticeServiceEvidenceInput {
+  entity: PracticeServiceEvidenceInputEntity;
+  evidence: ServiceCapabilityInput | ServiceQualificationInput;
+}
+
+export type PracticeServiceSetupStaffItem = {
+  id: string;
+  name: string;
+  role: string;
+  credential: string;
+};
+
+export interface PracticeServiceSetup {
+  apcmEnabled: boolean;
+  localDay: string;
+  warning: string;
+  capabilities: ServiceCapability[];
+  qualifications: ServiceQualification[];
+  staff: PracticeServiceSetupStaffItem[];
+}
+
 export type CareCoordinationWorkspacePoliciesItem = {
   id: string;
   program: string;
@@ -2372,6 +2404,7 @@ export type CareCoordinationWorkspaceStaffItem = {
 };
 
 export interface CareCoordinationWorkspace {
+  apcmEnabled?: boolean;
   patientId: string;
   period: string;
   localDay: string;

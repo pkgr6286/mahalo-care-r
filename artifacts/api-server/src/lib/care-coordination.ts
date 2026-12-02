@@ -10,6 +10,7 @@ import { AppError } from "./errors";
 import {isCalendarDay,isIsoInstant} from "./service-dates";
 import {serviceSafetyRouting} from "./service-safety-routing";
 import {completesTreatmentResponse} from "./service-review-lifecycle";
+import {practiceAvailability,savePracticeServiceEvidence} from "./practice-service-setup";
 import { addRecord, patchRecord, id, writeAudit, type Store, type Actor } from "./store";
 import { policyCatalog } from "./program-policies";
 import { staffRoleAt } from "./staff-identity";
@@ -62,7 +63,7 @@ export function validateCoordinationPeriod(period:string, patient:Pick<PatientRo
 
 export async function loadServiceContext(s:Store, patient:PatientRow):Promise<ServiceContext> {
   const pid=patient.id;
-  const [arrangements,attributions,qmbEvidence,capabilities,episodes,qualifications,reviews,transitions,referrals,rs,policies,staff]=await Promise.all([
+  const [arrangements,attributions,qmbEvidence,capabilities,episodes,qualifications,reviews,transitions,referrals,rs,policies,staff,availability]=await Promise.all([
     s.select().from(monthlyServiceArrangements).where(eq(monthlyServiceArrangements.patientId,pid)),
     s.select().from(primaryCareAttributions).where(eq(primaryCareAttributions.patientId,pid)),
     s.select().from(qmbVerifications).where(eq(qmbVerifications.patientId,pid)),
@@ -72,22 +73,22 @@ export async function loadServiceContext(s:Store, patient:PatientRow):Promise<Se
     s.select().from(serviceReviews).where(eq(serviceReviews.patientId,pid)),
     s.select().from(serviceTransitions).where(eq(serviceTransitions.patientId,pid)),
     s.select().from(serviceReferrals).where(eq(serviceReferrals.patientId,pid)),
-    s.select().from(records).where(and(eq(records.patientId,pid),clinicalRecord)),policyCatalog(s),s.select(staffProjection).from(users),
+    s.select().from(records).where(and(eq(records.patientId,pid),clinicalRecord)),policyCatalog(s),s.select(staffProjection).from(users),practiceAvailability(s),
   ]);
-  return {patient,arrangements,attributions,qmbEvidence,capabilities,episodes,qualifications,reviews,transitions,referrals,records:rs,policies,eligibleStaffIds:clinicalStaffAt(staff,patient),now:new Date()};
+  return {patient,arrangements,attributions,qmbEvidence,capabilities,episodes,qualifications,reviews,transitions,referrals,records:rs,policies,eligibleStaffIds:clinicalStaffAt(staff,patient),now:new Date(),apcmEnabled:availability.apcmEnabled};
 }
 /** Batch collection for practice-wide calculation; no per-patient query fan-out. */
 export async function loadServiceContexts(s:Store, ps:PatientRow[], rs:RecordRow[], policies:ProgramPolicyRow[]):Promise<ServiceContext[]> {
   const patients=ps.filter(p=>p.dataset==="clinical"),ids=patients.map(p=>p.id);
   if(!ids.length) return [];
-  const [arrangements,attributions,qmbEvidence,capabilities,episodes,qualifications,reviews,transitions,referrals,staff]=await Promise.all([
+  const [arrangements,attributions,qmbEvidence,capabilities,episodes,qualifications,reviews,transitions,referrals,staff,availability]=await Promise.all([
     s.select().from(monthlyServiceArrangements).where(inArray(monthlyServiceArrangements.patientId,ids)),
     s.select().from(primaryCareAttributions).where(inArray(primaryCareAttributions.patientId,ids)),
     s.select().from(qmbVerifications).where(inArray(qmbVerifications.patientId,ids)),s.select().from(serviceCapabilities),
     s.select().from(serviceEpisodes).where(inArray(serviceEpisodes.patientId,ids)),s.select().from(serviceQualifications),
     s.select().from(serviceReviews).where(inArray(serviceReviews.patientId,ids)),
     s.select().from(serviceTransitions).where(inArray(serviceTransitions.patientId,ids)),
-    s.select().from(serviceReferrals).where(inArray(serviceReferrals.patientId,ids)),s.select(staffProjection).from(users),
+    s.select().from(serviceReferrals).where(inArray(serviceReferrals.patientId,ids)),s.select(staffProjection).from(users),practiceAvailability(s),
   ]);
   const byPatient=<T extends {patientId:string|null}>(rows:T[])=>{
     const map=new Map<string,T[]>();for(const row of rows) if(row.patientId) map.set(row.patientId,[...(map.get(row.patientId)??[]),row]);return map;
@@ -96,7 +97,7 @@ export async function loadServiceContexts(s:Store, ps:PatientRow[], rs:RecordRow
     r=byPatient(reviews),t=byPatient(transitions),ref=byPatient(referrals),rr=byPatient(rs),now=new Date();
   return patients.map(patient=>({patient,arrangements:aa.get(patient.id)??[],attributions:at.get(patient.id)??[],qmbEvidence:q.get(patient.id)??[],
     capabilities,episodes:e.get(patient.id)??[],qualifications,reviews:r.get(patient.id)??[],transitions:t.get(patient.id)??[],referrals:ref.get(patient.id)??[],
-    records:rr.get(patient.id)??[],policies,eligibleStaffIds:clinicalStaffAt(staff,patient),now}));
+    records:rr.get(patient.id)??[],policies,eligibleStaffIds:clinicalStaffAt(staff,patient),now,apcmEnabled:availability.apcmEnabled}));
 }
 export async function careCoordinationWorkspace(s:Store, actor:Actor, patientId:string, period:string) {
   authorize(actor,"clinical.read");
@@ -111,7 +112,7 @@ export async function careCoordinationWorkspace(s:Store, actor:Actor, patientId:
   const clinical=hasPermission(actor,"clinical.write");
   const restricted="Restricted clinical narrative; available to the authorized clinical team.";
   return {
-    patientId,period,localDay:localDay(c.now.toISOString(),patient.timezone),
+    patientId,period,localDay:localDay(c.now.toISOString(),patient.timezone),apcmEnabled:c.apcmEnabled===true,
     warning:"Synthetic clinical workspace. Mahalo supplies software, not clinical staff, psychiatric consultants or 24/7 response. New code routes require reviewed effective policies, verified staffing and clinical evidence. No live eligibility, discharge or OmniMD connection is implied.",
     arrangements:c.arrangements.filter(a=>a.period===period),attributions:c.attributions,qmbEvidence:c.qmbEvidence,
     qualifications:c.qualifications.filter(q=>visibleStaff.has(q.userId)),
@@ -156,6 +157,10 @@ export async function saveCoordinationEvidence(s:Store,actor:Actor,patientId:str
   } else authorize(actor,"clinical.write");
   const patient=await assertPatientAccess(actor,patientId,s);
   validateCoordinationPeriod(period,patient);
+  if(entity==="capabilities"||entity==="qualifications") {
+    await savePracticeServiceEvidence(s,actor,entity,raw);
+    return;
+  }
   // Same serialization boundary as billing approval, consent changes and signature actions.
   await s.execute(sql`SELECT pg_advisory_xact_lock(7348202)`);
   const input=parseCoordinationEvidence(entity,raw);
@@ -190,13 +195,15 @@ export async function saveCoordinationEvidence(s:Store,actor:Actor,patientId:str
     if(!record) throw new AppError(400,"Selected clinical evidence has the wrong patient or record type");
   }
   if(entity==="qmb") input.verifiedAt=input.status==="unknown"?null:new Date();
-  if(entity==="capabilities"&&input.clinicalOwnerId===input.backupOwnerId) throw new AppError(400,"Choose a different active backup clinician");
   const c=await loadServiceContext(s,patient);
   if(entity==="attributions"&&input.responsibility==="verified"
     &&c.attributions.some(a=>a.id!==previousId&&a.responsibility==="verified"
       &&a.effectiveFrom<=String(input.effectiveUntil)&&a.effectiveUntil>=String(input.effectiveFrom)))
     throw new AppError(409,"Resolve overlapping primary-care responsibility before verifying another attribution");
   if(entity==="arrangements") {
+    if(!c.apcmEnabled&&(input.primaryRoute==="apcm"&&existing?.primaryRoute!=="apcm"
+      ||String(input.behavioralRoute).startsWith("apcm_")&&!String(existing?.behavioralRoute).startsWith("apcm_")))
+      throw new AppError(409,"APCM is off for this practice. Enable availability in Admin program setup, or choose standalone/none; existing history is retained");
     if(input.period!==period) throw new AppError(400,"Arrangement month must match the selected workspace month");
     if(c.arrangements.some(a=>a.id!==previousId&&a.period===period
       &&(a.billingEntity===input.billingEntity||a.primaryRoute==="apcm"&&input.primaryRoute==="apcm")))
@@ -209,6 +216,8 @@ export async function saveCoordinationEvidence(s:Store,actor:Actor,patientId:str
     if(String(input.behavioralRoute).startsWith("apcm_")&&input.primaryRoute!=="apcm") throw new AppError(400,"Linked behavioral billing requires an APCM primary route");
   }
   if(entity==="episodes") {
+    if(input.program==="APCM"&&!existing&&!c.apcmEnabled)
+      throw new AppError(409,"APCM is off for this practice. Enable availability in Admin program setup before starting a new APCM episode");
     if(input.endedOn&&String(input.endedOn)>localDay(new Date().toISOString(),patient.timezone))throw new AppError(400,"A recorded discharge cannot be in the future");
     if(input.program==="APCM"&&input.pathway!=="apcm"||input.program==="BHI"&&!["general_bhi","cocm"].includes(String(input.pathway)))
       throw new AppError(400,"Choose a pathway that belongs to the selected program");
@@ -249,8 +258,10 @@ export async function saveCoordinationEvidence(s:Store,actor:Actor,patientId:str
   if(entity==="reviews"&&episode) {
     const day=localDay((input.occurredAt as Date).toISOString(),patient.timezone);
     const priorResponse=input.relatedReviewId?c.reviews.find(r=>r.id===input.relatedReviewId&&r.episodeId===episode.id):undefined;
-    const closingRetainedWork=input.kind==="followup"&&completesTreatmentResponse(input,priorResponse);
-    if(day<episode.startedOn||episode.endedOn&&day>episode.endedOn&&!closingRetainedWork) throw new AppError(400,"Review date is outside this service episode; only a linked clinical follow-up can close retained treatment-response work after discharge");
+    const closingRetainedWork=(input.kind==="followup"&&completesTreatmentResponse(input,priorResponse))
+      ||input.kind==="disposition"&&priorResponse?.kind==="recommendation"&&["accepted","declined"].includes(String(input.outcome))
+      ||input.kind==="safety"&&!!priorResponse&&!!safetyRoot(c.reviews,priorResponse.id)&&["acknowledged","resolved","handed_off"].includes(String(input.outcome));
+    if(day<episode.startedOn||episode.endedOn&&day>episode.endedOn&&!closingRetainedWork) throw new AppError(400,"Review date is outside this service episode; only linked completion of retained treatment-response, safety or consultant work is allowed after discharge");
     if(["caseload","recommendation"].includes(String(input.kind))&&actor.id!==episode.consultantId) throw new AppError(403,"The designated consultant must author this review");
     if(input.kind==="discharge"&&actor.id!==episode.practitionerId) throw new AppError(403,"The treating practitioner must document clinical discharge");
     if(input.kind==="disposition"&&(actor.id!==episode.practitionerId||!["accepted","declined"].includes(String(input.outcome))))
@@ -264,7 +275,7 @@ export async function saveCoordinationEvidence(s:Store,actor:Actor,patientId:str
     if(input.kind==="safety"&&!incident&&["acknowledged","resolved","handed_off"].includes(String(input.outcome)))
       throw new AppError(400,"Link the safety incident being acknowledged, resolved or handed off");
     if(incident) {
-      const latestCap=c.capabilities.filter(r=>r.billingEntity===episode.billingEntity&&coversDay(r,day))
+      const latestCap=c.capabilities.filter(r=>r.scope==="clinical"&&r.billingEntity===episode.billingEntity&&coversDay(r,day))
         .sort((a,b)=>b.updatedAt.getTime()-a.updatedAt.getTime())[0];
       const cap=latestCap?.status==="reviewed"?latestCap:undefined;
       const latestHandoff=c.reviews.filter(r=>r.outcome==="handed_off"&&safetyRoot(c.reviews,r.id)?.id===incident.id)
@@ -315,8 +326,7 @@ export async function saveCoordinationEvidence(s:Store,actor:Actor,patientId:str
   if(entity==="referrals"&&input.status==="completed"&&(!input.completedAt||String(input.outcomeEvidence).trim().length<10))
     throw new AppError(400,"Record the actual completion time and closed-loop outcome; an assignment alone is not completion");
   delete input.id;delete input.expectedVersion;
-  const global=entity==="qualifications"||entity==="capabilities";
-  const values={...input,...(!global?{patientId}:{}),updatedAt:new Date(),version:Number(existing?.version??0)+1,
+  const values={...input,patientId,updatedAt:new Date(),version:Number(existing?.version??0)+1,
     ...(!existing?{id:id(),createdBy:actor.id}: {})};
   const entries=Object.entries(values).filter(([key])=>key in columns);
   const names=columns as Record<string,{name:string}>;

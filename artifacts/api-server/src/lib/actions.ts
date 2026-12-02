@@ -22,6 +22,7 @@ import {policyCatalog,selectRulepack,choosePublished} from "./program-policies";
 import {visitWithinCalendarMonths} from "./program-policy-schema";
 import {careplanTemplateDefaults,careplanTemplateOrigin} from "./careplan-templates";
 import {assertNoteForSigning} from "./note-templates";
+import {practiceAvailability} from "./practice-service-setup";
 import {captureWorkflowDocuments} from "./document-workflows";
 import {buildNumericEvidence,assessNumericText} from "./ai-quality";
 import {reviewAiDraft} from "./ai-review";
@@ -57,7 +58,7 @@ export async function performAction(actor:Actor,a:Action) {
       }
     }
     const payload=a.payload||{};
-    const record=await dispatch(s,actor,a,payload);
+    const record=await dispatchStoredAction(s,actor,a,payload);
     if(record.record?.kind==="time")await resolveTimeReminder(s,actor,record.record);
     await captureWorkflowDocuments(s,actor,a.action,record);
     const patientId=a.patientId??record.record?.patientId;
@@ -78,7 +79,8 @@ const messages:Record<string,string>={
   testIntegration:"Synthetic adapter health check passed — live integration is not connected",
 };
 
-async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unknown>):Promise<{record?:RecordRow;records?:RecordRow[];url?:string}> {
+/** Internal store-injected action path; HTTP authorization and transaction ownership remain in performAction. */
+export async function dispatchStoredAction(s:Store,actor:Actor,a:Action,payload:Record<string,unknown>):Promise<{record?:RecordRow;records?:RecordRow[];url?:string}> {
   if(a.action==="recordConsultantReview") {
     if(!["admin","clinical_admin","billing_provider","psychiatric_consultant"].includes(actor.role)||!["MD","DO","NP","PA","psych_consultant"].includes(actor.credential)) throw new AppError(403,"A qualified consultant or provider must record this clinical review");
     if(!a.patientId) fail("Select a patient for the consultant review");
@@ -342,6 +344,8 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
 
 async function enroll(s:Store,actor:Actor,a:Action,payload:Record<string,unknown>) {
   const p=await getPatientRow(s,a.patientId), program=a.program?.toUpperCase();
+  if(program==="APCM"&&!(await practiceAvailability(s)).apcmEnabled)
+    throw new AppError(409,"APCM is off for this practice. Enable availability in Admin program setup before enrolling");
   if(!program || !["RPM","RTM","CCM","PCM","BHI","APCM"].includes(program)) fail("Select a valid program");
   if(payload.consent!==true) fail("Program consent must be captured before activation");
   if(program==="CCM" && p.conditions.length<2) fail("CCM requires at least two documented chronic conditions");

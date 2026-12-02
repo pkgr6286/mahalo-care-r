@@ -16,10 +16,54 @@ Medicare eligibility verification, payer acceptance or a production release.
 - No real qualification, reviewed instrument or coding approval was invented.
   No claim was submitted, billing period closed or production data changed.
 
+## Optional APCM setup and lifecycle corrections
+
+- Added practice-wide APCM availability, default off, with an Admin-only toggle.
+  Availability is independent of clinical qualification and approval.
+- Clinical and APCM capability profiles have independent review states and
+  approval sources. Drafting APCM evidence does not displace BHI's reviewed
+  clinical/safety profile.
+- Pure in-memory regressions call the actual calculation, period-close and
+  single/bulk approval functions for eligible general BHI and CoCM. The CoCM
+  batch includes a base code and add-on. Locking time no longer changes its
+  clinical fingerprint; changing actual time still invalidates approval.
+- Pure in-memory regressions call the actual evidence-save function after
+  discharge: linked safety acknowledgement/handoff/resolution and treating-
+  practitioner consultant disposition persist and close their source tasks.
+  Wrong actors and new post-discharge assessments are rejected; post-discharge
+  outcomes are not added to ended-episode performed-care evidence.
+- The development database received only the additive capability-profile schema
+  change. These regressions seeded no database fixtures.
+
+### Additional UI-only Admin check
+
+Ran only on the development preview, using the visible sample staff sign-in.
+No API/SQL mutations or seed scripts were used for walkthrough data.
+
+1. APCM started **off**. Made it available through Program setup and reloaded:
+   the setting persisted.
+2. Saved the unchanged ordinary practice settings. APCM remained available.
+3. Created one isolated APCM-scope **draft**, with real existing selectable
+   staff as owner/backup, distinct identities, a 15-minute target and a calendar
+   window. Narratives remained blank and both policy approvals stayed pending.
+4. Reloaded and reopened the draft: scope, status, dates and selections persisted.
+5. Withdrew only the owned draft through the UI and confirmed the retained record.
+6. Restored APCM to its original **off** state and reloaded successfully.
+
+No application errors or failed responses were observed. The check found a
+calendar-display defect: generated response coercion changed date-only values
+to UTC timestamps. The setup endpoint now uses the existing calendar-preserving
+wire serializer; a dedicated regression verifies exact calendar strings and
+rejection of null bookkeeping timestamps. No actual capabilities, licenses,
+staffing, coding policies or billing lines were approved.
+The targeted read-only browser follow-up confirmed the corrected **Dec 1 to
+Dec 31, 2026** window, both retained profiles still withdrawn, and APCM still
+off. No further test-data changes were made.
+
 ## Automated checks
 
 - API and web TypeScript checks passed.
-- API test suite: **279 passed, zero failed, zero skipped**.
+- API test suite: **289 passed, zero failed, zero skipped**.
 - Web production build passed. Non-blocking warnings: existing tooltip
   sourcemap reporting and a large JavaScript chunk.
 - API compiled and both managed services started successfully.
@@ -102,6 +146,16 @@ web build, not another browser pass.
 - Bundled clinical templates remain unpublished drafts for qualified review.
   New routes remain blocked until actual clinical, staffing, coding, coverage
   and primary-care/reporting evidence is supplied.
+
+## Separate published-worker warning
+
+Published-service logs observed during the development check contained repeated
+`worker_heartbeat` failures classified as `database_connection_timeout` on
+December 2, 2026 (approximately 02:50–02:59 UTC). This is a separate,
+uninvestigated production warning, not evidence that these development changes
+were published or caused an outage. No production database adjustments or
+republishing were performed for this correction. Diagnose connectivity and
+actual worker progress before treating the published worker as healthy.
 
 See `BHI-APCM-STAFF-GUIDE.md` for the operational field inventory and five
 fictional scenarios, and `BHI-APCM-REQUIREMENTS.md` for sources and activation gates.

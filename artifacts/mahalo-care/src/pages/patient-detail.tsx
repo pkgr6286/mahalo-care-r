@@ -5,7 +5,7 @@ import {
   ArrowLeft, Ban, ListChecks, CalendarDays, FileDown, FileSignature, FileText, Gauge, Pause, Pencil, Play, Plus, RefreshCw, Send, Sparkles, Square, Video,
 } from "lucide-react";
 import { TrendPanel } from "@/components/trend-chart";
-import {
+import { useGetSettings,
   useGetPatient, useListRecords, useUpdatePatient, getListRecordsQueryKey, usePerformAction,
   type CareRecord, type Patient,
 } from "@workspace/api-client-react";
@@ -449,6 +449,9 @@ export function EnrollDialog({ p, open, onOpenChange }: { p: Patient; open: bool
   const [conditionMonths,setConditionMonths]=useState("");
   const [initiatingVisit,setInitiatingVisit]=useState("");
   const [starterOverride,setStarterOverride]=useState<string | null>(null);
+  const apcmOn = useGetSettings().data?.apcmEnabled === true;
+  const offered = PROGRAMS.filter((g) => g !== "APCM" || apcmOn);
+  useEffect(()=>{ if (!apcmOn && program === "APCM") setProgram(PROGRAMS.find((g) => g !== "APCM" && !p.programs.includes(g)) ?? "RPM"); },[apcmOn,program,p.programs]);
   const policy=useEnrollmentPolicy(program,open);
   useEffect(()=>{setConsent(false);setDeviceSharing(false);},[program,policy.selected?.id]);
   useEffect(()=>{setStarterOverride(null);},[program,variant,open]);
@@ -461,7 +464,8 @@ export function EnrollDialog({ p, open, onOpenChange }: { p: Patient; open: bool
       <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader><DialogTitle>Enroll {p.firstName} in a program</DialogTitle><DialogDescription>Consent must be documented before enrollment is accepted.</DialogDescription></DialogHeader>
         <div className="space-y-3">
-          <Field label="Program"><select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value)} data-testid="select-enroll-program">{PROGRAMS.map((g) => <option key={g} value={g} disabled={p.programs.includes(g)}>{g} · {PROGRAM_NAMES[g]}</option>)}</select></Field>
+          <Field label="Program"><select className={inputCls} value={program} onChange={(e) => setProgram(e.target.value)} data-testid="select-enroll-program">{offered.map((g) => <option key={g} value={g} disabled={p.programs.includes(g)}>{g} · {PROGRAM_NAMES[g]}</option>)}</select></Field>
+          {!apcmOn && <p className="col-span-full text-xs text-muted-foreground" data-testid="text-enroll-apcm-off">APCM is not offered because the practice has not made it available in Program setup. Existing APCM enrollments and history are unchanged.</p>}
           <Field label="Qualifying condition"><input className={inputCls} value={condition} onChange={(e) => setCondition(e.target.value)} data-testid="input-enroll-condition" /></Field>
           {(program==="PCM"||policy.conditionMonths>0)&&<Field label="Qualifying condition duration" hint={policy.conditionMonths?`At least ${policy.conditionMonths} months required by this policy`:"Months of the qualifying condition"}><input type="number" min={1} className={inputCls} value={conditionMonths} onChange={e=>setConditionMonths(e.target.value)} data-testid="input-condition-months"/></Field>}
           <Field label="Initiating visit date" hint={policy.visitMonths?`Required within ${policy.visitMonths} months`:"Optional unless required by the selected policy"}><input type="date" max={new Date().toISOString().slice(0,10)} className={inputCls} value={initiatingVisit} onChange={e=>setInitiatingVisit(e.target.value)} data-testid="input-initiating-visit"/></Field>
@@ -493,7 +497,7 @@ export function EnrollDialog({ p, open, onOpenChange }: { p: Patient; open: bool
         </div>
         <DialogFooter>
           <Btn variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Btn>
-          <Btn variant="primary" disabled={!consent||pending||!policy.selected||policy.query.isError||!!enrollmentTemplateId&&!enrollmentTemplate||(policy.requiresDeviceSharing&&!deviceSharing)||(policy.conditionMonths>0&&Number(conditionMonths)<policy.conditionMonths)||(policy.visitMonths>0&&!initiatingVisit)} onClick={() => run({ action: "enroll", patientId: p.id, program, payload: { consent: true,consentMethod,rulepackId:policy.selected?.id,careplanTemplateId:enrollmentTemplate?.id??null,deviceSharing,conditionDurationMonths:conditionMonths?Number(conditionMonths):undefined,initiatingVisitAt:initiatingVisit||undefined, condition: condition || undefined, billingProvider: provider || undefined, ...(program==="RTM"?{variant}:{}) } }, () => { onOpenChange(false); setConsent(false); })} data-testid="button-confirm-enroll">Enroll</Btn>
+          <Btn variant="primary" disabled={!consent||pending||(program==="APCM"&&!apcmOn)||!policy.selected||policy.query.isError||!!enrollmentTemplateId&&!enrollmentTemplate||(policy.requiresDeviceSharing&&!deviceSharing)||(policy.conditionMonths>0&&Number(conditionMonths)<policy.conditionMonths)||(policy.visitMonths>0&&!initiatingVisit)} onClick={() => run({ action: "enroll", patientId: p.id, program, payload: { consent: true,consentMethod,rulepackId:policy.selected?.id,careplanTemplateId:enrollmentTemplate?.id??null,deviceSharing,conditionDurationMonths:conditionMonths?Number(conditionMonths):undefined,initiatingVisitAt:initiatingVisit||undefined, condition: condition || undefined, billingProvider: provider || undefined, ...(program==="RTM"?{variant}:{}) } }, () => { onOpenChange(false); setConsent(false); })} data-testid="button-confirm-enroll">Enroll</Btn>
         </DialogFooter>
       </DialogContent>
     </Dialog>

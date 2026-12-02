@@ -30,7 +30,7 @@ export async function escalateServiceSafety(s:Store,actor:Actor) {
   let escalated=0,unroutable=0;
   for(const item of due) {
     const day=localDay(now.toISOString(),item.patient.timezone);
-    const cap=capabilities.filter(c=>c.billingEntity===item.episode.billingEntity&&coversDay(c,day))
+    const cap=capabilities.filter(c=>c.scope==="clinical"&&c.billingEntity===item.episode.billingEntity&&coversDay(c,day))
       .sort((a,b)=>b.updatedAt.getTime()-a.updatedAt.getTime())[0];
     const episodeReviews=await s.select().from(serviceReviews).where(eq(serviceReviews.episodeId,item.episode.id));
     if(!unacknowledgedSafety(episodeReviews,cap?.backupOwnerId).some(r=>r.id===item.review.id)) continue;

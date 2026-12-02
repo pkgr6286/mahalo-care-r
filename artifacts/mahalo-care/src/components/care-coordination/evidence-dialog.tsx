@@ -52,7 +52,7 @@ function buildPayload(entity: Entity, v: Values, existing: Existing | null) {
   return out as unknown as CoordinationMutationInput["evidence"];
 }
 
-export function EvidenceDialog({ open, onOpenChange, entity, existing, prefill, period, lookups, pending, onSave }: {
+export function EvidenceDialog({ open, onOpenChange, entity, existing, prefill, period, lookups, pending, onSave, blocked, blockedNote }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   entity: Entity;
@@ -62,24 +62,28 @@ export function EvidenceDialog({ open, onOpenChange, entity, existing, prefill, 
   lookups: Lookups;
   pending: boolean;
   onSave: (entity: Entity, period: string, evidence: CoordinationMutationInput["evidence"]) => Promise<{ ok: boolean; error?: string }>;
+  /** Option values not offered for new choices; a value already saved on the record stays selectable and visible. */
+  blocked?: Record<string, readonly string[]>;
+  blockedNote?: string;
 }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!pending) onOpenChange(o); }}>
       <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
-        {open && <EvidenceForm entity={entity} existing={existing} prefill={prefill ?? {}} period={period} lookups={lookups} pending={pending} onSave={onSave} onDone={() => onOpenChange(false)} />}
+        {open && <EvidenceForm entity={entity} existing={existing} prefill={prefill ?? {}} period={period} lookups={lookups} pending={pending} onSave={onSave} blocked={blocked ?? {}} blockedNote={blockedNote} onDone={() => onOpenChange(false)} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function EvidenceForm({ entity, existing, prefill, period, lookups, pending, onSave, onDone }: {
-  entity: Entity; existing: Existing | null; prefill: Values; period: string; lookups: Lookups; pending: boolean;
+function EvidenceForm({ entity, existing, prefill, period, lookups, pending, onSave, onDone, blocked, blockedNote }: {
+  entity: Entity; existing: Existing | null; prefill: Values; period: string; lookups: Lookups; pending: boolean; blocked: Record<string, readonly string[]>; blockedNote?: string;
   onSave: (entity: Entity, period: string, evidence: CoordinationMutationInput["evidence"]) => Promise<{ ok: boolean; error?: string }>;
   onDone: () => void;
 }) {
   const cfg = ENTITY[entity];
   // Captured once per open: edits carry the version shown when the dialog opened.
   const [v, setV] = useState<Values>(() => initValues(entity, existing, prefill, period));
+  const [saved] = useState<Values>(() => (existing ? initValues(entity, existing, prefill, period) : {}));
   const [error, setError] = useState<string | null>(null);
   const set = (k: string, val: unknown) => setV((s) => ({ ...s, [k]: val }));
   const savePeriod = entity === "arrangements" ? String(v.period) : period;
@@ -102,7 +106,8 @@ function EvidenceForm({ entity, existing, prefill, period, lookups, pending, onS
       </DialogHeader>
       <div className="grid gap-3 sm:grid-cols-2">
         {entity === "episodes" && existing && <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="text-episode-identity-locked">Program, pathway, start date, enrollment, billing practitioner and billing entity are fixed for this episode. To change the practitioner or pathway, discharge this episode and start a new one with a current consent; history is kept.</p>}
-        {visible.map((f) => <FieldInput key={f.key} f={f} v={v} set={set} lookups={lookups} selfId={existing?.id} locked={!!existing && !!f.locked} />)}
+        {blockedNote && cfg.fields.some((f) => blocked[f.key]?.length) && <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground sm:col-span-2" data-testid="text-blocked-options">{blockedNote}</p>}
+        {visible.map((f) => <FieldInput key={f.key} f={f} v={v} set={set} lookups={lookups} selfId={existing?.id} locked={!!existing && !!f.locked} blocked={blocked[f.key]} savedVal={saved[f.key]} />)}
       </div>
       {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid="error-coordination-save">{error}</p>}
       <DialogFooter>
@@ -119,7 +124,7 @@ const KIND_HINT: Record<string, string> = {
   recommendation: "Requires the designated psychiatric consultant on the episode.",
 };
 
-function FieldInput({ f, v, set, lookups, selfId, locked }: { f: FieldSpec; v: Values; set: (k: string, val: unknown) => void; lookups: Lookups; selfId?: string; locked?: boolean }) {
+function FieldInput({ f, v, set, lookups, selfId, locked, blocked, savedVal }: { f: FieldSpec; v: Values; set: (k: string, val: unknown) => void; lookups: Lookups; selfId?: string; locked?: boolean; blocked?: readonly string[]; savedVal?: unknown }) {
   const tid = `input-cc-${f.key}`;
   const str = String(v[f.key] ?? "");
   const label = f.required ? `${f.label} (required)` : f.label;
@@ -173,8 +178,9 @@ function FieldInput({ f, v, set, lookups, selfId, locked }: { f: FieldSpec; v: V
     let opts: Opt[] = [];
     if (f.kind === "select") {
       const base = f.options ?? [];
-      const filtered = f.key === "pathway" && v.program ? base.filter((o) => (v.program === "APCM" ? o === "apcm" : o !== "apcm")) : base;
-      opts = filtered.map((o) => ({ id: o, label: humanize(o) }));
+      const avail = base.filter((o) => !blocked?.includes(o) || o === savedVal);
+      const filtered = f.key === "pathway" && v.program ? avail.filter((o) => (v.program === "APCM" ? o === "apcm" : o !== "apcm")) : avail;
+      opts = filtered.map((o) => ({ id: o, label: blocked?.includes(o) ? `${humanize(o)} (saved; not available for new choices)` : humanize(o) }));
     } else if (f.kind === "staff") opts = lookups.staff;
     else {
       const prog = f.program === "episode" ? String(v.program ?? "") : f.program;

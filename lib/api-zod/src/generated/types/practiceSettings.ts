@@ -5,14 +5,9 @@
  * Mahalo Care single-practice synthetic-data demo API
  * OpenAPI spec version: 1.0.0
  */
+import type { PracticeSettingsInput } from './practiceSettingsInput';
 
-export interface PracticeSettings {
-  name: string;
-  supportEmail: string;
-  supportPhone: string;
-  timezone: string;
-  accentColor: string;
-  patientAppName: string;
-  notifications: boolean;
-  quietHours: string;
-}
+export type PracticeSettings = PracticeSettingsInput & {
+  /** Availability only, never evidence verification. Changed through the dedicated APCM setup endpoint. */
+  apcmEnabled?: boolean;
+};

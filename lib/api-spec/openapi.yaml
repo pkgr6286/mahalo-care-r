@@ -1022,6 +1022,42 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ActionResult" }
+  /care/program-setup:
+    get:
+      operationId: getPracticeServiceSetup
+      responses:
+        "200":
+          description: Practice-level verification, independent of a patient roster
+          content:
+            application/json:
+              schema: { $ref: "./care-services.yaml#/components/schemas/PracticeServiceSetup" }
+    post:
+      operationId: savePracticeServiceEvidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./care-services.yaml#/components/schemas/PracticeServiceEvidenceInput" }
+      responses:
+        "200":
+          description: Saved practice evidence without automatically verifying clinical facts
+          content:
+            application/json:
+              schema: { $ref: "./care-services.yaml#/components/schemas/PracticeServiceSetup" }
+  /care/program-setup/apcm:
+    patch:
+      operationId: setApcmAvailability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./care-services.yaml#/components/schemas/ApcmAvailabilityInput" }
+      responses:
+        "200":
+          description: Availability updated; eligibility and historical approvals remain separate
+          content:
+            application/json:
+              schema: { $ref: "./care-services.yaml#/components/schemas/PracticeServiceSetup" }
   /settings:
     get:
       operationId: getSettings
@@ -1037,7 +1073,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/PracticeSettings" }
+            schema: { $ref: "#/components/schemas/PracticeSettingsInput" }
       responses:
         "200":
           description: Saved settings
@@ -2558,7 +2594,7 @@ components:
           type: array
           items: { $ref: "#/components/schemas/CareRecord" }
         url: { type: string }
-    PracticeSettings:
+    PracticeSettingsInput:
       type: object
       required: [name, supportEmail, supportPhone, timezone, accentColor, patientAppName, notifications, quietHours]
       properties:
@@ -2570,6 +2606,12 @@ components:
         patientAppName: { type: string }
         notifications: { type: boolean }
         quietHours: { type: string }
+    PracticeSettings:
+      allOf:
+        - $ref: "#/components/schemas/PracticeSettingsInput"
+        - type: object
+          properties:
+            apcmEnabled: { type: boolean, default: false, description: "Availability only, never evidence verification. Changed through the dedicated APCM setup endpoint." }
     ReportData:
       type: object
       required: [programStats, trend, staffTime, locations, integrationHealth]

@@ -53,3 +53,25 @@ that had not happened by the evaluated month-end.
 performed care, and a separate as-of check for documentation/signature
 availability. Keep unknown-dated documentation non-qualifying instead of
 inferring that its signature proves the service date.
+
+Clinical service fingerprints must exclude billing-only locking/allocation
+bookkeeping, while retaining the actual work interval, amount, author,
+credential, clinical sources and eligibility context.
+
+**Why:** Closing a period locks time. Hashing that bookkeeping as clinical
+evidence makes a valid candidate invalidate itself before single or bulk
+approval; reopening and recalculating repeats the failure.
+
+**How to apply:** Keep calculation, close and approval in lifecycle regressions,
+including CoCM base/add-on batches. A real clinical change must still require
+recalculation; removing bookkeeping must not weaken eligibility revalidation.
+
+Keep shared clinical/safety capability evidence separate from APCM-specific
+capability profiles and their approval lifecycle.
+
+**Why:** Preparing an optional APCM draft must not supersede BHI's reviewed
+staffing evidence or change an existing safety route.
+
+**How to apply:** Clinical routing and standalone BHI use the shared clinical
+profile. APCM needs its own current reviewed capability and approval in addition
+to shared safety, professional scope and patient-level primary-care evidence.

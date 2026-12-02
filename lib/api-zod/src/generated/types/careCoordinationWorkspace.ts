@@ -19,6 +19,7 @@ import type { ServiceReview } from './serviceReview';
 import type { ServiceTransition } from './serviceTransition';
 
 export interface CareCoordinationWorkspace {
+  apcmEnabled?: boolean;
   patientId: string;
   period: string;
   localDay: string;

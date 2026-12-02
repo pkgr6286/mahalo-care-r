@@ -34,6 +34,7 @@ import type {
   AiDraftTextInput,
   AiNumericCheck,
   AiReviewMetrics,
+  ApcmAvailabilityInput,
   AttachmentReviewInput,
   AttachmentUploadInput,
   AttachmentUploadTicket,
@@ -87,7 +88,10 @@ import type {
   PolicyCloneInput,
   PolicyReasonInput,
   PracticeReportBundle,
+  PracticeServiceEvidenceInput,
+  PracticeServiceSetup,
   PracticeSettings,
+  PracticeSettingsInput,
   PrepareDemonstration202,
   ProgramPolicy,
   ProgramPolicyInput,
@@ -6780,6 +6784,265 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getPerformActionMutationOptions(options), queryClient);
     }
 
+export const getGetPracticeServiceSetupUrl = () => {
+
+
+
+
+  return `/api/care/program-setup`
+}
+
+export const getPracticeServiceSetup = async ( options?: Parameters<typeof customFetch>[1]): Promise<PracticeServiceSetup> => {
+
+  return customFetch<PracticeServiceSetup>(getGetPracticeServiceSetupUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPracticeServiceSetupQueryKey = () => {
+    return [
+    `/api/care/program-setup`
+    ] as const;
+    }
+
+
+export const getGetPracticeServiceSetupQueryOptions = <TData = Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPracticeServiceSetupQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPracticeServiceSetup>>> = ({ signal }) => getPracticeServiceSetup({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPracticeServiceSetupQueryResult = NonNullable<Awaited<ReturnType<typeof getPracticeServiceSetup>>>
+export type GetPracticeServiceSetupQueryError = ErrorType<unknown>
+
+
+export function useGetPracticeServiceSetup<TData = Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeServiceSetup>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeServiceSetup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPracticeServiceSetup<TData = Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeServiceSetup>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeServiceSetup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPracticeServiceSetup<TData = Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPracticeServiceSetup<TData = Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeServiceSetup>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPracticeServiceSetupQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSavePracticeServiceEvidenceUrl = () => {
+
+
+
+
+  return `/api/care/program-setup`
+}
+
+export const savePracticeServiceEvidence = async (practiceServiceEvidenceInput: PracticeServiceEvidenceInput, options?: Parameters<typeof customFetch>[1]): Promise<PracticeServiceSetup> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PracticeServiceSetup>(getSavePracticeServiceEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(practiceServiceEvidenceInput)
+  }
+);}
+
+
+
+
+
+export const getSavePracticeServiceEvidenceMutationKey = () => ['savePracticeServiceEvidence'] as const;
+
+export const getSavePracticeServiceEvidenceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePracticeServiceEvidence>>, TError,SavePracticeServiceEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePracticeServiceEvidence>>, TError,SavePracticeServiceEvidenceMutationVariables, TContext> => {
+
+const mutationKey = getSavePracticeServiceEvidenceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePracticeServiceEvidence>>, SavePracticeServiceEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  savePracticeServiceEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePracticeServiceEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof savePracticeServiceEvidence>>>
+    export type SavePracticeServiceEvidenceMutationBody = BodyType<PracticeServiceEvidenceInput>
+    export type SavePracticeServiceEvidenceMutationError = ErrorType<unknown>
+    export type SavePracticeServiceEvidenceMutationVariables = {data: BodyType<PracticeServiceEvidenceInput>}
+
+    export const useSavePracticeServiceEvidence = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePracticeServiceEvidence>>, TError,SavePracticeServiceEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof savePracticeServiceEvidence>>,
+        TError,
+        SavePracticeServiceEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSavePracticeServiceEvidenceMutationOptions(options), queryClient);
+    }
+
+export const getSetApcmAvailabilityUrl = () => {
+
+
+
+
+  return `/api/care/program-setup/apcm`
+}
+
+export const setApcmAvailability = async (apcmAvailabilityInput: ApcmAvailabilityInput, options?: Parameters<typeof customFetch>[1]): Promise<PracticeServiceSetup> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PracticeServiceSetup>(getSetApcmAvailabilityUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(apcmAvailabilityInput)
+  }
+);}
+
+
+
+
+
+export const getSetApcmAvailabilityMutationKey = () => ['setApcmAvailability'] as const;
+
+export const getSetApcmAvailabilityMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setApcmAvailability>>, TError,SetApcmAvailabilityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setApcmAvailability>>, TError,SetApcmAvailabilityMutationVariables, TContext> => {
+
+const mutationKey = getSetApcmAvailabilityMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setApcmAvailability>>, SetApcmAvailabilityMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  setApcmAvailability(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetApcmAvailabilityMutationResult = NonNullable<Awaited<ReturnType<typeof setApcmAvailability>>>
+    export type SetApcmAvailabilityMutationBody = BodyType<ApcmAvailabilityInput>
+    export type SetApcmAvailabilityMutationError = ErrorType<unknown>
+    export type SetApcmAvailabilityMutationVariables = {data: BodyType<ApcmAvailabilityInput>}
+
+    export const useSetApcmAvailability = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setApcmAvailability>>, TError,SetApcmAvailabilityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setApcmAvailability>>,
+        TError,
+        SetApcmAvailabilityMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetApcmAvailabilityMutationOptions(options), queryClient);
+    }
+
 export const getGetSettingsUrl = () => {
 
 
@@ -6883,7 +7146,7 @@ export const getUpdateSettingsUrl = () => {
   return `/api/settings`
 }
 
-export const updateSettings = async (practiceSettings: PracticeSettings, options?: Parameters<typeof customFetch>[1]): Promise<PracticeSettings> => {
+export const updateSettings = async (practiceSettingsInput: PracticeSettingsInput, options?: Parameters<typeof customFetch>[1]): Promise<PracticeSettings> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -6904,7 +7167,7 @@ return customFetch<PracticeSettings>(getUpdateSettingsUrl(),
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(practiceSettings)
+    body: JSON.stringify(practiceSettingsInput)
   }
 );}
 
@@ -6942,9 +7205,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateSettings>>>
-    export type UpdateSettingsMutationBody = BodyType<PracticeSettings>
+    export type UpdateSettingsMutationBody = BodyType<PracticeSettingsInput>
     export type UpdateSettingsMutationError = ErrorType<unknown>
-    export type UpdateSettingsMutationVariables = {data: BodyType<PracticeSettings>}
+    export type UpdateSettingsMutationVariables = {data: BodyType<PracticeSettingsInput>}
 
     export const useUpdateSettings = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSettings>>, TError,UpdateSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

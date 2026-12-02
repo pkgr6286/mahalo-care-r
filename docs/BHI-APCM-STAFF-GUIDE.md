@@ -39,9 +39,10 @@ from different sites. Demonstration staff accounts are not staffing contracts.
 
 ## First-time setup: do not skip the external approvals
 
-1. In **Programs**, confirm the desired program configuration is present. APCM
-   must be deliberately configured for the practice; adding a software program
-   does not attest that the practice can deliver it.
+1. Open **Admin → Program setup**. APCM is **off by default**. An administrator
+   can choose **Make APCM available** or **Turn APCM off**; this choice never
+   verifies a clinical fact. No patient roster is needed for practice setup.
+   Confirm the desired program configuration in **Programs** as well.
 2. In **Policies and templates**, inspect the BHI/APCM starter material. New
    starters are bundled, unpublished drafts. Create a version, obtain qualified
    source/content review, and publish only what the practice actually approves.
@@ -51,11 +52,20 @@ from different sites. Demonstration staff accounts are not staffing contracts.
 4. Obtain the actual clinical/coding decisions, service dates, applicable edits,
    professional scope, payer conventions and unit limits. Published policy alone
    does not replace the separate reviewed coding fields.
-5. Record practice capability evidence: actual clinical owner and backup,
-   acknowledgement target, access/continuity arrangements, comprehensive
-   management, transitions/community support, enhanced communication,
-   population management, reporting pathway, safety protocol and staffing.
-   Keep policy approval **pending** or **synthetic only** until real approval exists.
+5. In Program setup, create separate capability profiles:
+   - **Clinical:** the actual clinical owner and distinct backup, acknowledgement
+     target, safety protocol, staffing evidence, shared clinical/coding policy
+     source and its approval. BHI and safety routing use this profile independently.
+   - **APCM:** a separate profile for the billing entity, with actual access and
+     continuity arrangements, comprehensive management, transitions/community
+     coordination, enhanced communications, population management and reporting.
+     Include electronic care-plan access/patient sharing, the applicable reporting
+     pathway and certified-EHR arrangements in the actual evidence. Its **APCM
+     approval/source** are separate from the Clinical profile's approval/source.
+   Draft narratives may remain blank. Real approval requires reviewed status
+   and the corresponding evidence. Keep approvals **pending** or **synthetic
+   only** until actual qualified review exists. A new APCM draft never replaces
+   the Clinical profile or interrupts BHI/safety routing.
 6. For APCM, independently verify all-primary-care responsibility and outside
    practitioner conflicts, stable billing home, attribution and reporting
    arrangements. For CoCM, verify the behavioral manager's training/scope and the
@@ -63,7 +73,33 @@ from different sites. Demonstration staff accounts are not staffing contracts.
    personally furnishing professional's applicable scope and effective dates.
 
 **Expected result before approvals:** the workspace can record unknowns and
-drafts, but the new billing routes remain blocked. That is correct behavior.
+drafts. APCM-only missing evidence affects APCM and dependent add-ons, not
+otherwise eligible standalone programs. BHI still requires its own reviewed
+clinical/safety arrangements, qualified staff and clinical/coding evidence.
+
+### Switching APCM off
+
+- New APCM enrollment, service episodes and monthly APCM route activation are
+  unavailable; new forms stop offering those choices.
+- Existing charts, consent, episodes, retained staff work and approved billing
+  history remain available. A previously selected route is shown as historical,
+  not silently erased.
+- Unapproved APCM billing remains ineligible while availability is off. To
+  change an unclosed monthly choice, explicitly choose **standalone** or **none**
+  as appropriate. Turning APCM off does not create CCM time or eligibility.
+- RPM, RTM, CCM, PCM and standalone BHI/CoCM keep their own requirements and
+  compatibility rules. Disabling APCM is not a general billing-approval shortcut.
+
+### Completing retained work after discharge
+
+Use a new linked review with the **actual date**. The responsible safety
+clinician/backup can acknowledge, hand off or resolve a retained safety incident;
+the receiving clinician must acknowledge the handoff. The treating practitioner
+can accept or decline a retained consultant recommendation with rationale.
+Unlinked new assessments or ordinary service reviews cannot be backfilled
+after the episode end. These operational outcomes close their source-owned
+tasks and retain history; they do not become performed-care evidence for the
+ended episode.
 
 ## Common patient workflow
 
@@ -110,7 +146,7 @@ drafts, but the new billing routes remain blocked. That is correct behavior.
 | Attribution | Practitioner, entity, stable billing home, effective start/end, responsibility state, external conflict state and actual verification source. |
 | QMB evidence | Unknown / verified QMB / verified not QMB, effective dates and actual source. A negative assumption is not verification. |
 | Professional qualification | Named user, specific qualification kind, status, effective dates, verification source and licensed/trained scope. |
-| Practice capability | Entity, review status, dates, named owner/backup, acknowledgement target, each operational capability narrative, staffing/policy sources and approval state. |
+| Practice capability | Immutable profile scope (Clinical or APCM), entity, review status, dates, owner/backup, acknowledgement target, narratives and the corresponding approval/source. Separate profiles prevent APCM-only setup from affecting BHI. |
 | Clinical episode | Program/pathway, exact enrollment, consent and plan, dates/status, responsible team/entity, initiating basis/date/source and prior CoCM episode when applicable. Identity fields cannot be reassigned after creation. |
 | Monthly choice | Patient-local month, practitioner/entity, primary route, behavioral route, coverage source, condition tier/count/evidence, QMB and attribution references, policy versions and rationale. |
 | Clinical review | Episode, kind, actual timestamp, summary, goals/treatment where required, measure/source records, related review, outcome, action/owner/next review and individualized monthly needs when applicable. |

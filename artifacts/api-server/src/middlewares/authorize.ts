@@ -25,6 +25,7 @@ export async function staffAuthorization(req: Request, res: Response, next: Next
   else if(path==="/worklists/assign") permission="patients.read"; // per-record write permission and scope checked atomically
   else if(path==="/worklists/consultant-review") permission="clinical.write";
   else if (path === "/settings") permission = write ? "admin" : "patients.read";
+  else if(path.startsWith("/care/program-setup"))permission=path.endsWith("/apcm")?"admin":"clinical.read";
   else if(path==="/policies"||path.startsWith("/policies/")) permission=!write||path==="/policies/validate"?(hasPermission(actor,"clinical.read")?"clinical.read":"billing.read"):path.endsWith("/review")?"plans.sign":"admin";
   else if (path === "/readyz") permission = "patients.read";
   else if (path === "/patients") permission = write ? "patients.write" : "patients.read";

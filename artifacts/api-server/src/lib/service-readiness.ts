@@ -8,9 +8,11 @@ import { evaluateBilling, type BillingInputs } from "./billing-engine";
 import { localDay } from "./periods";
 import { createHash } from "node:crypto";
 import {isCalendarDay} from "./service-dates";
+import {apcmCapabilityErrors} from "./service-capabilities";
 
 type Row<T extends { $inferSelect: unknown }> = T["$inferSelect"];
 export type ServiceContext = {
+  apcmEnabled?: boolean;
   patient: PatientRow;
   arrangements: Row<typeof monthlyServiceArrangements>[];
   attributions: Row<typeof primaryCareAttributions>[];
@@ -34,10 +36,19 @@ export type ServiceCodeResult = {
 export const monthlyNeedKeys = ["needs_assessment","preventive_services","medication_management","care_plan","transitions","community_coordination","communication"] as const;
 export function serviceEvidenceSnapshot(result:Pick<ServiceCodeResult,"sourceIds"|"cpt"|"units"|"minutes">,c:ServiceContext) {
   const ids=new Set(result.sourceIds);
+  const apcmRoute=["G0556","G0557","G0558","G0568","G0569","G0570"].includes(result.cpt);
   const rows=[...c.arrangements,...c.attributions,...c.qmbEvidence,...c.capabilities,...c.episodes,...c.qualifications,
-    ...c.reviews,...c.transitions,...c.referrals,...c.records,...c.policies].filter(r=>ids.has(r.id));
+    ...c.reviews,...c.transitions,...c.referrals,...c.records,...c.policies].filter(r=>ids.has(r.id)).map(r=>{
+      if("kind" in r&&r.kind==="time"&&"metadata" in r) {
+        // Locking is billing bookkeeping, not a change to performed clinical work.
+        const {updatedAt:_updatedAt,...clinical}=r;
+        return {...clinical,metadata:Object.fromEntries(Object.entries(r.metadata).filter(([key])=>!["locked","period"].includes(key)))};
+      }
+      return r;
+    });
   return {cpt:result.cpt,units:result.units,minutes:result.minutes,
-    patientContext:{id:c.patient.id,timezone:c.patient.timezone,home:c.patient.location,payer:c.patient.payer,status:c.patient.status},
+    patientContext:{id:c.patient.id,timezone:c.patient.timezone,home:c.patient.location,payer:c.patient.payer,status:c.patient.status,
+      ...(apcmRoute?{apcmEnabled:c.apcmEnabled===true}:{})},
     rows:rows.sort((a,b)=>a.id.localeCompare(b.id))};
 }
 export function serviceEvidenceFingerprint(result:ServiceCodeResult,c:ServiceContext) {
@@ -104,13 +115,15 @@ export function evaluateServiceArrangement(a: Row<typeof monthlyServiceArrangeme
   if(c.patient.payer.trim()&&!/^(traditional medicare|medicare(?: part b)?)$/i.test(c.patient.payer.trim()))
     common.push("The patient payer record does not match Traditional Medicare; reconcile coverage before using this policy");
   if(!c.eligibleStaffIds.includes(a.practitionerId)) common.push("The responsible practitioner must be active with clinical access at the patient's site");
-  const capabilities = c.capabilities.filter(r=>r.billingEntity===a.billingEntity&&coversDay(r,day))
+  const capabilities = c.capabilities.filter(r=>r.scope==="clinical"&&r.billingEntity===a.billingEntity&&coversDay(r,day))
     .sort((x,y)=>y.updatedAt.getTime()-x.updatedAt.getTime());
   const capability=capabilities[0];
   if (!capability || capability.status!=="reviewed") common.push("Current reviewed practice capabilities and staffed safety coverage are required");
   else {
     sources.add(capability.id);
     if (capability.policyApproval!=="approved") common.push("Clinical and coding approval is pending; synthetic-only review does not activate billing");
+    if([capability.safetyProtocol,capability.staffingEvidence,capability.policySource].some(value=>value.trim().length<10))
+      common.push("Document actual shared safety, staffing and clinical/coding policy evidence");
     if(![capability.clinicalOwnerId,capability.backupOwnerId].every(id=>c.eligibleStaffIds.includes(id)))
       common.push("Safety coverage needs an active clinical owner and backup at this site");
   }
@@ -171,6 +184,13 @@ export function evaluateServiceArrangement(a: Row<typeof monthlyServiceArrangeme
   };
   let apcmMonthly: Row<typeof serviceReviews>[]=[];
   if(a.primaryRoute==="apcm") {
+    if(c.apcmEnabled!==true)primary.push("APCM is off for this practice; enable availability in Admin program setup. Other programs keep their own eligibility rules");
+    const apcmCap=c.capabilities.filter(r=>r.scope==="apcm"&&r.billingEntity===a.billingEntity&&coversDay(r,day))
+      .sort((x,y)=>y.updatedAt.getTime()-x.updatedAt.getTime())[0];
+    primary.push(...apcmCapabilityErrors(apcmCap));
+    if(apcmCap)sources.add(apcmCap.id);
+    if(apcmCap&&![apcmCap.clinicalOwnerId,apcmCap.backupOwnerId].every(id=>c.eligibleStaffIds.includes(id)))
+      primary.push("APCM capability ownership requires active clinical access at this patient's site");
     apcmMonthly=episodeEvidence(apcm,primary);
     const attribution=c.attributions.find(r=>r.id===a.attributionId&&r.practitionerId===a.practitionerId
       &&r.billingEntity===a.billingEntity&&coversDay(r,day));

@@ -19,8 +19,9 @@ import { ConfigTransferPanel } from "@/components/admin/config-transfer";
 import { GovernanceReports } from "@/components/security-reports";
 import { PatientImport } from "@/components/patient-import";
 import { StaffRetirement } from "@/components/admin/staff-retirement";
+import { ServiceSetupPanel } from "@/components/admin/service-setup";
 
-type T = "settings" | "accounts" | "operations" | "locations" | "staff" | "rules" | "templates" | "instruments" | "education" | "integrations" | "audit" | "governance";
+type T = "settings" | "programs" | "accounts" | "operations" | "locations" | "staff" | "rules" | "templates" | "instruments" | "education" | "integrations" | "audit" | "governance";
 
 const CFG: Record<"locations" | "staff" | "rules" | "templates", { title: string; fields: BaseField[]; meta: MetaField[]; status?: string[]; titleLabel?: string; descLabel?: string }> = {
   locations: { title: "Site", titleLabel: "Site name", fields: ["status", "description"], status: ["active", "inactive"], meta: [{ key: "address", label: "Address" }, { key: "phone", label: "Phone" }], descLabel: "Notes" },
@@ -34,10 +35,11 @@ export default function AdminPage() {
   return (
     <div>
       <PageHeader eyebrow="Administration" title="Practice setup" desc="Set up people, locations and care defaults once. Daily care starts in Today and Worklists." actions={<Link href="/policies" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-medium hover:bg-secondary" data-testid="link-admin-policies"><FileStack className="h-4 w-4" />Policies and templates</Link>} />
-      <Tabs value={tab} onChange={setTab} tabs={[{ id: "settings", label: "Settings" }, { id: "accounts", label: "Accounts" }, { id: "locations", label: "Locations" }, { id: "staff", label: "Staff directory" }, { id: "rules", label: "Rules" }, { id: "templates", label: "Templates" }, { id: "instruments", label: "Instruments" }, { id: "education", label: "Learning" }, { id: "operations", label: "Operations" }, { id: "integrations", label: "Integrations" }, { id: "audit", label: "Audit" }, { id: "governance", label: "Access governance" }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: "settings", label: "Settings" }, { id: "programs", label: "Program setup" }, { id: "accounts", label: "Accounts" }, { id: "locations", label: "Locations" }, { id: "staff", label: "Staff directory" }, { id: "rules", label: "Rules" }, { id: "templates", label: "Templates" }, { id: "instruments", label: "Instruments" }, { id: "education", label: "Learning" }, { id: "operations", label: "Operations" }, { id: "integrations", label: "Integrations" }, { id: "audit", label: "Audit" }, { id: "governance", label: "Access governance" }]} />
       <div className="mt-5" key={tab}>
         {tab === "settings" && <SettingsTab />}
         {tab === "settings" && <PatientImport />}
+        {tab === "programs" && <ServiceSetupPanel />}
         {tab === "accounts" && <AccountsTab />}
         {tab === "operations" && <OperationsTab />}
         {(tab === "locations" || tab === "staff" || tab === "templates") && <RecordList kind={tab} onManageAccount={()=>setTab("accounts")} />}

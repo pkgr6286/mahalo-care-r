@@ -35,7 +35,7 @@ function accessContext(qc: QueryClient) {
   return u ? JSON.stringify([u.id, u.role, u.activeLocation, u.permissions, u.sessionLocked, u.emergencyContext]) : null;
 }
 
-const RELATED = ["/api/patients", "/api/records", "/api/billing", "/api/reports", "/api/dashboard", "/api/worklist", "/api/programs"];
+const RELATED = ["/api/care/program-setup", "/api/settings", "/api/patients", "/api/records", "/api/billing", "/api/reports", "/api/dashboard", "/api/worklist", "/api/programs"];
 
 /** Single-flight save. Resolves only after the server confirms; cache is updated for the same patient and identity only. */
 export function useSaveCoordination(patientId: string) {

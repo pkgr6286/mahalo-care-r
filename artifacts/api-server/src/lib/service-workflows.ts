@@ -50,7 +50,7 @@ export async function projectServiceWork(s:Store,actor:Actor,patientId:string,en
   }
   if(input.kind==="disposition"&&input.relatedReviewId) {
     const task=taskFor(String(input.relatedReviewId));
-    if(task) await patchRecord(s,task,{status:"completed",metadata:{...task.metadata,completedAt:new Date().toISOString(),
+    if(task) await patchRecord(s,task,{status:"completed",metadata:{...task.metadata,completedAt:(input.occurredAt as Date).toISOString(),completionRecordedAt:new Date().toISOString(),
       dispositionReviewId:sourceId,decidedById:actor.id}},actor,"practitioner_disposition");
   }
   if(["not_improving","relapse"].includes(String(input.outcome))) await upsert("Behavioral treatment-response follow-up",

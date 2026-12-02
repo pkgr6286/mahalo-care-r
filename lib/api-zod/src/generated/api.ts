@@ -19,7 +19,7 @@ export const GetCareCoordinationQueryParams = zod.object({
   "period": zod.coerce.string().regex(getCareCoordinationQueryPeriodRegExp)
 })
 
-
+export const getCareCoordinationResponseApcmEnabledDefault = false;
 export const getCareCoordinationResponseArrangementsItemOneTwoPeriodRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
 
 export const getCareCoordinationResponseArrangementsItemOneTwoBillingEntityMax = 120;
@@ -59,36 +59,40 @@ export const getCareCoordinationResponseQualificationsItemOneTwoScopeMax = 4000;
 
 export const getCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax = 120;
 
-
+export const getCareCoordinationResponseCapabilitiesItemOneTwoScopeDefault = `clinical`;
 
 export const getCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax = 1440;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax = 4000;
 
-export const getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceDefault = ``;
 export const getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault = `pending`;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceDefault = ``;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceMax = 4000;
 
 
 
@@ -135,6 +139,7 @@ export const getCareCoordinationResponseReferralsItemOneTwoOutcomeEvidenceMax = 
 
 
 export const GetCareCoordinationResponse = zod.object({
+  "apcmEnabled": zod.boolean().default(getCareCoordinationResponseApcmEnabledDefault),
   "patientId": zod.string(),
   "period": zod.string(),
   "localDay": zod.string(),
@@ -224,22 +229,25 @@ export const GetCareCoordinationResponse = zod.object({
   "expectedVersion": zod.number().int().min(1).optional()
 }).and(zod.object({
   "billingEntity": zod.string().min(1).max(getCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax),
+  "scope": zod.enum(['clinical', 'apcm']).default(getCareCoordinationResponseCapabilitiesItemOneTwoScopeDefault),
   "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
   "effectiveFrom": zod.coerce.date(),
   "effectiveUntil": zod.coerce.date(),
   "clinicalOwnerId": zod.string().min(1),
   "backupOwnerId": zod.string().min(1),
   "acknowledgementMinutes": zod.number().int().min(1).max(getCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax),
-  "accessAndContinuity": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax),
-  "comprehensiveManagement": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax),
-  "transitionsAndCommunity": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax),
-  "enhancedCommunication": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax),
-  "populationManagement": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax),
-  "reportingPathway": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax),
-  "safetyProtocol": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax),
-  "staffingEvidence": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax),
-  "policySource": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax),
-  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved'])
+  "accessAndContinuity": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityDefault),
+  "comprehensiveManagement": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementDefault),
+  "transitionsAndCommunity": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault),
+  "enhancedCommunication": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault),
+  "populationManagement": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementDefault),
+  "reportingPathway": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayDefault),
+  "safetyProtocol": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolDefault),
+  "staffingEvidence": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceDefault),
+  "policySource": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceDefault),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved']),
+  "apcmPolicyApproval": zod.enum(['pending', 'synthetic_only', 'approved']).default(getCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault),
+  "apcmPolicySource": zod.string().max(getCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceMax).default(getCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceDefault)
 })).and(zod.object({
   "id": zod.string(),
   "version": zod.number().int(),
@@ -398,36 +406,40 @@ export const saveCareCoordinationBodyEvidenceThreeTwoScopeMax = 4000;
 
 export const saveCareCoordinationBodyEvidenceFourTwoBillingEntityMax = 120;
 
-
+export const saveCareCoordinationBodyEvidenceFourTwoScopeDefault = `clinical`;
 
 export const saveCareCoordinationBodyEvidenceFourTwoAcknowledgementMinutesMax = 1440;
 
-export const saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoPopulationManagementDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoReportingPathwayDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMax = 4000;
 
-export const saveCareCoordinationBodyEvidenceFourTwoPolicySourceMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoPolicySourceDefault = ``;
 export const saveCareCoordinationBodyEvidenceFourTwoPolicySourceMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoApcmPolicyApprovalDefault = `pending`;
+export const saveCareCoordinationBodyEvidenceFourTwoApcmPolicySourceDefault = ``;
+export const saveCareCoordinationBodyEvidenceFourTwoApcmPolicySourceMax = 4000;
 
 
 
@@ -527,22 +539,25 @@ export const SaveCareCoordinationBody = zod.object({
   "expectedVersion": zod.number().int().min(1).optional()
 }).and(zod.object({
   "billingEntity": zod.string().min(1).max(saveCareCoordinationBodyEvidenceFourTwoBillingEntityMax),
+  "scope": zod.enum(['clinical', 'apcm']).default(saveCareCoordinationBodyEvidenceFourTwoScopeDefault),
   "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
   "effectiveFrom": zod.coerce.date(),
   "effectiveUntil": zod.coerce.date(),
   "clinicalOwnerId": zod.string().min(1),
   "backupOwnerId": zod.string().min(1),
   "acknowledgementMinutes": zod.number().int().min(1).max(saveCareCoordinationBodyEvidenceFourTwoAcknowledgementMinutesMax),
-  "accessAndContinuity": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMin).max(saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMax),
-  "comprehensiveManagement": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMin).max(saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMax),
-  "transitionsAndCommunity": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMin).max(saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMax),
-  "enhancedCommunication": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMin).max(saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMax),
-  "populationManagement": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMin).max(saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMax),
-  "reportingPathway": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMin).max(saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMax),
-  "safetyProtocol": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMin).max(saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMax),
-  "staffingEvidence": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMin).max(saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMax),
-  "policySource": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoPolicySourceMin).max(saveCareCoordinationBodyEvidenceFourTwoPolicySourceMax),
-  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved'])
+  "accessAndContinuity": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMax).default(saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityDefault),
+  "comprehensiveManagement": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMax).default(saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementDefault),
+  "transitionsAndCommunity": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMax).default(saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityDefault),
+  "enhancedCommunication": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMax).default(saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationDefault),
+  "populationManagement": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMax).default(saveCareCoordinationBodyEvidenceFourTwoPopulationManagementDefault),
+  "reportingPathway": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMax).default(saveCareCoordinationBodyEvidenceFourTwoReportingPathwayDefault),
+  "safetyProtocol": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMax).default(saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolDefault),
+  "staffingEvidence": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMax).default(saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceDefault),
+  "policySource": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoPolicySourceMax).default(saveCareCoordinationBodyEvidenceFourTwoPolicySourceDefault),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved']),
+  "apcmPolicyApproval": zod.enum(['pending', 'synthetic_only', 'approved']).default(saveCareCoordinationBodyEvidenceFourTwoApcmPolicyApprovalDefault),
+  "apcmPolicySource": zod.string().max(saveCareCoordinationBodyEvidenceFourTwoApcmPolicySourceMax).default(saveCareCoordinationBodyEvidenceFourTwoApcmPolicySourceDefault)
 })),zod.object({
   "id": zod.string().optional(),
   "expectedVersion": zod.number().int().min(1).optional()
@@ -630,7 +645,7 @@ export const SaveCareCoordinationBody = zod.object({
 }))])
 })
 
-
+export const saveCareCoordinationResponseApcmEnabledDefault = false;
 export const saveCareCoordinationResponseArrangementsItemOneTwoPeriodRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
 
 export const saveCareCoordinationResponseArrangementsItemOneTwoBillingEntityMax = 120;
@@ -670,36 +685,40 @@ export const saveCareCoordinationResponseQualificationsItemOneTwoScopeMax = 4000
 
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax = 120;
 
-
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoScopeDefault = `clinical`;
 
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax = 1440;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax = 4000;
 
-export const saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceDefault = ``;
 export const saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault = `pending`;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceDefault = ``;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceMax = 4000;
 
 
 
@@ -746,6 +765,7 @@ export const saveCareCoordinationResponseReferralsItemOneTwoOutcomeEvidenceMax =
 
 
 export const SaveCareCoordinationResponse = zod.object({
+  "apcmEnabled": zod.boolean().default(saveCareCoordinationResponseApcmEnabledDefault),
   "patientId": zod.string(),
   "period": zod.string(),
   "localDay": zod.string(),
@@ -835,22 +855,25 @@ export const SaveCareCoordinationResponse = zod.object({
   "expectedVersion": zod.number().int().min(1).optional()
 }).and(zod.object({
   "billingEntity": zod.string().min(1).max(saveCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax),
+  "scope": zod.enum(['clinical', 'apcm']).default(saveCareCoordinationResponseCapabilitiesItemOneTwoScopeDefault),
   "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
   "effectiveFrom": zod.coerce.date(),
   "effectiveUntil": zod.coerce.date(),
   "clinicalOwnerId": zod.string().min(1),
   "backupOwnerId": zod.string().min(1),
   "acknowledgementMinutes": zod.number().int().min(1).max(saveCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax),
-  "accessAndContinuity": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax),
-  "comprehensiveManagement": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax),
-  "transitionsAndCommunity": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax),
-  "enhancedCommunication": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax),
-  "populationManagement": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax),
-  "reportingPathway": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax),
-  "safetyProtocol": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax),
-  "staffingEvidence": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax),
-  "policySource": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax),
-  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved'])
+  "accessAndContinuity": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityDefault),
+  "comprehensiveManagement": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementDefault),
+  "transitionsAndCommunity": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault),
+  "enhancedCommunication": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault),
+  "populationManagement": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementDefault),
+  "reportingPathway": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayDefault),
+  "safetyProtocol": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolDefault),
+  "staffingEvidence": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceDefault),
+  "policySource": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceDefault),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved']),
+  "apcmPolicyApproval": zod.enum(['pending', 'synthetic_only', 'approved']).default(saveCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault),
+  "apcmPolicySource": zod.string().max(saveCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceMax).default(saveCareCoordinationResponseCapabilitiesItemOneTwoApcmPolicySourceDefault)
 })).and(zod.object({
   "id": zod.string(),
   "version": zod.number().int(),
@@ -3825,6 +3848,430 @@ export const PerformActionResponse = zod.object({
 })
 
 
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoBillingEntityMax = 120;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoScopeDefault = `clinical`;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax = 1440;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoAccessAndContinuityDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoAccessAndContinuityMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoComprehensiveManagementDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoComprehensiveManagementMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoEnhancedCommunicationMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoPopulationManagementDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoPopulationManagementMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoReportingPathwayDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoReportingPathwayMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoSafetyProtocolDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoSafetyProtocolMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoStaffingEvidenceDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoStaffingEvidenceMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoPolicySourceDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoPolicySourceMax = 4000;
+
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault = `pending`;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoApcmPolicySourceDefault = ``;
+export const getPracticeServiceSetupResponseCapabilitiesItemOneTwoApcmPolicySourceMax = 4000;
+
+
+
+export const getPracticeServiceSetupResponseQualificationsItemOneTwoSourceMin = 10;
+export const getPracticeServiceSetupResponseQualificationsItemOneTwoSourceMax = 4000;
+
+export const getPracticeServiceSetupResponseQualificationsItemOneTwoScopeMin = 10;
+export const getPracticeServiceSetupResponseQualificationsItemOneTwoScopeMax = 4000;
+
+
+
+export const GetPracticeServiceSetupResponse = zod.object({
+  "apcmEnabled": zod.boolean(),
+  "localDay": zod.string(),
+  "warning": zod.string(),
+  "capabilities": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "billingEntity": zod.string().min(1).max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoBillingEntityMax),
+  "scope": zod.enum(['clinical', 'apcm']).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoScopeDefault),
+  "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "clinicalOwnerId": zod.string().min(1),
+  "backupOwnerId": zod.string().min(1),
+  "acknowledgementMinutes": zod.number().int().min(1).max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax),
+  "accessAndContinuity": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoAccessAndContinuityMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoAccessAndContinuityDefault),
+  "comprehensiveManagement": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoComprehensiveManagementMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoComprehensiveManagementDefault),
+  "transitionsAndCommunity": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault),
+  "enhancedCommunication": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoEnhancedCommunicationMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault),
+  "populationManagement": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoPopulationManagementMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoPopulationManagementDefault),
+  "reportingPathway": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoReportingPathwayMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoReportingPathwayDefault),
+  "safetyProtocol": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoSafetyProtocolMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoSafetyProtocolDefault),
+  "staffingEvidence": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoStaffingEvidenceMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoStaffingEvidenceDefault),
+  "policySource": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoPolicySourceMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoPolicySourceDefault),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved']),
+  "apcmPolicyApproval": zod.enum(['pending', 'synthetic_only', 'approved']).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault),
+  "apcmPolicySource": zod.string().max(getPracticeServiceSetupResponseCapabilitiesItemOneTwoApcmPolicySourceMax).default(getPracticeServiceSetupResponseCapabilitiesItemOneTwoApcmPolicySourceDefault)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "qualifications": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "userId": zod.string().min(1),
+  "kind": zod.enum(['primary_care', 'behavioral_manager', 'psychiatric_prescriber', 'g0323_professional']),
+  "status": zod.enum(['unverified', 'verified', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(getPracticeServiceSetupResponseQualificationsItemOneTwoSourceMin).max(getPracticeServiceSetupResponseQualificationsItemOneTwoSourceMax),
+  "scope": zod.string().min(getPracticeServiceSetupResponseQualificationsItemOneTwoScopeMin).max(getPracticeServiceSetupResponseQualificationsItemOneTwoScopeMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "staff": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "credential": zod.string()
+}))
+})
+
+
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoBillingEntityMax = 120;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoScopeDefault = `clinical`;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoAcknowledgementMinutesMax = 1440;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoAccessAndContinuityDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoAccessAndContinuityMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoComprehensiveManagementDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoComprehensiveManagementMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoTransitionsAndCommunityDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoTransitionsAndCommunityMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoEnhancedCommunicationDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoEnhancedCommunicationMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoPopulationManagementDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoPopulationManagementMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoReportingPathwayDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoReportingPathwayMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoSafetyProtocolDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoSafetyProtocolMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoStaffingEvidenceDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoStaffingEvidenceMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoPolicySourceDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoPolicySourceMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoApcmPolicyApprovalDefault = `pending`;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoApcmPolicySourceDefault = ``;
+export const savePracticeServiceEvidenceBodyEvidenceOneTwoApcmPolicySourceMax = 4000;
+
+
+
+export const savePracticeServiceEvidenceBodyEvidenceTwoTwoSourceMin = 10;
+export const savePracticeServiceEvidenceBodyEvidenceTwoTwoSourceMax = 4000;
+
+export const savePracticeServiceEvidenceBodyEvidenceTwoTwoScopeMin = 10;
+export const savePracticeServiceEvidenceBodyEvidenceTwoTwoScopeMax = 4000;
+
+
+
+export const SavePracticeServiceEvidenceBody = zod.object({
+  "entity": zod.enum(['capabilities', 'qualifications']),
+  "evidence": zod.union([zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "billingEntity": zod.string().min(1).max(savePracticeServiceEvidenceBodyEvidenceOneTwoBillingEntityMax),
+  "scope": zod.enum(['clinical', 'apcm']).default(savePracticeServiceEvidenceBodyEvidenceOneTwoScopeDefault),
+  "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "clinicalOwnerId": zod.string().min(1),
+  "backupOwnerId": zod.string().min(1),
+  "acknowledgementMinutes": zod.number().int().min(1).max(savePracticeServiceEvidenceBodyEvidenceOneTwoAcknowledgementMinutesMax),
+  "accessAndContinuity": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoAccessAndContinuityMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoAccessAndContinuityDefault),
+  "comprehensiveManagement": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoComprehensiveManagementMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoComprehensiveManagementDefault),
+  "transitionsAndCommunity": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoTransitionsAndCommunityMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoTransitionsAndCommunityDefault),
+  "enhancedCommunication": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoEnhancedCommunicationMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoEnhancedCommunicationDefault),
+  "populationManagement": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoPopulationManagementMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoPopulationManagementDefault),
+  "reportingPathway": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoReportingPathwayMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoReportingPathwayDefault),
+  "safetyProtocol": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoSafetyProtocolMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoSafetyProtocolDefault),
+  "staffingEvidence": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoStaffingEvidenceMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoStaffingEvidenceDefault),
+  "policySource": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoPolicySourceMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoPolicySourceDefault),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved']),
+  "apcmPolicyApproval": zod.enum(['pending', 'synthetic_only', 'approved']).default(savePracticeServiceEvidenceBodyEvidenceOneTwoApcmPolicyApprovalDefault),
+  "apcmPolicySource": zod.string().max(savePracticeServiceEvidenceBodyEvidenceOneTwoApcmPolicySourceMax).default(savePracticeServiceEvidenceBodyEvidenceOneTwoApcmPolicySourceDefault)
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "userId": zod.string().min(1),
+  "kind": zod.enum(['primary_care', 'behavioral_manager', 'psychiatric_prescriber', 'g0323_professional']),
+  "status": zod.enum(['unverified', 'verified', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(savePracticeServiceEvidenceBodyEvidenceTwoTwoSourceMin).max(savePracticeServiceEvidenceBodyEvidenceTwoTwoSourceMax),
+  "scope": zod.string().min(savePracticeServiceEvidenceBodyEvidenceTwoTwoScopeMin).max(savePracticeServiceEvidenceBodyEvidenceTwoTwoScopeMax)
+}))])
+})
+
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoBillingEntityMax = 120;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoScopeDefault = `clinical`;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax = 1440;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoAccessAndContinuityDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoAccessAndContinuityMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoComprehensiveManagementDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoComprehensiveManagementMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoEnhancedCommunicationMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPopulationManagementDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPopulationManagementMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoReportingPathwayDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoReportingPathwayMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoSafetyProtocolDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoSafetyProtocolMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoStaffingEvidenceDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoStaffingEvidenceMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPolicySourceDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPolicySourceMax = 4000;
+
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault = `pending`;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoApcmPolicySourceDefault = ``;
+export const savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoApcmPolicySourceMax = 4000;
+
+
+
+export const savePracticeServiceEvidenceResponseQualificationsItemOneTwoSourceMin = 10;
+export const savePracticeServiceEvidenceResponseQualificationsItemOneTwoSourceMax = 4000;
+
+export const savePracticeServiceEvidenceResponseQualificationsItemOneTwoScopeMin = 10;
+export const savePracticeServiceEvidenceResponseQualificationsItemOneTwoScopeMax = 4000;
+
+
+
+export const SavePracticeServiceEvidenceResponse = zod.object({
+  "apcmEnabled": zod.boolean(),
+  "localDay": zod.string(),
+  "warning": zod.string(),
+  "capabilities": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "billingEntity": zod.string().min(1).max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoBillingEntityMax),
+  "scope": zod.enum(['clinical', 'apcm']).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoScopeDefault),
+  "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "clinicalOwnerId": zod.string().min(1),
+  "backupOwnerId": zod.string().min(1),
+  "acknowledgementMinutes": zod.number().int().min(1).max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax),
+  "accessAndContinuity": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoAccessAndContinuityMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoAccessAndContinuityDefault),
+  "comprehensiveManagement": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoComprehensiveManagementMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoComprehensiveManagementDefault),
+  "transitionsAndCommunity": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault),
+  "enhancedCommunication": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoEnhancedCommunicationMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault),
+  "populationManagement": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPopulationManagementMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPopulationManagementDefault),
+  "reportingPathway": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoReportingPathwayMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoReportingPathwayDefault),
+  "safetyProtocol": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoSafetyProtocolMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoSafetyProtocolDefault),
+  "staffingEvidence": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoStaffingEvidenceMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoStaffingEvidenceDefault),
+  "policySource": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPolicySourceMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoPolicySourceDefault),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved']),
+  "apcmPolicyApproval": zod.enum(['pending', 'synthetic_only', 'approved']).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault),
+  "apcmPolicySource": zod.string().max(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoApcmPolicySourceMax).default(savePracticeServiceEvidenceResponseCapabilitiesItemOneTwoApcmPolicySourceDefault)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "qualifications": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "userId": zod.string().min(1),
+  "kind": zod.enum(['primary_care', 'behavioral_manager', 'psychiatric_prescriber', 'g0323_professional']),
+  "status": zod.enum(['unverified', 'verified', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(savePracticeServiceEvidenceResponseQualificationsItemOneTwoSourceMin).max(savePracticeServiceEvidenceResponseQualificationsItemOneTwoSourceMax),
+  "scope": zod.string().min(savePracticeServiceEvidenceResponseQualificationsItemOneTwoScopeMin).max(savePracticeServiceEvidenceResponseQualificationsItemOneTwoScopeMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "staff": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "credential": zod.string()
+}))
+})
+
+
+export const SetApcmAvailabilityBody = zod.object({
+  "enabled": zod.boolean()
+})
+
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoBillingEntityMax = 120;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoScopeDefault = `clinical`;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax = 1440;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoAccessAndContinuityDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoAccessAndContinuityMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoComprehensiveManagementDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoComprehensiveManagementMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoEnhancedCommunicationMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoPopulationManagementDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoPopulationManagementMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoReportingPathwayDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoReportingPathwayMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoSafetyProtocolDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoSafetyProtocolMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoStaffingEvidenceDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoStaffingEvidenceMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoPolicySourceDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoPolicySourceMax = 4000;
+
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault = `pending`;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoApcmPolicySourceDefault = ``;
+export const setApcmAvailabilityResponseCapabilitiesItemOneTwoApcmPolicySourceMax = 4000;
+
+
+
+export const setApcmAvailabilityResponseQualificationsItemOneTwoSourceMin = 10;
+export const setApcmAvailabilityResponseQualificationsItemOneTwoSourceMax = 4000;
+
+export const setApcmAvailabilityResponseQualificationsItemOneTwoScopeMin = 10;
+export const setApcmAvailabilityResponseQualificationsItemOneTwoScopeMax = 4000;
+
+
+
+export const SetApcmAvailabilityResponse = zod.object({
+  "apcmEnabled": zod.boolean(),
+  "localDay": zod.string(),
+  "warning": zod.string(),
+  "capabilities": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "billingEntity": zod.string().min(1).max(setApcmAvailabilityResponseCapabilitiesItemOneTwoBillingEntityMax),
+  "scope": zod.enum(['clinical', 'apcm']).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoScopeDefault),
+  "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "clinicalOwnerId": zod.string().min(1),
+  "backupOwnerId": zod.string().min(1),
+  "acknowledgementMinutes": zod.number().int().min(1).max(setApcmAvailabilityResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax),
+  "accessAndContinuity": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoAccessAndContinuityMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoAccessAndContinuityDefault),
+  "comprehensiveManagement": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoComprehensiveManagementMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoComprehensiveManagementDefault),
+  "transitionsAndCommunity": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoTransitionsAndCommunityDefault),
+  "enhancedCommunication": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoEnhancedCommunicationMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoEnhancedCommunicationDefault),
+  "populationManagement": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoPopulationManagementMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoPopulationManagementDefault),
+  "reportingPathway": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoReportingPathwayMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoReportingPathwayDefault),
+  "safetyProtocol": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoSafetyProtocolMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoSafetyProtocolDefault),
+  "staffingEvidence": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoStaffingEvidenceMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoStaffingEvidenceDefault),
+  "policySource": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoPolicySourceMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoPolicySourceDefault),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved']),
+  "apcmPolicyApproval": zod.enum(['pending', 'synthetic_only', 'approved']).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoApcmPolicyApprovalDefault),
+  "apcmPolicySource": zod.string().max(setApcmAvailabilityResponseCapabilitiesItemOneTwoApcmPolicySourceMax).default(setApcmAvailabilityResponseCapabilitiesItemOneTwoApcmPolicySourceDefault)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "qualifications": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "userId": zod.string().min(1),
+  "kind": zod.enum(['primary_care', 'behavioral_manager', 'psychiatric_prescriber', 'g0323_professional']),
+  "status": zod.enum(['unverified', 'verified', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(setApcmAvailabilityResponseQualificationsItemOneTwoSourceMin).max(setApcmAvailabilityResponseQualificationsItemOneTwoSourceMax),
+  "scope": zod.string().min(setApcmAvailabilityResponseQualificationsItemOneTwoScopeMin).max(setApcmAvailabilityResponseQualificationsItemOneTwoScopeMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "staff": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "credential": zod.string()
+}))
+})
+
+
+export const getSettingsResponseTwoApcmEnabledDefault = false;
+
 export const GetSettingsResponse = zod.object({
   "name": zod.string(),
   "supportEmail": zod.string(),
@@ -3834,7 +4281,9 @@ export const GetSettingsResponse = zod.object({
   "patientAppName": zod.string(),
   "notifications": zod.boolean(),
   "quietHours": zod.string()
-})
+}).and(zod.object({
+  "apcmEnabled": zod.boolean().default(getSettingsResponseTwoApcmEnabledDefault).describe('Availability only, never evidence verification. Changed through the dedicated APCM setup endpoint.')
+}))
 
 
 export const UpdateSettingsBody = zod.object({
@@ -3848,6 +4297,8 @@ export const UpdateSettingsBody = zod.object({
   "quietHours": zod.string()
 })
 
+export const updateSettingsResponseTwoApcmEnabledDefault = false;
+
 export const UpdateSettingsResponse = zod.object({
   "name": zod.string(),
   "supportEmail": zod.string(),
@@ -3857,7 +4308,9 @@ export const UpdateSettingsResponse = zod.object({
   "patientAppName": zod.string(),
   "notifications": zod.boolean(),
   "quietHours": zod.string()
-})
+}).and(zod.object({
+  "apcmEnabled": zod.boolean().default(updateSettingsResponseTwoApcmEnabledDefault).describe('Availability only, never evidence verification. Changed through the dedicated APCM setup endpoint.')
+}))
 
 
 export const getPracticeReportsQueryStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');

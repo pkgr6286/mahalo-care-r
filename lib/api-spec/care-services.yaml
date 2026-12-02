@@ -73,25 +73,28 @@ components:
       allOf:
         - $ref: "#/components/schemas/ServiceEdit"
         - type: object
-          required: [billingEntity, status, effectiveFrom, effectiveUntil, clinicalOwnerId, backupOwnerId, acknowledgementMinutes, accessAndContinuity, comprehensiveManagement, transitionsAndCommunity, enhancedCommunication, populationManagement, reportingPathway, safetyProtocol, staffingEvidence, policySource, policyApproval]
+          required: [billingEntity, status, effectiveFrom, effectiveUntil, clinicalOwnerId, backupOwnerId, acknowledgementMinutes, policyApproval]
           properties:
             billingEntity: { type: string, minLength: 1, maxLength: 120 }
+            scope: { type: string, enum: [clinical, apcm], default: clinical }
             status: { type: string, enum: [draft, reviewed, withdrawn] }
             effectiveFrom: { type: string, format: date }
             effectiveUntil: { type: string, format: date }
             clinicalOwnerId: { type: string, minLength: 1 }
             backupOwnerId: { type: string, minLength: 1 }
             acknowledgementMinutes: { type: integer, minimum: 1, maximum: 1440 }
-            accessAndContinuity: { type: string, minLength: 10, maxLength: 4000 }
-            comprehensiveManagement: { type: string, minLength: 10, maxLength: 4000 }
-            transitionsAndCommunity: { type: string, minLength: 10, maxLength: 4000 }
-            enhancedCommunication: { type: string, minLength: 10, maxLength: 4000 }
-            populationManagement: { type: string, minLength: 10, maxLength: 4000 }
-            reportingPathway: { type: string, minLength: 10, maxLength: 4000 }
-            safetyProtocol: { type: string, minLength: 10, maxLength: 4000 }
-            staffingEvidence: { type: string, minLength: 10, maxLength: 4000 }
-            policySource: { type: string, minLength: 10, maxLength: 4000 }
+            accessAndContinuity: { type: string, maxLength: 4000, default: "" }
+            comprehensiveManagement: { type: string, maxLength: 4000, default: "" }
+            transitionsAndCommunity: { type: string, maxLength: 4000, default: "" }
+            enhancedCommunication: { type: string, maxLength: 4000, default: "" }
+            populationManagement: { type: string, maxLength: 4000, default: "" }
+            reportingPathway: { type: string, maxLength: 4000, default: "" }
+            safetyProtocol: { type: string, maxLength: 4000, default: "" }
+            staffingEvidence: { type: string, maxLength: 4000, default: "" }
+            policySource: { type: string, maxLength: 4000, default: "" }
             policyApproval: { type: string, enum: [pending, synthetic_only, approved] }
+            apcmPolicyApproval: { type: string, enum: [pending, synthetic_only, approved], default: pending }
+            apcmPolicySource: { type: string, maxLength: 4000, default: "" }
     ServiceCapability:
       allOf:
         - $ref: "#/components/schemas/ServiceCapabilityInput"
@@ -229,10 +232,44 @@ components:
         blockers: { type: array, items: { type: string } }
         sourceIds: { type: array, items: { type: string } }
         arrangementId: { type: string }
+    ApcmAvailabilityInput:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    PracticeServiceEvidenceInput:
+      type: object
+      required: [entity, evidence]
+      properties:
+        entity: { type: string, enum: [capabilities, qualifications] }
+        evidence:
+          oneOf:
+            - $ref: "#/components/schemas/ServiceCapabilityInput"
+            - $ref: "#/components/schemas/ServiceQualificationInput"
+    PracticeServiceSetup:
+      type: object
+      required: [apcmEnabled, localDay, warning, capabilities, qualifications, staff]
+      properties:
+        apcmEnabled: { type: boolean }
+        localDay: { type: string }
+        warning: { type: string }
+        capabilities: { type: array, items: { $ref: "#/components/schemas/ServiceCapability" } }
+        qualifications: { type: array, items: { $ref: "#/components/schemas/ServiceQualification" } }
+        staff:
+          type: array
+          items:
+            type: object
+            required: [id, name, role, credential]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              role: { type: string }
+              credential: { type: string }
     CareCoordinationWorkspace:
       type: object
       required: [patientId, period, localDay, arrangements, attributions, qmbEvidence, qualifications, capabilities, episodes, reviews, transitions, referrals, readiness, staff, policies, warning]
       properties:
+        apcmEnabled: { type: boolean, default: false }
         patientId: { type: string }
         period: { type: string }
         localDay: { type: string }

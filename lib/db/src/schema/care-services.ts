@@ -59,6 +59,7 @@ export const serviceQualifications = pgTable("care_service_qualifications", {
 ]);
 
 export const serviceCapabilities = pgTable("care_service_capabilities", {
+  scope: text("scope", {enum:["clinical","apcm"]}).notNull().default("clinical"),
   ...identity(), billingEntity: text("billing_entity").notNull(),
   status: text("status", { enum: ["draft", "reviewed", "withdrawn"] }).notNull().default("draft"),
   effectiveFrom: date("effective_from", { mode: "string" }).notNull(),
@@ -76,6 +77,8 @@ export const serviceCapabilities = pgTable("care_service_capabilities", {
   staffingEvidence: text("staffing_evidence").notNull(),
   policySource: text("policy_source").notNull(),
   policyApproval: text("policy_approval", { enum: ["pending", "synthetic_only", "approved"] }).notNull().default("pending"),
+  apcmPolicyApproval: text("apcm_policy_approval", { enum: ["pending", "synthetic_only", "approved"] }).notNull().default("pending"),
+  apcmPolicySource: text("apcm_policy_source").notNull().default(""),
 }, t => [
   index("care_service_capabilities_entity_dates").on(t.billingEntity, t.effectiveFrom, t.effectiveUntil),
   check("care_service_capability_dates", sql`${t.effectiveUntil} >= ${t.effectiveFrom}`),

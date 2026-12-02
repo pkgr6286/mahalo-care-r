@@ -100,6 +100,7 @@ export function CareCoordinationTab({ p, records }: { p: Patient; records: CareR
         }>
         <div className="space-y-2 text-xs text-muted-foreground">
           <p data-testid="text-coordination-period">Showing {period}{ws?.localDay ? ` · patient local day ${fmtDate(ws.localDay)}` : ""}{tz ? ` · ${tz}` : " · patient timezone not set, using this device's zone until the server responds"}</p>
+          {ws && <p className="flex flex-wrap items-center gap-2" data-testid="text-apcm-availability"><Pill tone={ws.apcmEnabled ? "teal" : "neutral"} dot>APCM {ws.apcmEnabled ? "available" : "off"}</Pill><span>{ws.apcmEnabled ? "Practice has made APCM selectable. Availability is not verification; readiness below is evaluated per patient month." : "APCM is off for the practice. New APCM monthly routes and new APCM episodes are not accepted. Saved APCM history stays visible and editable; choose standalone or none to leave APCM. BHI, reviews and safety work continue."}{" "}Capability evidence is kept in separate profiles: the clinical profile serves BHI and safety, and APCM needs its own reviewed, approved APCM profile.</span></p>}
           {ws?.warning && <p className="rounded-lg border border-[hsl(38_80%_82%)] bg-[hsl(38_95%_95%)] px-3 py-2 text-[hsl(30_80%_34%)]" role="note" data-testid="text-coordination-warning">{ws.warning}</p>}
           <ul className="list-disc space-y-0.5 pl-4">
             <li>This software supplies no clinical staff and no 24/7 response. The practice must staff and document every service.</li>
@@ -136,7 +137,7 @@ export function CareCoordinationTab({ p, records }: { p: Patient; records: CareR
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Section title="Monthly arrangement" sub={`Payment routes for ${period}`} action={add("arrangements")} empty="No arrangement for this month.">
-              {ws.arrangements.map((a) => <Item key={a.id} testid={`row-arrangements-${a.id}`} title={<>{humanize(a.primaryRoute)} primary · {humanize(a.behavioralRoute)} behavioral</>} pills={<><Pill>{a.payer}</Pill><StatusPill value={a.tier} /></>} action={editBtn("arrangements", a as unknown as Row)}
+              {ws.arrangements.map((a) => <Item key={a.id} testid={`row-arrangements-${a.id}`} title={<>{humanize(a.primaryRoute)} primary · {humanize(a.behavioralRoute)} behavioral</>} pills={<><Pill>{a.payer}</Pill><StatusPill value={a.tier} />{!ws.apcmEnabled && (a.primaryRoute === "apcm" || a.behavioralRoute.startsWith("apcm")) && <Pill tone="amber">saved APCM route, APCM now off</Pill>}</>} action={editBtn("arrangements", a as unknown as Row)}
                 meta={[`Practitioner ${staffName(a.practitionerId)}`, a.billingEntity, a.qualifyingConditions != null ? `${a.qualifyingConditions} qualifying conditions` : "Conditions not counted", a.qmbVerificationId ? "QMB evidence linked" : "No QMB evidence linked", a.attributionId ? "Attribution linked" : "No attribution linked", `v${a.version}`]} body={a.reason} />)}
             </Section>
             <Section title="Attribution" sub="Primary-care responsibility and billing home" action={add("attributions")} empty="Responsibility not yet verified.">
@@ -153,8 +154,8 @@ export function CareCoordinationTab({ p, records }: { p: Patient; records: CareR
             </Section>
           </div>
 
-          <Section title="Practice capability" sub="Services, staffing, safety owners and policy approval" action={add("capabilities")} empty="No capability on file. APCM and BHI routes remain blocked.">
-            {ws.capabilities.map((c) => <Item key={c.id} testid={`row-capabilities-${c.id}`} title={c.billingEntity} pills={<><StatusPill value={c.status} /><Pill tone={c.policyApproval === "approved" ? "green" : "amber"}>policy {humanize(c.policyApproval)}</Pill></>} action={editBtn("capabilities", c as unknown as Row)}
+          <Section title="Practice capability" sub="Separate clinical (BHI and safety) and APCM profiles" action={add("capabilities")} empty="No capability on file. APCM and BHI routes remain blocked.">
+            {ws.capabilities.map((c) => <Item key={c.id} testid={`row-capabilities-${c.id}`} title={c.billingEntity} pills={<><Pill tone="neutral">{((c as { scope?: string }).scope ?? "clinical") === "apcm" ? "APCM profile" : "Clinical profile"}</Pill><StatusPill value={c.status} />{((c as { scope?: string }).scope ?? "clinical") === "apcm" ? <Pill tone={c.apcmPolicyApproval === "approved" ? "green" : "amber"}>APCM {humanize(c.apcmPolicyApproval ?? "pending")}</Pill> : <Pill tone={c.policyApproval === "approved" ? "green" : "amber"}>shared {humanize(c.policyApproval)}</Pill>}</>} action={editBtn("capabilities", c as unknown as Row)}
               meta={[`Owner ${staffName(c.clinicalOwnerId)}`, `Backup ${staffName(c.backupOwnerId)}`, `Acknowledge within ${c.acknowledgementMinutes} min`, `${fmtDate(c.effectiveFrom)} to ${fmtDate(c.effectiveUntil)}`, `v${c.version}`]} body={c.safetyProtocol} />)}
           </Section>
 
@@ -179,7 +180,9 @@ export function CareCoordinationTab({ p, records }: { p: Patient; records: CareR
 
           {dlg && (
             <EvidenceDialog open={!!dlg} onOpenChange={(o) => { if (!o) setDlg(null); }} entity={dlg.entity} existing={dlg.existingId ? existing : null}
-              prefill={dlg.prefill} period={period} lookups={lookups} pending={pending} onSave={onSave} />
+              prefill={dlg.prefill} period={period} lookups={lookups} pending={pending} onSave={onSave}
+              blocked={ws.apcmEnabled ? undefined : { primaryRoute: ["apcm"], behavioralRoute: ["apcm_general", "apcm_cocm"], program: ["APCM"], pathway: ["apcm"] }}
+              blockedNote="APCM is off for the practice, so new APCM routes and episodes are not offered. A saved APCM value stays shown; choose standalone or none to leave APCM. Other fields and programs save normally." />
           )}
         </>
       )}

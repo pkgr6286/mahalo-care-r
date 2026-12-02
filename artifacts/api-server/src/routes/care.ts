@@ -2,7 +2,7 @@ import {assertManagedDirectoryIdentity,assertManualDirectoryCreation} from "../l
 import {validateLocationIdentity} from "../lib/location-identity";
 import { Router } from "express";
 import {isReleasedPatientDocument} from "../lib/document-access";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { db, patients, records, audit, settings } from "@workspace/db";
 import {
   CreatePatientBody, UpdatePatientBody, ListPatientsQueryParams, CreateRecordBody, UpdateRecordBody,
@@ -170,9 +170,15 @@ careRouter.get("/settings",async (_req,res):Promise<void>=>{
 careRouter.patch("/settings",async (req,res):Promise<void>=>{
   const {validatedPracticeSettings}=await import("../lib/practice-settings");
   const input=validatedPracticeSettings(UpdateSettingsBody.parse(req.body));
-  await db.update(settings).set({value:{...input}}).where(eq(settings.id,"practice"));
-  await writeAudit(db,actor(res),"update_practice_settings","practice");
-  res.json(input);
+  const saved=await db.transaction(async s=>{
+    await s.execute(sql`SELECT pg_advisory_xact_lock(7348202)`);
+    const [current]=await s.select().from(settings).where(eq(settings.id,"practice"));
+    const value={...input,apcmEnabled:current?.value.apcmEnabled===true};
+    await s.update(settings).set({value}).where(eq(settings.id,"practice"));
+    await writeAudit(s,actor(res),"update_practice_settings","practice");
+    return value;
+  });
+  res.json(saved);
 });
 careRouter.get("/readyz",async (_req,res):Promise<void>=>{
   await db.select({id:patients.id}).from(patients).limit(1);
