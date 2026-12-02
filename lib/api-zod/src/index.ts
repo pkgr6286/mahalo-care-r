@@ -6,3 +6,5 @@ export { ExportDataParams } from "./generated/api";
 export type { ExportDataParams as ExportDataQuery } from "./generated/types";
 export { GetPatientBillingPreviewParams } from "./generated/api";
 export type { GetPatientBillingPreviewParams as PatientBillingPreviewQuery } from "./generated/types";
+export { GetCareCoordinationParams } from "./generated/api";
+export type { GetCareCoordinationParams as CareCoordinationQuery } from "./generated/types";

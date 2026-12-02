@@ -8,7 +8,7 @@ export function isStaffCareTask(metadata:Record<string,unknown>) {
 }
 export const WorklistFiltersSchema=z.object({
   q:z.string().trim().max(200).default(""),
-  program:z.union([z.literal(""),z.enum(["RPM","RTM","CCM","PCM","BHI"])]).default(""),
+  program:z.union([z.literal(""),z.enum(["RPM","RTM","CCM","PCM","BHI","APCM"])]).default(""),
   locations:z.array(z.string().min(1).max(200)).max(100).default([]),
   assignee:z.string().max(200).default(""),ownerRole:z.string().max(100).default(""),
   status:z.enum(["open","closed","all"]).default("open"),

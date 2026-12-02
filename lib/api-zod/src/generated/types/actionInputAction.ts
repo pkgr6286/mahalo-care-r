@@ -11,6 +11,7 @@ export type ActionInputAction = typeof ActionInputAction[keyof typeof ActionInpu
 
 export const ActionInputAction = {
   enroll: 'enroll',
+  captureServiceConsent: 'captureServiceConsent',
   pauseEnrollment: 'pauseEnrollment',
   resumeEnrollment: 'resumeEnrollment',
   discharge: 'discharge',

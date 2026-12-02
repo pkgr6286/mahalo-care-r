@@ -2,6 +2,7 @@ import type {RecordRow} from "@workspace/db";
 import {allRecords,type Actor,type Store} from "./store";
 import {captureDocument,captureDocuments} from "./document-store";
 export async function captureWorkflowDocuments(s:Store,actor:Actor,action:string,result:{record?:RecordRow;records?:RecordRow[]}) {
+  if(action==="captureServiceConsent"&&result.record) await captureDocument(s,actor,result.record,"consent_capture","consent_capture");
   if(["signPlan","signNote"].includes(action)&&result.record) await captureDocument(s,actor,result.record,"signature",`signature:${result.record.metadata.signedAt}`);
   if(action==="enroll"&&result.record) {
     const consents=(await allRecords(s,"consents")).filter(r=>r.metadata.enrollmentId===result.record!.id);

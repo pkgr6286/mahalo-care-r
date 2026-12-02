@@ -12,4 +12,5 @@ export type BillingPreviewEvidenceDisposition = typeof BillingPreviewEvidenceDis
 export const BillingPreviewEvidenceDisposition = {
   counted: 'counted',
   excluded: 'excluded',
+  referenced: 'referenced',
 } as const;

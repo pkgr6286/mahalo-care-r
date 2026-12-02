@@ -8,6 +8,7 @@ import { caregiverRows,effectiveCaregiverGrant,requireCaregiverGrant,createCareg
 import { educationAvailable } from "../lib/content-review";
 import { storedDocument } from "../lib/document-store";
 import { AppError } from "../lib/errors";
+import {caregiverShareableRecord} from "../lib/document-access";
 
 export const caregiversRouter=Router();
 caregiversRouter.use((_req,res,next)=>{res.set("Cache-Control","private, no-store");next();});
@@ -33,7 +34,7 @@ caregiversRouter.get("/caregiver/patients",async(_req,res)=>{
 });
 caregiversRouter.get("/caregiver/patients/:id",async(req,res)=>{
   const actor=res.locals.actor as Actor,patientId=String(req.params.id),grant=await requireCaregiverGrant(actor,patientId),p=await getPatientRow(db,patientId);
-  const all=await allRecords(),rs=all.filter(r=>r.patientId===patientId),can=(scope:string)=>grant.scopes.includes(scope);
+  const all=await allRecords(),rs=all.filter(r=>r.patientId===patientId&&caregiverShareableRecord(r)),can=(scope:string)=>grant.scopes.includes(scope);
   const identity=(r:typeof rs[number])=>({id:r.id,title:r.title,status:r.status,date:r.date,description:r.description});
   const messages=rs.filter(r=>r.kind==="messages"&&r.metadata.visibility!=="staff").slice(0,200),senders=messages.length?await db.select({id:users.id,name:users.name}).from(users).where(inArray(users.id,[...new Set(messages.map(r=>r.createdBy))])):[];
   await writeAudit(db,actor,"caregiver_read_shared_records",patientId,patientId,{grantId:grant.id,scopes:grant.scopes});
@@ -44,7 +45,7 @@ caregiversRouter.get("/caregiver/patients/:id",async(req,res)=>{
     ...(can("readings.read")?{readings:rs.filter(r=>r.kind==="observations"&&!["voided","invalid","rejected","superseded"].includes(r.status)&&(r.status==="valid"||r.metadata.valid===true)).slice(0,200).map(r=>({...identity(r),value:r.value,unit:r.unit}))}:{}),
     ...(can("tasks.read")?{tasks:rs.filter(r=>r.kind==="tasks"&&r.metadata.audience!=="staff"&&!["cancelled","superseded"].includes(r.status)).slice(0,100).map(identity)}:{}),
     ...(can("messages.read")?{messages:messages.map(r=>({...identity(r),fromName:senders.find(s=>s.id===r.createdBy)?.name??"Care team"}))}:{}),
-    ...(can("education.read")?{education:all.filter(r=>r.kind==="education"&&educationAvailable(r)).map(r=>({id:r.id,title:r.title,body:String(r.metadata.body??r.description)}))}:{}),
+    ...(can("education.read")?{education:all.filter(r=>r.kind==="education"&&educationAvailable(r)&&caregiverShareableRecord(r)).map(r=>({id:r.id,title:r.title,body:String(r.metadata.body??r.description)}))}:{}),
     ...(can("appointments.read")?{appointments:rs.filter(r=>r.kind==="interactions"&&r.metadata.channel==="video").slice(0,30).map(identity)}:{}),
   });
 });
@@ -58,6 +59,7 @@ caregiversRouter.get("/caregiver/patients/:id/careplans/:recordId/pdf",async(req
   const actor=res.locals.actor as Actor,patientId=String(req.params.id);
   await requireCaregiverGrant(actor,patientId,"careplans.read");
   const record=await getRecord(db,String(req.params.recordId),"careplans");
+  if(!caregiverShareableRecord(record))throw new AppError(403,"Behavioral and sensitive clinical content requires a separately reviewed disclosure; it is not released through a general caregiver grant.");
   if(record.patientId!==patientId||record.status!=="active"||!record.metadata.signedAt)throw new AppError(403,"Only the patient's released care plan may be downloaded.");
   const result=await storedDocument(record.id);
   await writeAudit(db,actor,"caregiver_read_careplan_pdf",record.id,patientId);

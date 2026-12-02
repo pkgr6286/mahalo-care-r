@@ -27,3 +27,29 @@ care-management eligibility.
 
 **How to apply:** Preserve the clinician's choices, keep missing evidence visibly
 blocked, and distinguish documentation checks from clinical/payer approval.
+
+Do not block recording a safety concern merely because staffed routing is
+unconfigured. Preserve it as urgent and explicitly unassigned, with an actual
+clinician claim/acknowledgement required before ownership is assumed.
+
+**Why:** Failing closed on billing eligibility is appropriate; rejecting the
+clinical observation can hide a concern. A software queue assignment is not
+clinical coverage, acknowledgement, contact or an emergency response.
+
+**How to apply:** Keep staffing/coding approvals separate from clinical fact
+capture. Unknown backup coverage must remain visible and must not erase an
+explicitly named incident recipient. A synthetic operational drill must not
+be represented as approval for real services.
+
+Separate the date care actually occurred from when its documentation was
+entered or signed. Late documentation may support actual earlier care; later
+care cannot establish eligibility in a past service month.
+
+**Why:** Rejecting all late signatures would exclude legitimate documentation,
+but using today's clock for historical assessments can incorrectly qualify care
+that had not happened by the evaluated month-end.
+
+**How to apply:** Use patient-local service provenance and episode bounds for
+performed care, and a separate as-of check for documentation/signature
+availability. Keep unknown-dated documentation non-qualifying instead of
+inferring that its signature proves the service date.

@@ -1,6 +1,6 @@
 import {z} from "zod";
 
-export const ProgramCodeSchema=z.enum(["RPM","RTM","CCM","PCM","BHI"]);
+export const ProgramCodeSchema=z.enum(["RPM","RTM","CCM","PCM","BHI","APCM"]);
 const isoDate=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,"Use a real ISO calendar date");
 const nonnegative=z.number().finite().nonnegative();
 export const CodeRequiresSchema=z.object({
@@ -20,11 +20,16 @@ export const PolicyCodeSchema=z.object({
   requires:CodeRequiresSchema,
   excludes:z.array(z.string()).default([]),
   parent:z.string().optional(),
+  parent_family:z.literal("apcm_base").optional(),
   base_minutes:nonnegative.optional(),
+  base_minutes_by_phase:z.object({initial:nonnegative.optional(),subsequent:nonnegative.optional()}).strict().optional(),
+  first_addon_minutes_by_phase:z.object({initial:nonnegative.optional(),subsequent:nonnegative.optional()}).strict().optional(),
+  minutes_max_exclusive_by_phase:z.object({initial:nonnegative.optional(),subsequent:nonnegative.optional()}).strict().optional(),
   minutes_bucket:z.enum(["staff","practitioner"]).default("staff"),
   family:z.enum(["standard","complex","cocm"]).default("standard"),
   applies_to:z.enum(["all","initial","subsequent","msk","respiratory"]).default("all"),
   disabled:z.boolean().default(false),
+  basis:z.enum(["time","service"]).default("time"),
 }).strict();
 export const RulepackSchema=z.object({
   key:ProgramCodeSchema,
@@ -50,20 +55,48 @@ export const RulepackSchema=z.object({
   concurrency:z.array(z.object({with:ProgramCodeSchema,rule:z.enum(["exclusive_same_period","allowed_no_shared_minutes"])}).strict()),
   careplan_template_key:z.string().min(1),
   required_instruments:z.array(z.string()),
+  coding_review:z.object({
+    source:z.string().trim().min(20).max(4000),
+    time_convention:z.enum(["full_threshold","payer_defined","not_time_based"]),
+    unit_limits_reviewed:z.boolean(),
+    professional_scope_reviewed:z.boolean(),
+    effective_until:isoDate,
+    monitoring_compatibility:z.enum(["unreviewed","independent_requirements_permit","not_permitted"]).default("unreviewed"),
+  }).strict().optional(),
   consent_text:z.string().min(40).default("The synthetic demonstration program, possible cost sharing, data sharing, monitoring expectations and right to withdraw were explained. This local environment does not provide real care."),
 }).strict().superRefine((pack,ctx)=>{
   const codes=new Set<string>();
   for(let i=0;i<pack.codes.length;i++) {
     const code=pack.codes[i];
+    if(["G0556","G0557","G0558","G0568","G0569","G0570"].includes(code.cpt)&&code.basis!=="service")
+      ctx.addIssue({code:"custom",path:["codes",i,"basis"],message:"APCM and linked behavioral service codes are not time based"});
+    if((code.base_minutes_by_phase||code.first_addon_minutes_by_phase)&&code.cpt!=="99494")
+      ctx.addIssue({code:"custom",path:["codes",i],message:"Phase-specific add-on thresholds apply only to 99494"});
+    if(code.first_addon_minutes_by_phase&&pack.coding_review?.time_convention!=="payer_defined")
+      ctx.addIssue({code:"custom",path:["codes",i,"first_addon_minutes_by_phase"],message:"Explicit first-add-on overrides require a reviewed payer-defined coding convention"});
     if(codes.has(code.cpt)) ctx.addIssue({code:"custom",path:["codes",i,"cpt"],message:"A code may appear once per policy"});
     codes.add(code.cpt);
-    if(code.kind==="addon"&&(!code.parent||!code.requires.minutes_per_unit)) ctx.addIssue({code:"custom",path:["codes",i],message:"Add-ons require a parent and a complete minutes-per-unit block"});
+    if(code.basis==="service") {
+      if(!["G0556","G0557","G0558","G0568","G0569","G0570"].includes(code.cpt)) ctx.addIssue({code:"custom",path:["codes",i,"basis"],message:"Only supported non-time APCM code families may use service evidence"});
+      if(Object.keys(code.requires).some(k=>k.startsWith("minutes_")||k.startsWith("device_days_")||k==="live_interactive_min")
+        ||code.base_minutes!==undefined||code.base_minutes_by_phase||code.first_addon_minutes_by_phase)
+        ctx.addIssue({code:"custom",path:["codes",i],message:"Non-time service codes must not carry minute, device-day or live-contact thresholds"});
+      if(code.max_units!==1) ctx.addIssue({code:"custom",path:["codes",i,"max_units"],message:"Non-time monthly service codes allow one unit"});
+      if(["G0556","G0557","G0558"].includes(code.cpt)&&pack.key!=="APCM"||["G0568","G0569","G0570"].includes(code.cpt)&&pack.key!=="BHI")
+        ctx.addIssue({code:"custom",path:["codes",i,"cpt"],message:"APCM base codes belong to APCM and behavioral add-ons belong to BHI"});
+      if(["G0568","G0569","G0570"].includes(code.cpt)&&code.parent_family!=="apcm_base")
+        ctx.addIssue({code:"custom",path:["codes",i,"parent_family"],message:"Linked behavioral service requires the APCM base-code family"});
+    }
+    if(code.kind==="addon"&&(!(code.parent||code.parent_family)||code.basis!=="service"&&!code.requires.minutes_per_unit)) ctx.addIssue({code:"custom",path:["codes",i],message:"Add-ons require a parent and time-based add-ons require a complete minutes-per-unit block"});
+    if(code.minutes_max_exclusive_by_phase&&(code.cpt!=="G2214"||code.basis==="service"))
+      ctx.addIssue({code:"custom",path:["codes",i,"minutes_max_exclusive_by_phase"],message:"Phase-specific upper limits apply only to time-based G2214"});
+    if(code.parent_family&&code.basis!=="service") ctx.addIssue({code:"custom",path:["codes",i,"parent_family"],message:"Cross-policy parent families are reserved for non-time APCM add-ons"});
     if(code.period!==(code.kind==="setup"?"episode":code.kind==="supply"?"rolling_30":"calendar_month")) ctx.addIssue({code:"custom",path:["codes",i,"period"],message:"Period must match the code kind"});
     if(code.kind==="supply"&&code.requires.device_days_min===undefined) ctx.addIssue({code:"custom",path:["codes",i,"requires"],message:"Supply requires a counted-day threshold"});
-    if(code.kind==="management"&&code.requires.minutes_min===undefined) ctx.addIssue({code:"custom",path:["codes",i,"requires"],message:"Management requires a minute threshold"});
+    if(code.kind==="management"&&code.basis!=="service"&&code.requires.minutes_min===undefined) ctx.addIssue({code:"custom",path:["codes",i,"requires"],message:"Time-based management requires a minute threshold"});
   }
   pack.codes.forEach((code,i)=>{
-    if(code.parent&&!codes.has(code.parent)) ctx.addIssue({code:"custom",path:["codes",i,"parent"],message:"Parent must exist in this policy"});
+    if(code.parent&&!codes.has(code.parent)&&!(code.basis==="service"&&["G0556","G0557","G0558"].includes(code.parent))) ctx.addIssue({code:"custom",path:["codes",i,"parent"],message:"Parent must exist in this policy or be a supported same-month APCM parent"});
     if(code.excludes.some(c=>!codes.has(c))) ctx.addIssue({code:"custom",path:["codes",i,"excludes"],message:"Excluded code must exist in this policy"});
   });
 });

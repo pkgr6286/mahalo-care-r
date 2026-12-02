@@ -21,7 +21,7 @@ export function policyView(row:ProgramPolicyRow) {
   return {...row,createdAt:row.createdAt.toISOString(),updatedAt:row.updatedAt.toISOString(),reviewedAt:row.reviewedAt?.toISOString()??null,publishedAt:row.publishedAt?.toISOString()??null,retiredAt:row.retiredAt?.toISOString()??null,immutable:row.status!=="draft",fingerprint:policyHash(row.body),provisional:true};
 }
 export function bundledPolicyViews() {
-  const rulepacks = ["RPM","RTM","CCM","PCM","BHI"].map(program=>{
+  const rulepacks = ["RPM","RTM","CCM","PCM","BHI","APCM"].map(program=>{
     const body=bundledRulepack(program);
     return {id:bundledPolicyId(program),kind:"rulepack",program,version:body.version,payer:"",effectiveFrom:body.effective_from,status:"bundled",body,sourceRef:"Supplied specification / existing demonstration thresholds / VERIFY",reviewNote:"Bundled demonstration data, not clinically or CMS approved.",createdBy:"system",reviewedBy:null,reviewedAt:null,publishedAt:null,createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z",immutable:true,fingerprint:policyHash(body),provisional:true};
   });

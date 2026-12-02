@@ -4,7 +4,7 @@ import {RulepackSchema,type Rulepack} from "./program-policy-schema";
 const parents:Record<string,string>={"99458":"99457","98981":"98980","99439":"99490","99437":"99491","99489":"99487","99425":"99424","99427":"99426","99494":"99492"};
 const activities=["review_data","phone_call","video_visit","care_plan_update","care_coordination","patient_education","documentation"];
 const convert=(code:Code,program:string)=>({
-  cpt:code.cpt,kind:code.setup?"setup":code.days?"supply":code.block?"addon":"management",
+  cpt:code.cpt,kind:code.setup?"setup":code.days?"supply":code.block||["G0568","G0569","G0570"].includes(code.cpt)?"addon":"management",
   period:code.setup?"episode":code.days?"rolling_30":"calendar_month",max_units:code.cap??1,
   requires:{
     ...(code.setup?{device_setup_completed:true,education_documented:true}:{}),
@@ -17,8 +17,12 @@ const convert=(code:Code,program:string)=>({
     ...(code.complex?{complexity:true}:{}),...(code.cocm?{cocm_registry:true,consultant:true,current_score:true}:{}),
   },
   ...(code.block?{parent:parents[code.cpt],base_minutes:code.base}:{}),
+  ...(code.cpt==="99494"?{base_minutes_by_phase:{initial:70,subsequent:60}}:{}),
+  ...(code.cpt==="G2214"?{minutes_max_exclusive_by_phase:{initial:70,subsequent:60}}:{}),
   minutes_bucket:code.practitioner?"practitioner":"staff",family:code.cocm?"cocm":code.complex?"complex":"standard",
   applies_to:program==="RTM"&&code.days?"msk":"all",
+  disabled:code.disabled??false,basis:code.service?"service":"time",
+  ...(["G0568","G0569","G0570"].includes(code.cpt)?{parent_family:"apcm_base"}:{}),
 });
 
 /** Existing demonstration thresholds serialized as one validated, version-pinnable JSON grammar. */
@@ -32,7 +36,7 @@ export function bundledRulepack(program:string):Rulepack {
     data_counted:program==="RPM"?["device"]:["device","patient_reported"],
     therapeutic_streams:program==="RTM"?["pain","function","adherence","therapeutic_device"]:[],
     time_rules:{counts_for_management:{clinical_staff_general_supervision:["RN","LPN","MA","NP","PA","MD","DO",...(program==="RTM"?["PT","OT","SLP"]:[]),...(program==="BHI"?["LCSW","LMSW","LPC","LMHC","LMFT","PsyD","PhD"]:[])],practitioner_only:["MD","DO","NP","PA"]},activities,rounding:"none",exclusive_with_programs:program==="RPM"?["RTM"]:program==="RTM"?["RPM"]:[]},
-    codes,concurrency:["RPM","RTM","CCM","PCM","BHI"].filter(p=>p!==program).map(withProgram=>({with:withProgram,rule:["RPM","RTM"].includes(program)&&["RPM","RTM"].includes(withProgram)?"exclusive_same_period":"allowed_no_shared_minutes"})),
+    codes,concurrency:["RPM","RTM","CCM","PCM","BHI","APCM"].filter(p=>p!==program).map(withProgram=>({with:withProgram,rule:["RPM","RTM"].includes(program)&&["RPM","RTM"].includes(withProgram)||program==="APCM"&&["CCM","PCM"].includes(withProgram)||withProgram==="APCM"&&["CCM","PCM"].includes(program)?"exclusive_same_period":"allowed_no_shared_minutes"})),
     careplan_template_key:`${program.toLowerCase()}_default`,required_instruments:program==="BHI"?["phq9"]:[],
   });
 }

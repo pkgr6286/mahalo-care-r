@@ -30,6 +30,9 @@ export async function staffAuthorization(req: Request, res: Response, next: Next
   else if (path === "/patients") permission = write ? "patients.write" : "patients.read";
   else if(/^\/patients\/[^/]+\/attachments(?:\/|$)/.test(path)) permission=write?"clinical.write":"clinical.read";
   else if(/^\/patients\/[^/]+\/clinical-profile$/.test(path)) permission=write?"clinical.write":"clinical.read";
+  // Entity-specific write permissions are checked in the transaction: billing staff
+  // may select payment arrangements but cannot edit clinical or qualification evidence.
+  else if(/^\/patients\/[^/]+\/care-coordination(?:\/|$)/.test(path)) permission="clinical.read";
   else if(/^\/patients\/[^/]+\/billing-preview$/.test(path)) permission="billing.read";
   else if (path.startsWith("/patients/")) permission = write ? "patients.write" : "clinical.read";
   else if (path === "/reports" || path.startsWith("/reports/practice")) permission = "clinical.read";

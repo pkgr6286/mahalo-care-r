@@ -25,7 +25,7 @@ export default function ProgramsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Programs" title="Care programs" desc="RPM, RTM, CCM, PCM and BHI share one patient record. Requirement thresholds are provisional defaults pending compliance review." actions={<div className="flex flex-wrap gap-2"><Link href="/policies" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-medium hover:bg-secondary" data-testid="link-policies"><FileStack className="h-4 w-4" />Policies and templates</Link>{isAdmin && <Btn onClick={dlg.create} data-testid="button-new-program"><Plus className="h-4 w-4" />Program config</Btn>}</div>} />
+      <PageHeader eyebrow="Programs" title="Care programs" desc="RPM, RTM, CCM, PCM, BHI and APCM share one patient record. APCM uses service evidence, not minutes. Billing policies require qualified review." actions={<div className="flex flex-wrap gap-2"><Link href="/policies" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-medium hover:bg-secondary" data-testid="link-policies"><FileStack className="h-4 w-4" />Policies and templates</Link>{isAdmin && <Btn onClick={dlg.create} data-testid="button-new-program"><Plus className="h-4 w-4" />Program config</Btn>}</div>} />
       {dash.isLoading ? <SkeletonRows rows={3} /> : dash.isError ? <ErrorState error={dash.error} onRetry={() => dash.refetch()} /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {dash.data!.programStats.map((p) => (
@@ -33,7 +33,7 @@ export default function ProgramsPage() {
               <div className="flex items-center justify-between"><ProgramTag p={p.key} /><span className="h-2 w-2 rounded-full" style={{ background: p.color }} /></div>
               <div className="mt-2 text-xs text-muted-foreground">{p.name}</div>
               <div className="tnum mt-3 text-2xl font-semibold">{p.enrolled}</div>
-              <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span className={p.atRisk ? "text-destructive" : ""}>{p.atRisk} at risk</span><span className="tnum" title={`${p.minutes} recorded minutes`}>{displayMinutes(p.minutes)} min</span></div>
+              <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span className={p.atRisk ? "text-destructive" : ""}>{p.atRisk} at risk</span><span className="tnum" title={p.key==="APCM"?"APCM readiness is based on service evidence, not minutes":`${p.minutes} recorded minutes; not a billing-readiness decision`}>{p.key==="APCM"?"Service-based":`${displayMinutes(p.minutes)} min`}</span></div>
             </button>
           ))}
         </div>
@@ -72,7 +72,7 @@ export default function ProgramsPage() {
           ))}
         </Panel>
       </div>
-      <RecordDialog open={dlg.open} onOpenChange={dlg.onOpenChange} kind="programs" record={dlg.record} title={dlg.record ? "Edit program" : "New program config"} fields={["program", "status", "description"]} statusOptions={["active", "paused", "draft"]} meta={[{ key: "minutesThreshold", label: "Minutes threshold", type: "number" }, { key: "deviceDaysThreshold", label: "Device days threshold", type: "number" }]} />
+      <RecordDialog open={dlg.open} onOpenChange={dlg.onOpenChange} kind="programs" record={dlg.record} title={dlg.record ? "Edit program" : "New program config"} fields={["program", "status", "description"]} statusOptions={["active", "paused", "draft"]} meta={[{ key: "minutesThreshold", label: "Time target (not used for APCM)", type: "number" }, { key: "deviceDaysThreshold", label: "Monitoring-day target (not used for APCM)", type: "number" }]} />
       {enrollFor && <EnrollDialog p={enrollFor} open={!!enrollFor} onOpenChange={(o) => !o && setEnrollFor(null)} />}
     </div>
   );

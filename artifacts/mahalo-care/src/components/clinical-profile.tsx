@@ -57,24 +57,25 @@ export function ProgramProgressList({ patientId, compact = false, onEnroll }: { 
 
 function ProgressRow({ p, compact }: { p: ProgramProgress; compact: boolean }) {
   const device = p.deviceDayTarget > 0;
+  const monthlyEvidence=p.program==="APCM"||p.program==="BHI";
   const steps = compact ? p.nextSteps.slice(0, 2) : p.nextSteps;
   return (
     <div className="border-b border-border px-4 py-3.5 last:border-b-0" data-testid={`row-progress-${p.program}`}>
       <div className="flex flex-wrap items-center gap-2">
         <ProgramTag p={p.program} />
         <span className="text-sm font-medium">{PROGRAM_NAMES[p.program] ?? p.program}</span>
-        {p.policyLabel && <span className="truncate text-[11px] text-muted-foreground" title="Program policy applied to this enrollment">{p.policyLabel}</span>}
+        {!monthlyEvidence&&p.policyLabel && <span className="truncate text-[11px] text-muted-foreground" title="Program policy applied to this enrollment">{p.policyLabel}</span>}
       </div>
-      <div className={cn("mt-3 grid gap-4", device ? "sm:grid-cols-2" : "sm:grid-cols-1 sm:max-w-xs")}>
+      {monthlyEvidence?<p className="mt-3 text-xs text-muted-foreground">{p.program==="APCM"?"APCM is service-based, not minute-based.":"General BHI, CoCM and APCM-linked behavioral routes have different requirements; minutes alone do not establish readiness."} See Care coordination for this patient's monthly service evidence and blockers.</p>:<div className={cn("mt-3 grid gap-4", device ? "sm:grid-cols-2" : "sm:grid-cols-1 sm:max-w-xs")}>
         <ProgressMeter label="Policy-eligible care minutes" value={p.minutes} target={p.minuteTarget} sub={<>{p.periodLabel} · Recorded time may be excluded by activity or credential. See Time and billing evidence for details.</>} />
         {device && <ProgressMeter label="Device days" value={p.deviceDays} target={p.deviceDayTarget} sub={<>Monitoring window {day(p.windowStart)} to {day(p.windowEnd)}{p.supplyWindowComplete ? " · complete" : " · in progress"}</>} />}
-      </div>
+      </div>}
       <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
         <Check ok={p.consent}>Consent on file</Check>
         <Check ok={p.signedPlan}>Signed care plan</Check>
-        <Check ok={p.liveInteractions > 0}>{p.liveInteractions} live interaction{p.liveInteractions === 1 ? "" : "s"}</Check>
+        {!monthlyEvidence&&<Check ok={p.liveInteractions > 0}>{p.liveInteractions} live interaction{p.liveInteractions === 1 ? "" : "s"}</Check>}
       </div>
-      {steps.length > 0 && (
+      {!monthlyEvidence&&steps.length > 0 && (
         <ul className="mt-2.5 space-y-1 rounded-lg bg-muted/40 px-3 py-2 text-xs text-foreground/85">
           {steps.map((s, i) => <li key={i} className="flex gap-2"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-primary" />{s}</li>)}
           {compact && p.nextSteps.length > steps.length && <li className="text-muted-foreground">+{p.nextSteps.length - steps.length} more in the Time tab</li>}
@@ -89,9 +90,10 @@ export function ClinicalExportButton({ patientId, name }: { patientId: string; n
   const { allow, user: me } = usePermission();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
-  if (!allow("clinical.read") || me?.emergencyContext) return null;
+  const [exportFeedback,setExportFeedback]=useState<{patientId:string;error:boolean;text:string}|null>(null);
+  if (!allow("clinical.write") || me?.emergencyContext) return null;
   const download = async () => {
-    setBusy(true);
+    setBusy(true);setExportFeedback(null);
     try {
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       const res = await fetch(`${base}${getExportPatientAccessBundleUrl(patientId)}`, { credentials: "include" });
@@ -100,22 +102,28 @@ export function ClinicalExportButton({ patientId, name }: { patientId: string; n
         try { const j = await res.json(); if (j?.error || j?.message) msg = j.error ?? j.message; } catch { /* non-JSON */ }
         throw new Error(msg);
       }
+      if(!res.headers.get("content-type")?.toLowerCase().includes("application/zip"))throw new Error("The server did not return a ZIP export. Please retry; no record was downloaded.");
       const blob = await res.blob();
+      if(!blob.size)throw new Error("The export was empty. Please retry.");
       const cd = res.headers.get("content-disposition") ?? "";
       const fname = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? `${name.replace(/\s+/g, "-").toLowerCase()}-record-export.zip`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      toast({ title: "Record export downloaded", description: "Staff-only internal review package, including drafts and history. Do not hand to the patient as-is." });
+      setExportFeedback({patientId,error:false,text:`Export ready: ${fname}. Check your browser's downloads; allow downloads and retry if needed.`});
+      toast({ title: "Record export ready", description: `${fname}: download requested. Staff-only internal review package; not a patient disclosure.` });
     } catch (e) {
-      toast({ title: "Could not export record", description: e instanceof Error ? e.message : errMsg(e), variant: "destructive" });
+      const message=e instanceof Error?e.message:errMsg(e);
+      setExportFeedback({patientId,error:true,text:message});
+      toast({ title: "Could not export record", description: message, variant: "destructive" });
     } finally { setBusy(false); }
   };
   return (
     <span className="inline-flex flex-col items-end gap-0.5">
       <Btn onClick={download} disabled={busy} title="Staff-only ZIP: structured data, drafts and revision history, plus released supporting PDFs. Not a patient disclosure." data-testid="button-clinical-export">{busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}{busy ? "Preparing" : "Export record"}</Btn>
       <span className="max-w-[15rem] text-right text-[10.5px] leading-tight text-muted-foreground" data-testid="note-export-internal">Staff-only review ZIP with drafts and history. Not a patient disclosure.</span>
+      {exportFeedback?.patientId===patientId&&<span role="status" aria-live="polite" className={cn("max-w-[18rem] text-right text-[11px]",exportFeedback.error?"text-destructive":"text-muted-foreground")} data-testid="status-clinical-export">{exportFeedback.text}</span>}
     </span>
   );
 }

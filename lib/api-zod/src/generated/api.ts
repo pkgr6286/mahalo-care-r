@@ -8,6 +8,977 @@
 import * as zod from 'zod';
 
 
+export const GetCareCoordinationParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getCareCoordinationQueryPeriodRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
+
+
+export const GetCareCoordinationQueryParams = zod.object({
+  "period": zod.coerce.string().regex(getCareCoordinationQueryPeriodRegExp)
+})
+
+
+export const getCareCoordinationResponseArrangementsItemOneTwoPeriodRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
+
+export const getCareCoordinationResponseArrangementsItemOneTwoBillingEntityMax = 120;
+
+export const getCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceDefault = ``;
+export const getCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceMax = 2000;
+
+export const getCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMin = 0;
+export const getCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMax = 100;
+
+export const getCareCoordinationResponseArrangementsItemOneTwoConditionEvidenceMax = 4000;
+
+export const getCareCoordinationResponseArrangementsItemOneTwoReasonMin = 10;
+export const getCareCoordinationResponseArrangementsItemOneTwoReasonMax = 4000;
+
+
+
+export const getCareCoordinationResponseAttributionsItemOneTwoBillingEntityMax = 120;
+
+export const getCareCoordinationResponseAttributionsItemOneTwoBillingHomeMax = 180;
+
+export const getCareCoordinationResponseAttributionsItemOneTwoSourceMin = 10;
+export const getCareCoordinationResponseAttributionsItemOneTwoSourceMax = 4000;
+
+
+export const getCareCoordinationResponseQmbEvidenceItemOneTwoSourceMin = 10;
+export const getCareCoordinationResponseQmbEvidenceItemOneTwoSourceMax = 4000;
+
+
+
+export const getCareCoordinationResponseQualificationsItemOneTwoSourceMin = 10;
+export const getCareCoordinationResponseQualificationsItemOneTwoSourceMax = 4000;
+
+export const getCareCoordinationResponseQualificationsItemOneTwoScopeMin = 10;
+export const getCareCoordinationResponseQualificationsItemOneTwoScopeMax = 4000;
+
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax = 120;
+
+
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax = 1440;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax = 4000;
+
+export const getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin = 10;
+export const getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax = 4000;
+
+
+
+
+
+export const getCareCoordinationResponseEpisodesItemOneTwoBillingEntityMax = 120;
+
+
+export const getCareCoordinationResponseEpisodesItemOneTwoInitiatingVisitSourceMax = 4000;
+
+
+
+export const getCareCoordinationResponseReviewsItemOneTwoSummaryMin = 10;
+export const getCareCoordinationResponseReviewsItemOneTwoSummaryMax = 8000;
+
+export const getCareCoordinationResponseReviewsItemOneTwoPatientGoalsMax = 4000;
+
+export const getCareCoordinationResponseReviewsItemOneTwoTreatmentPlanMax = 4000;
+
+export const getCareCoordinationResponseReviewsItemOneTwoNonresponseActionMax = 4000;
+
+export const getCareCoordinationResponseReviewsItemOneTwoSourceRecordIdsMax = 100;
+
+
+
+
+export const getCareCoordinationResponseTransitionsItemOneTwoSourceMin = 10;
+export const getCareCoordinationResponseTransitionsItemOneTwoSourceMax = 4000;
+
+export const getCareCoordinationResponseTransitionsItemOneTwoSummaryMin = 10;
+export const getCareCoordinationResponseTransitionsItemOneTwoSummaryMax = 4000;
+
+
+
+
+export const getCareCoordinationResponseReferralsItemOneTwoTitleMin = 3;
+export const getCareCoordinationResponseReferralsItemOneTwoTitleMax = 180;
+
+export const getCareCoordinationResponseReferralsItemOneTwoSummaryMin = 10;
+export const getCareCoordinationResponseReferralsItemOneTwoSummaryMax = 4000;
+
+export const getCareCoordinationResponseReferralsItemOneTwoOutcomeEvidenceMax = 4000;
+
+
+
+export const GetCareCoordinationResponse = zod.object({
+  "patientId": zod.string(),
+  "period": zod.string(),
+  "localDay": zod.string(),
+  "warning": zod.string(),
+  "arrangements": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "period": zod.string().regex(getCareCoordinationResponseArrangementsItemOneTwoPeriodRegExp),
+  "practitionerId": zod.string().min(1),
+  "billingEntity": zod.string().min(1).max(getCareCoordinationResponseArrangementsItemOneTwoBillingEntityMax),
+  "primaryRoute": zod.enum(['none', 'standalone', 'apcm']),
+  "behavioralRoute": zod.enum(['none', 'standalone_general', 'standalone_cocm', 'g0323', 'apcm_general', 'apcm_cocm']),
+  "payer": zod.enum(['Traditional Medicare']),
+  "payerEvidence": zod.string().max(getCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceMax).default(getCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceDefault),
+  "tier": zod.enum(['unverified', 'zero_or_one', 'two_plus', 'qmb_two_plus']),
+  "qualifyingConditions": zod.number().int().min(getCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMin).max(getCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMax).nullish(),
+  "conditionEvidence": zod.string().max(getCareCoordinationResponseArrangementsItemOneTwoConditionEvidenceMax),
+  "qmbVerificationId": zod.string().nullish(),
+  "attributionId": zod.string().nullish(),
+  "primaryPolicyId": zod.string().nullish(),
+  "behavioralPolicyId": zod.string().nullish(),
+  "reason": zod.string().min(getCareCoordinationResponseArrangementsItemOneTwoReasonMin).max(getCareCoordinationResponseArrangementsItemOneTwoReasonMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "attributions": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "practitionerId": zod.string().min(1),
+  "billingEntity": zod.string().min(1).max(getCareCoordinationResponseAttributionsItemOneTwoBillingEntityMax),
+  "billingHome": zod.string().min(1).max(getCareCoordinationResponseAttributionsItemOneTwoBillingHomeMax),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "responsibility": zod.enum(['unverified', 'verified', 'declined']),
+  "externalConflict": zod.enum(['unknown', 'none', 'present']),
+  "source": zod.string().min(getCareCoordinationResponseAttributionsItemOneTwoSourceMin).max(getCareCoordinationResponseAttributionsItemOneTwoSourceMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "qmbEvidence": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "status": zod.enum(['unknown', 'verified_qmb', 'verified_not_qmb']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(getCareCoordinationResponseQmbEvidenceItemOneTwoSourceMin).max(getCareCoordinationResponseQmbEvidenceItemOneTwoSourceMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).and(zod.object({
+  "verifiedAt": zod.coerce.date().nullish()
+}))),
+  "qualifications": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "userId": zod.string().min(1),
+  "kind": zod.enum(['primary_care', 'behavioral_manager', 'psychiatric_prescriber', 'g0323_professional']),
+  "status": zod.enum(['unverified', 'verified', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(getCareCoordinationResponseQualificationsItemOneTwoSourceMin).max(getCareCoordinationResponseQualificationsItemOneTwoSourceMax),
+  "scope": zod.string().min(getCareCoordinationResponseQualificationsItemOneTwoScopeMin).max(getCareCoordinationResponseQualificationsItemOneTwoScopeMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "capabilities": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "billingEntity": zod.string().min(1).max(getCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax),
+  "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "clinicalOwnerId": zod.string().min(1),
+  "backupOwnerId": zod.string().min(1),
+  "acknowledgementMinutes": zod.number().int().min(1).max(getCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax),
+  "accessAndContinuity": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax),
+  "comprehensiveManagement": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax),
+  "transitionsAndCommunity": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax),
+  "enhancedCommunication": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax),
+  "populationManagement": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax),
+  "reportingPathway": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax),
+  "safetyProtocol": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax),
+  "staffingEvidence": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax),
+  "policySource": zod.string().min(getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin).max(getCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved'])
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "episodes": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "program": zod.enum(['BHI', 'APCM']),
+  "pathway": zod.enum(['general_bhi', 'cocm', 'apcm']),
+  "status": zod.enum(['active', 'paused', 'discharged']),
+  "startedOn": zod.coerce.date(),
+  "enrollmentId": zod.string().min(1),
+  "endedOn": zod.coerce.date().nullish(),
+  "practitionerId": zod.string().min(1),
+  "managerId": zod.string().min(1),
+  "consultantId": zod.string().nullish(),
+  "billingEntity": zod.string().min(1).max(getCareCoordinationResponseEpisodesItemOneTwoBillingEntityMax),
+  "consentId": zod.string().min(1),
+  "carePlanId": zod.string().nullish(),
+  "initiatingVisitBasis": zod.enum(['unverified', 'qualifying_visit', 'visit_within_3_years', 'management_within_1_year']),
+  "initiatingVisitOn": zod.coerce.date().nullish(),
+  "initiatingVisitSource": zod.string().max(getCareCoordinationResponseEpisodesItemOneTwoInitiatingVisitSourceMax),
+  "previousEpisodeId": zod.string().nullish()
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "reviews": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "kind": zod.enum(['assessment', 'followup', 'caseload', 'recommendation', 'disposition', 'intervention', 'relapse', 'discharge', 'safety', 'handoff', 'monthly_needs']),
+  "occurredAt": zod.coerce.date(),
+  "nextReviewOn": zod.coerce.date().nullish(),
+  "responseId": zod.string().nullish(),
+  "relatedReviewId": zod.string().nullish(),
+  "outcome": zod.enum(['not_assessed', 'improving', 'not_improving', 'remission', 'relapse', 'accepted', 'declined', 'acknowledged', 'handed_off', 'resolved']),
+  "summary": zod.string().min(getCareCoordinationResponseReviewsItemOneTwoSummaryMin).max(getCareCoordinationResponseReviewsItemOneTwoSummaryMax),
+  "patientGoals": zod.string().max(getCareCoordinationResponseReviewsItemOneTwoPatientGoalsMax),
+  "treatmentPlan": zod.string().max(getCareCoordinationResponseReviewsItemOneTwoTreatmentPlanMax),
+  "nonresponseAction": zod.string().max(getCareCoordinationResponseReviewsItemOneTwoNonresponseActionMax),
+  "sourceRecordIds": zod.array(zod.string()).max(getCareCoordinationResponseReviewsItemOneTwoSourceRecordIdsMax),
+  "applicableNeeds": zod.record(zod.string(), zod.enum(['provided', 'not_indicated', 'missing'])),
+  "assignedToId": zod.string().nullish()
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).and(zod.object({
+  "acknowledgementDueAt": zod.string().nullish()
+}))),
+  "transitions": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "setting": zod.enum(['ed', 'hospital', 'snf', 'other']),
+  "dischargedOn": zod.coerce.date(),
+  "followupIndicated": zod.enum(['unknown', 'yes', 'no']),
+  "attemptedAt": zod.coerce.date().nullish(),
+  "completedAt": zod.coerce.date().nullish(),
+  "ownerId": zod.string().min(1),
+  "source": zod.string().min(getCareCoordinationResponseTransitionsItemOneTwoSourceMin).max(getCareCoordinationResponseTransitionsItemOneTwoSourceMax),
+  "provenance": zod.enum(['manual', 'import']),
+  "summary": zod.string().min(getCareCoordinationResponseTransitionsItemOneTwoSummaryMin).max(getCareCoordinationResponseTransitionsItemOneTwoSummaryMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).and(zod.object({
+  "dueOn": zod.coerce.date()
+}))),
+  "referrals": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "kind": zod.enum(['specialty', 'community', 'preventive_gap', 'medication_reconciliation', 'continuity']),
+  "status": zod.enum(['open', 'acknowledged', 'completed', 'declined', 'cancelled']),
+  "ownerId": zod.string().min(1),
+  "dueOn": zod.coerce.date(),
+  "title": zod.string().min(getCareCoordinationResponseReferralsItemOneTwoTitleMin).max(getCareCoordinationResponseReferralsItemOneTwoTitleMax),
+  "summary": zod.string().min(getCareCoordinationResponseReferralsItemOneTwoSummaryMin).max(getCareCoordinationResponseReferralsItemOneTwoSummaryMax),
+  "outcomeEvidence": zod.string().max(getCareCoordinationResponseReferralsItemOneTwoOutcomeEvidenceMax),
+  "completedAt": zod.coerce.date().nullish()
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "readiness": zod.array(zod.object({
+  "cpt": zod.string(),
+  "route": zod.string(),
+  "met": zod.boolean(),
+  "blockers": zod.array(zod.string()),
+  "sourceIds": zod.array(zod.string()),
+  "arrangementId": zod.string()
+})),
+  "policies": zod.array(zod.object({
+  "id": zod.string(),
+  "program": zod.string(),
+  "version": zod.string(),
+  "status": zod.string(),
+  "effectiveFrom": zod.string()
+})),
+  "staff": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "credential": zod.string()
+}))
+})
+
+
+export const SaveCareCoordinationParams = zod.object({
+  "id": zod.coerce.string(),
+  "entity": zod.enum(['attributions', 'qmb', 'qualifications', 'capabilities', 'episodes', 'arrangements', 'reviews', 'transitions', 'referrals'])
+})
+
+export const saveCareCoordinationBodyPeriodRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
+
+
+export const saveCareCoordinationBodyEvidenceOneTwoBillingEntityMax = 120;
+
+export const saveCareCoordinationBodyEvidenceOneTwoBillingHomeMax = 180;
+
+export const saveCareCoordinationBodyEvidenceOneTwoSourceMin = 10;
+export const saveCareCoordinationBodyEvidenceOneTwoSourceMax = 4000;
+
+
+export const saveCareCoordinationBodyEvidenceTwoTwoSourceMin = 10;
+export const saveCareCoordinationBodyEvidenceTwoTwoSourceMax = 4000;
+
+
+
+export const saveCareCoordinationBodyEvidenceThreeTwoSourceMin = 10;
+export const saveCareCoordinationBodyEvidenceThreeTwoSourceMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceThreeTwoScopeMin = 10;
+export const saveCareCoordinationBodyEvidenceThreeTwoScopeMax = 4000;
+
+
+export const saveCareCoordinationBodyEvidenceFourTwoBillingEntityMax = 120;
+
+
+
+export const saveCareCoordinationBodyEvidenceFourTwoAcknowledgementMinutesMax = 1440;
+
+export const saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceFourTwoPolicySourceMin = 10;
+export const saveCareCoordinationBodyEvidenceFourTwoPolicySourceMax = 4000;
+
+
+
+
+
+export const saveCareCoordinationBodyEvidenceFiveTwoBillingEntityMax = 120;
+
+
+export const saveCareCoordinationBodyEvidenceFiveTwoInitiatingVisitSourceMax = 4000;
+
+
+export const saveCareCoordinationBodyEvidenceSixTwoPeriodRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
+
+export const saveCareCoordinationBodyEvidenceSixTwoBillingEntityMax = 120;
+
+export const saveCareCoordinationBodyEvidenceSixTwoPayerEvidenceDefault = ``;
+export const saveCareCoordinationBodyEvidenceSixTwoPayerEvidenceMax = 2000;
+
+export const saveCareCoordinationBodyEvidenceSixTwoQualifyingConditionsMin = 0;
+export const saveCareCoordinationBodyEvidenceSixTwoQualifyingConditionsMax = 100;
+
+export const saveCareCoordinationBodyEvidenceSixTwoConditionEvidenceMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceSixTwoReasonMin = 10;
+export const saveCareCoordinationBodyEvidenceSixTwoReasonMax = 4000;
+
+
+
+export const saveCareCoordinationBodyEvidenceSevenTwoSummaryMin = 10;
+export const saveCareCoordinationBodyEvidenceSevenTwoSummaryMax = 8000;
+
+export const saveCareCoordinationBodyEvidenceSevenTwoPatientGoalsMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceSevenTwoTreatmentPlanMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceSevenTwoNonresponseActionMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceSevenTwoSourceRecordIdsMax = 100;
+
+
+
+
+export const saveCareCoordinationBodyEvidenceEightTwoSourceMin = 10;
+export const saveCareCoordinationBodyEvidenceEightTwoSourceMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceEightTwoSummaryMin = 10;
+export const saveCareCoordinationBodyEvidenceEightTwoSummaryMax = 4000;
+
+
+
+
+export const saveCareCoordinationBodyEvidenceNineTwoTitleMin = 3;
+export const saveCareCoordinationBodyEvidenceNineTwoTitleMax = 180;
+
+export const saveCareCoordinationBodyEvidenceNineTwoSummaryMin = 10;
+export const saveCareCoordinationBodyEvidenceNineTwoSummaryMax = 4000;
+
+export const saveCareCoordinationBodyEvidenceNineTwoOutcomeEvidenceMax = 4000;
+
+
+
+export const SaveCareCoordinationBody = zod.object({
+  "period": zod.string().regex(saveCareCoordinationBodyPeriodRegExp),
+  "evidence": zod.union([zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "practitionerId": zod.string().min(1),
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationBodyEvidenceOneTwoBillingEntityMax),
+  "billingHome": zod.string().min(1).max(saveCareCoordinationBodyEvidenceOneTwoBillingHomeMax),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "responsibility": zod.enum(['unverified', 'verified', 'declined']),
+  "externalConflict": zod.enum(['unknown', 'none', 'present']),
+  "source": zod.string().min(saveCareCoordinationBodyEvidenceOneTwoSourceMin).max(saveCareCoordinationBodyEvidenceOneTwoSourceMax)
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "status": zod.enum(['unknown', 'verified_qmb', 'verified_not_qmb']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(saveCareCoordinationBodyEvidenceTwoTwoSourceMin).max(saveCareCoordinationBodyEvidenceTwoTwoSourceMax)
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "userId": zod.string().min(1),
+  "kind": zod.enum(['primary_care', 'behavioral_manager', 'psychiatric_prescriber', 'g0323_professional']),
+  "status": zod.enum(['unverified', 'verified', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(saveCareCoordinationBodyEvidenceThreeTwoSourceMin).max(saveCareCoordinationBodyEvidenceThreeTwoSourceMax),
+  "scope": zod.string().min(saveCareCoordinationBodyEvidenceThreeTwoScopeMin).max(saveCareCoordinationBodyEvidenceThreeTwoScopeMax)
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationBodyEvidenceFourTwoBillingEntityMax),
+  "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "clinicalOwnerId": zod.string().min(1),
+  "backupOwnerId": zod.string().min(1),
+  "acknowledgementMinutes": zod.number().int().min(1).max(saveCareCoordinationBodyEvidenceFourTwoAcknowledgementMinutesMax),
+  "accessAndContinuity": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMin).max(saveCareCoordinationBodyEvidenceFourTwoAccessAndContinuityMax),
+  "comprehensiveManagement": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMin).max(saveCareCoordinationBodyEvidenceFourTwoComprehensiveManagementMax),
+  "transitionsAndCommunity": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMin).max(saveCareCoordinationBodyEvidenceFourTwoTransitionsAndCommunityMax),
+  "enhancedCommunication": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMin).max(saveCareCoordinationBodyEvidenceFourTwoEnhancedCommunicationMax),
+  "populationManagement": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMin).max(saveCareCoordinationBodyEvidenceFourTwoPopulationManagementMax),
+  "reportingPathway": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMin).max(saveCareCoordinationBodyEvidenceFourTwoReportingPathwayMax),
+  "safetyProtocol": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMin).max(saveCareCoordinationBodyEvidenceFourTwoSafetyProtocolMax),
+  "staffingEvidence": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMin).max(saveCareCoordinationBodyEvidenceFourTwoStaffingEvidenceMax),
+  "policySource": zod.string().min(saveCareCoordinationBodyEvidenceFourTwoPolicySourceMin).max(saveCareCoordinationBodyEvidenceFourTwoPolicySourceMax),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved'])
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "program": zod.enum(['BHI', 'APCM']),
+  "pathway": zod.enum(['general_bhi', 'cocm', 'apcm']),
+  "status": zod.enum(['active', 'paused', 'discharged']),
+  "startedOn": zod.coerce.date(),
+  "enrollmentId": zod.string().min(1),
+  "endedOn": zod.coerce.date().nullish(),
+  "practitionerId": zod.string().min(1),
+  "managerId": zod.string().min(1),
+  "consultantId": zod.string().nullish(),
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationBodyEvidenceFiveTwoBillingEntityMax),
+  "consentId": zod.string().min(1),
+  "carePlanId": zod.string().nullish(),
+  "initiatingVisitBasis": zod.enum(['unverified', 'qualifying_visit', 'visit_within_3_years', 'management_within_1_year']),
+  "initiatingVisitOn": zod.coerce.date().nullish(),
+  "initiatingVisitSource": zod.string().max(saveCareCoordinationBodyEvidenceFiveTwoInitiatingVisitSourceMax),
+  "previousEpisodeId": zod.string().nullish()
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "period": zod.string().regex(saveCareCoordinationBodyEvidenceSixTwoPeriodRegExp),
+  "practitionerId": zod.string().min(1),
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationBodyEvidenceSixTwoBillingEntityMax),
+  "primaryRoute": zod.enum(['none', 'standalone', 'apcm']),
+  "behavioralRoute": zod.enum(['none', 'standalone_general', 'standalone_cocm', 'g0323', 'apcm_general', 'apcm_cocm']),
+  "payer": zod.enum(['Traditional Medicare']),
+  "payerEvidence": zod.string().max(saveCareCoordinationBodyEvidenceSixTwoPayerEvidenceMax).default(saveCareCoordinationBodyEvidenceSixTwoPayerEvidenceDefault),
+  "tier": zod.enum(['unverified', 'zero_or_one', 'two_plus', 'qmb_two_plus']),
+  "qualifyingConditions": zod.number().int().min(saveCareCoordinationBodyEvidenceSixTwoQualifyingConditionsMin).max(saveCareCoordinationBodyEvidenceSixTwoQualifyingConditionsMax).nullish(),
+  "conditionEvidence": zod.string().max(saveCareCoordinationBodyEvidenceSixTwoConditionEvidenceMax),
+  "qmbVerificationId": zod.string().nullish(),
+  "attributionId": zod.string().nullish(),
+  "primaryPolicyId": zod.string().nullish(),
+  "behavioralPolicyId": zod.string().nullish(),
+  "reason": zod.string().min(saveCareCoordinationBodyEvidenceSixTwoReasonMin).max(saveCareCoordinationBodyEvidenceSixTwoReasonMax)
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "kind": zod.enum(['assessment', 'followup', 'caseload', 'recommendation', 'disposition', 'intervention', 'relapse', 'discharge', 'safety', 'handoff', 'monthly_needs']),
+  "occurredAt": zod.coerce.date(),
+  "nextReviewOn": zod.coerce.date().nullish(),
+  "responseId": zod.string().nullish(),
+  "relatedReviewId": zod.string().nullish(),
+  "outcome": zod.enum(['not_assessed', 'improving', 'not_improving', 'remission', 'relapse', 'accepted', 'declined', 'acknowledged', 'handed_off', 'resolved']),
+  "summary": zod.string().min(saveCareCoordinationBodyEvidenceSevenTwoSummaryMin).max(saveCareCoordinationBodyEvidenceSevenTwoSummaryMax),
+  "patientGoals": zod.string().max(saveCareCoordinationBodyEvidenceSevenTwoPatientGoalsMax),
+  "treatmentPlan": zod.string().max(saveCareCoordinationBodyEvidenceSevenTwoTreatmentPlanMax),
+  "nonresponseAction": zod.string().max(saveCareCoordinationBodyEvidenceSevenTwoNonresponseActionMax),
+  "sourceRecordIds": zod.array(zod.string()).max(saveCareCoordinationBodyEvidenceSevenTwoSourceRecordIdsMax),
+  "applicableNeeds": zod.record(zod.string(), zod.enum(['provided', 'not_indicated', 'missing'])),
+  "assignedToId": zod.string().nullish()
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "setting": zod.enum(['ed', 'hospital', 'snf', 'other']),
+  "dischargedOn": zod.coerce.date(),
+  "followupIndicated": zod.enum(['unknown', 'yes', 'no']),
+  "attemptedAt": zod.coerce.date().nullish(),
+  "completedAt": zod.coerce.date().nullish(),
+  "ownerId": zod.string().min(1),
+  "source": zod.string().min(saveCareCoordinationBodyEvidenceEightTwoSourceMin).max(saveCareCoordinationBodyEvidenceEightTwoSourceMax),
+  "provenance": zod.enum(['manual', 'import']),
+  "summary": zod.string().min(saveCareCoordinationBodyEvidenceEightTwoSummaryMin).max(saveCareCoordinationBodyEvidenceEightTwoSummaryMax)
+})),zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "kind": zod.enum(['specialty', 'community', 'preventive_gap', 'medication_reconciliation', 'continuity']),
+  "status": zod.enum(['open', 'acknowledged', 'completed', 'declined', 'cancelled']),
+  "ownerId": zod.string().min(1),
+  "dueOn": zod.coerce.date(),
+  "title": zod.string().min(saveCareCoordinationBodyEvidenceNineTwoTitleMin).max(saveCareCoordinationBodyEvidenceNineTwoTitleMax),
+  "summary": zod.string().min(saveCareCoordinationBodyEvidenceNineTwoSummaryMin).max(saveCareCoordinationBodyEvidenceNineTwoSummaryMax),
+  "outcomeEvidence": zod.string().max(saveCareCoordinationBodyEvidenceNineTwoOutcomeEvidenceMax),
+  "completedAt": zod.coerce.date().nullish()
+}))])
+})
+
+
+export const saveCareCoordinationResponseArrangementsItemOneTwoPeriodRegExp = new RegExp('^[0-9]{4}-(0[1-9]|1[0-2])$');
+
+export const saveCareCoordinationResponseArrangementsItemOneTwoBillingEntityMax = 120;
+
+export const saveCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceDefault = ``;
+export const saveCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceMax = 2000;
+
+export const saveCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMin = 0;
+export const saveCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMax = 100;
+
+export const saveCareCoordinationResponseArrangementsItemOneTwoConditionEvidenceMax = 4000;
+
+export const saveCareCoordinationResponseArrangementsItemOneTwoReasonMin = 10;
+export const saveCareCoordinationResponseArrangementsItemOneTwoReasonMax = 4000;
+
+
+
+export const saveCareCoordinationResponseAttributionsItemOneTwoBillingEntityMax = 120;
+
+export const saveCareCoordinationResponseAttributionsItemOneTwoBillingHomeMax = 180;
+
+export const saveCareCoordinationResponseAttributionsItemOneTwoSourceMin = 10;
+export const saveCareCoordinationResponseAttributionsItemOneTwoSourceMax = 4000;
+
+
+export const saveCareCoordinationResponseQmbEvidenceItemOneTwoSourceMin = 10;
+export const saveCareCoordinationResponseQmbEvidenceItemOneTwoSourceMax = 4000;
+
+
+
+export const saveCareCoordinationResponseQualificationsItemOneTwoSourceMin = 10;
+export const saveCareCoordinationResponseQualificationsItemOneTwoSourceMax = 4000;
+
+export const saveCareCoordinationResponseQualificationsItemOneTwoScopeMin = 10;
+export const saveCareCoordinationResponseQualificationsItemOneTwoScopeMax = 4000;
+
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax = 120;
+
+
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax = 1440;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax = 4000;
+
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin = 10;
+export const saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax = 4000;
+
+
+
+
+
+export const saveCareCoordinationResponseEpisodesItemOneTwoBillingEntityMax = 120;
+
+
+export const saveCareCoordinationResponseEpisodesItemOneTwoInitiatingVisitSourceMax = 4000;
+
+
+
+export const saveCareCoordinationResponseReviewsItemOneTwoSummaryMin = 10;
+export const saveCareCoordinationResponseReviewsItemOneTwoSummaryMax = 8000;
+
+export const saveCareCoordinationResponseReviewsItemOneTwoPatientGoalsMax = 4000;
+
+export const saveCareCoordinationResponseReviewsItemOneTwoTreatmentPlanMax = 4000;
+
+export const saveCareCoordinationResponseReviewsItemOneTwoNonresponseActionMax = 4000;
+
+export const saveCareCoordinationResponseReviewsItemOneTwoSourceRecordIdsMax = 100;
+
+
+
+
+export const saveCareCoordinationResponseTransitionsItemOneTwoSourceMin = 10;
+export const saveCareCoordinationResponseTransitionsItemOneTwoSourceMax = 4000;
+
+export const saveCareCoordinationResponseTransitionsItemOneTwoSummaryMin = 10;
+export const saveCareCoordinationResponseTransitionsItemOneTwoSummaryMax = 4000;
+
+
+
+
+export const saveCareCoordinationResponseReferralsItemOneTwoTitleMin = 3;
+export const saveCareCoordinationResponseReferralsItemOneTwoTitleMax = 180;
+
+export const saveCareCoordinationResponseReferralsItemOneTwoSummaryMin = 10;
+export const saveCareCoordinationResponseReferralsItemOneTwoSummaryMax = 4000;
+
+export const saveCareCoordinationResponseReferralsItemOneTwoOutcomeEvidenceMax = 4000;
+
+
+
+export const SaveCareCoordinationResponse = zod.object({
+  "patientId": zod.string(),
+  "period": zod.string(),
+  "localDay": zod.string(),
+  "warning": zod.string(),
+  "arrangements": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "period": zod.string().regex(saveCareCoordinationResponseArrangementsItemOneTwoPeriodRegExp),
+  "practitionerId": zod.string().min(1),
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationResponseArrangementsItemOneTwoBillingEntityMax),
+  "primaryRoute": zod.enum(['none', 'standalone', 'apcm']),
+  "behavioralRoute": zod.enum(['none', 'standalone_general', 'standalone_cocm', 'g0323', 'apcm_general', 'apcm_cocm']),
+  "payer": zod.enum(['Traditional Medicare']),
+  "payerEvidence": zod.string().max(saveCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceMax).default(saveCareCoordinationResponseArrangementsItemOneTwoPayerEvidenceDefault),
+  "tier": zod.enum(['unverified', 'zero_or_one', 'two_plus', 'qmb_two_plus']),
+  "qualifyingConditions": zod.number().int().min(saveCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMin).max(saveCareCoordinationResponseArrangementsItemOneTwoQualifyingConditionsMax).nullish(),
+  "conditionEvidence": zod.string().max(saveCareCoordinationResponseArrangementsItemOneTwoConditionEvidenceMax),
+  "qmbVerificationId": zod.string().nullish(),
+  "attributionId": zod.string().nullish(),
+  "primaryPolicyId": zod.string().nullish(),
+  "behavioralPolicyId": zod.string().nullish(),
+  "reason": zod.string().min(saveCareCoordinationResponseArrangementsItemOneTwoReasonMin).max(saveCareCoordinationResponseArrangementsItemOneTwoReasonMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "attributions": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "practitionerId": zod.string().min(1),
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationResponseAttributionsItemOneTwoBillingEntityMax),
+  "billingHome": zod.string().min(1).max(saveCareCoordinationResponseAttributionsItemOneTwoBillingHomeMax),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "responsibility": zod.enum(['unverified', 'verified', 'declined']),
+  "externalConflict": zod.enum(['unknown', 'none', 'present']),
+  "source": zod.string().min(saveCareCoordinationResponseAttributionsItemOneTwoSourceMin).max(saveCareCoordinationResponseAttributionsItemOneTwoSourceMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "qmbEvidence": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "status": zod.enum(['unknown', 'verified_qmb', 'verified_not_qmb']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(saveCareCoordinationResponseQmbEvidenceItemOneTwoSourceMin).max(saveCareCoordinationResponseQmbEvidenceItemOneTwoSourceMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).and(zod.object({
+  "verifiedAt": zod.coerce.date().nullish()
+}))),
+  "qualifications": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "userId": zod.string().min(1),
+  "kind": zod.enum(['primary_care', 'behavioral_manager', 'psychiatric_prescriber', 'g0323_professional']),
+  "status": zod.enum(['unverified', 'verified', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "source": zod.string().min(saveCareCoordinationResponseQualificationsItemOneTwoSourceMin).max(saveCareCoordinationResponseQualificationsItemOneTwoSourceMax),
+  "scope": zod.string().min(saveCareCoordinationResponseQualificationsItemOneTwoScopeMin).max(saveCareCoordinationResponseQualificationsItemOneTwoScopeMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "capabilities": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationResponseCapabilitiesItemOneTwoBillingEntityMax),
+  "status": zod.enum(['draft', 'reviewed', 'withdrawn']),
+  "effectiveFrom": zod.coerce.date(),
+  "effectiveUntil": zod.coerce.date(),
+  "clinicalOwnerId": zod.string().min(1),
+  "backupOwnerId": zod.string().min(1),
+  "acknowledgementMinutes": zod.number().int().min(1).max(saveCareCoordinationResponseCapabilitiesItemOneTwoAcknowledgementMinutesMax),
+  "accessAndContinuity": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoAccessAndContinuityMax),
+  "comprehensiveManagement": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoComprehensiveManagementMax),
+  "transitionsAndCommunity": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoTransitionsAndCommunityMax),
+  "enhancedCommunication": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoEnhancedCommunicationMax),
+  "populationManagement": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoPopulationManagementMax),
+  "reportingPathway": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoReportingPathwayMax),
+  "safetyProtocol": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoSafetyProtocolMax),
+  "staffingEvidence": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoStaffingEvidenceMax),
+  "policySource": zod.string().min(saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMin).max(saveCareCoordinationResponseCapabilitiesItemOneTwoPolicySourceMax),
+  "policyApproval": zod.enum(['pending', 'synthetic_only', 'approved'])
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "episodes": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "program": zod.enum(['BHI', 'APCM']),
+  "pathway": zod.enum(['general_bhi', 'cocm', 'apcm']),
+  "status": zod.enum(['active', 'paused', 'discharged']),
+  "startedOn": zod.coerce.date(),
+  "enrollmentId": zod.string().min(1),
+  "endedOn": zod.coerce.date().nullish(),
+  "practitionerId": zod.string().min(1),
+  "managerId": zod.string().min(1),
+  "consultantId": zod.string().nullish(),
+  "billingEntity": zod.string().min(1).max(saveCareCoordinationResponseEpisodesItemOneTwoBillingEntityMax),
+  "consentId": zod.string().min(1),
+  "carePlanId": zod.string().nullish(),
+  "initiatingVisitBasis": zod.enum(['unverified', 'qualifying_visit', 'visit_within_3_years', 'management_within_1_year']),
+  "initiatingVisitOn": zod.coerce.date().nullish(),
+  "initiatingVisitSource": zod.string().max(saveCareCoordinationResponseEpisodesItemOneTwoInitiatingVisitSourceMax),
+  "previousEpisodeId": zod.string().nullish()
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "reviews": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "kind": zod.enum(['assessment', 'followup', 'caseload', 'recommendation', 'disposition', 'intervention', 'relapse', 'discharge', 'safety', 'handoff', 'monthly_needs']),
+  "occurredAt": zod.coerce.date(),
+  "nextReviewOn": zod.coerce.date().nullish(),
+  "responseId": zod.string().nullish(),
+  "relatedReviewId": zod.string().nullish(),
+  "outcome": zod.enum(['not_assessed', 'improving', 'not_improving', 'remission', 'relapse', 'accepted', 'declined', 'acknowledged', 'handed_off', 'resolved']),
+  "summary": zod.string().min(saveCareCoordinationResponseReviewsItemOneTwoSummaryMin).max(saveCareCoordinationResponseReviewsItemOneTwoSummaryMax),
+  "patientGoals": zod.string().max(saveCareCoordinationResponseReviewsItemOneTwoPatientGoalsMax),
+  "treatmentPlan": zod.string().max(saveCareCoordinationResponseReviewsItemOneTwoTreatmentPlanMax),
+  "nonresponseAction": zod.string().max(saveCareCoordinationResponseReviewsItemOneTwoNonresponseActionMax),
+  "sourceRecordIds": zod.array(zod.string()).max(saveCareCoordinationResponseReviewsItemOneTwoSourceRecordIdsMax),
+  "applicableNeeds": zod.record(zod.string(), zod.enum(['provided', 'not_indicated', 'missing'])),
+  "assignedToId": zod.string().nullish()
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).and(zod.object({
+  "acknowledgementDueAt": zod.string().nullish()
+}))),
+  "transitions": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "setting": zod.enum(['ed', 'hospital', 'snf', 'other']),
+  "dischargedOn": zod.coerce.date(),
+  "followupIndicated": zod.enum(['unknown', 'yes', 'no']),
+  "attemptedAt": zod.coerce.date().nullish(),
+  "completedAt": zod.coerce.date().nullish(),
+  "ownerId": zod.string().min(1),
+  "source": zod.string().min(saveCareCoordinationResponseTransitionsItemOneTwoSourceMin).max(saveCareCoordinationResponseTransitionsItemOneTwoSourceMax),
+  "provenance": zod.enum(['manual', 'import']),
+  "summary": zod.string().min(saveCareCoordinationResponseTransitionsItemOneTwoSummaryMin).max(saveCareCoordinationResponseTransitionsItemOneTwoSummaryMax)
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).and(zod.object({
+  "dueOn": zod.coerce.date()
+}))),
+  "referrals": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "expectedVersion": zod.number().int().min(1).optional()
+}).and(zod.object({
+  "episodeId": zod.string().min(1),
+  "kind": zod.enum(['specialty', 'community', 'preventive_gap', 'medication_reconciliation', 'continuity']),
+  "status": zod.enum(['open', 'acknowledged', 'completed', 'declined', 'cancelled']),
+  "ownerId": zod.string().min(1),
+  "dueOn": zod.coerce.date(),
+  "title": zod.string().min(saveCareCoordinationResponseReferralsItemOneTwoTitleMin).max(saveCareCoordinationResponseReferralsItemOneTwoTitleMax),
+  "summary": zod.string().min(saveCareCoordinationResponseReferralsItemOneTwoSummaryMin).max(saveCareCoordinationResponseReferralsItemOneTwoSummaryMax),
+  "outcomeEvidence": zod.string().max(saveCareCoordinationResponseReferralsItemOneTwoOutcomeEvidenceMax),
+  "completedAt": zod.coerce.date().nullish()
+})).and(zod.object({
+  "id": zod.string(),
+  "version": zod.number().int(),
+  "createdBy": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "readiness": zod.array(zod.object({
+  "cpt": zod.string(),
+  "route": zod.string(),
+  "met": zod.boolean(),
+  "blockers": zod.array(zod.string()),
+  "sourceIds": zod.array(zod.string()),
+  "arrangementId": zod.string()
+})),
+  "policies": zod.array(zod.object({
+  "id": zod.string(),
+  "program": zod.string(),
+  "version": zod.string(),
+  "status": zod.string(),
+  "effectiveFrom": zod.string()
+})),
+  "staff": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "credential": zod.string()
+}))
+})
+
+
 export const startEmergencyAccessBodyMrnMin = 2;
 export const startEmergencyAccessBodyMrnMax = 100;
 
@@ -818,7 +1789,7 @@ export const GetPatientBillingPreviewResponse = zod.object({
   "date": zod.string().nullable(),
   "value": zod.number().nullable(),
   "unit": zod.string(),
-  "disposition": zod.enum(['counted', 'excluded']),
+  "disposition": zod.enum(['counted', 'excluded', 'referenced']),
   "reason": zod.string(),
   "available": zod.boolean()
 })),
@@ -1183,7 +2154,7 @@ export const UpdateWorkspacePreferencesResponse = zod.object({
 export const ListProgramPoliciesResponse = zod.object({
   "items": zod.array(zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1212,7 +2183,7 @@ export const ListProgramPoliciesResponse = zod.object({
 
 export const CreateProgramPolicyBody = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1222,7 +2193,7 @@ export const CreateProgramPolicyBody = zod.object({
 
 export const CreateProgramPolicyResponse = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1248,7 +2219,7 @@ export const CreateProgramPolicyResponse = zod.object({
 
 export const ValidateProgramPolicyBody = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1277,7 +2248,7 @@ export const GetProgramPolicyParams = zod.object({
 
 export const GetProgramPolicyResponse = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1307,7 +2278,7 @@ export const UpdateProgramPolicyParams = zod.object({
 
 export const UpdateProgramPolicyBody = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1317,7 +2288,7 @@ export const UpdateProgramPolicyBody = zod.object({
 
 export const UpdateProgramPolicyResponse = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1358,7 +2329,7 @@ export const ReviewProgramPolicyBody = zod.object({
 
 export const ReviewProgramPolicyResponse = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1396,7 +2367,7 @@ export const PublishProgramPolicyBody = zod.object({
 
 export const PublishProgramPolicyResponse = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1434,7 +2405,7 @@ export const RetireProgramPolicyBody = zod.object({
 
 export const RetireProgramPolicyResponse = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -1469,7 +2440,7 @@ export const CloneProgramPolicyBody = zod.object({
 
 export const CloneProgramPolicyResponse = zod.object({
   "kind": zod.enum(['rulepack', 'payer_override', 'careplan_template', 'note_template']),
-  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI']),
+  "program": zod.enum(['RPM', 'RTM', 'CCM', 'PCM', 'BHI', 'APCM']),
   "version": zod.string(),
   "payer": zod.string().optional(),
   "effectiveFrom": zod.string(),
@@ -2797,7 +3768,7 @@ export const UpdateRecordResponse = zod.object({
 
 
 export const PerformActionBody = zod.object({
-  "action": zod.enum(['enroll', 'pauseEnrollment', 'resumeEnrollment', 'discharge', 'signPlan', 'reviewPlan', 'signNote', 'discardDraft', 'restoreDraft', 'acknowledge', 'resolve', 'dismiss', 'commitTime', 'voidTime', 'startTimer', 'stopTimer', 'discardTimer', 'completeTask', 'submitCheckin', 'acknowledgeEducation', 'recordAdherence', 'updatePreferences', 'disconnectDevice', 'simulateReading', 'calculateBilling', 'closePeriod', 'reopenPeriod', 'approveLine', 'bulkApproveLines', 'rejectLine', 'draftSummary', 'acceptDraft', 'rejectDraft', 'syncEhr', 'testIntegration', 'createVideo', 'importConfiguration', 'importPatients', 'evaluateRules', 'testRule', 'generateTasks', 'revokeConsent', 'draftNote', 'draftMessage', 'prioritizeQueue', 'suggestTime']),
+  "action": zod.enum(['enroll', 'captureServiceConsent', 'pauseEnrollment', 'resumeEnrollment', 'discharge', 'signPlan', 'reviewPlan', 'signNote', 'discardDraft', 'restoreDraft', 'acknowledge', 'resolve', 'dismiss', 'commitTime', 'voidTime', 'startTimer', 'stopTimer', 'discardTimer', 'completeTask', 'submitCheckin', 'acknowledgeEducation', 'recordAdherence', 'updatePreferences', 'disconnectDevice', 'simulateReading', 'calculateBilling', 'closePeriod', 'reopenPeriod', 'approveLine', 'bulkApproveLines', 'rejectLine', 'draftSummary', 'acceptDraft', 'rejectDraft', 'syncEhr', 'testIntegration', 'createVideo', 'importConfiguration', 'importPatients', 'evaluateRules', 'testRule', 'generateTasks', 'revokeConsent', 'draftNote', 'draftMessage', 'prioritizeQueue', 'suggestTime']),
   "id": zod.string().optional(),
   "patientId": zod.string().optional(),
   "program": zod.string().optional(),

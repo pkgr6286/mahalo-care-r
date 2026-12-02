@@ -6,6 +6,7 @@ import {authorize} from "./access";
 import type {Actor, Store} from "./store";
 import {buildPracticeReports, type ReportFilters} from "./practice-report-data";
 import {AppError} from "./errors";
+import {loadServiceContexts} from "./care-coordination";
 
 export async function practiceReports(s:Store,actor:Actor,filters:ReportFilters) {
   authorize(actor,"clinical.read");
@@ -23,6 +24,7 @@ export async function practiceReports(s:Store,actor:Actor,filters:ReportFilters)
     patients:ps.filter(p=>!ep.has(p.id)),
     records:rs.filter(r=>!er.has(r.id)&&(!r.patientId||!ep.has(r.patientId))&&
       !(r.kind==="staff"&&eu.has(String(r.metadata.userId??"")))),
-    policies,timeZone:typeof configuration.timezone==="string"?configuration.timezone:"America/New_York",
+    policies,serviceContexts:await loadServiceContexts(s,ps.filter(p=>!ep.has(p.id)),rs.filter(r=>!er.has(r.id)),policies),
+    timeZone:typeof configuration.timezone==="string"?configuration.timezone:"America/New_York",
   },actor,filters);
 }

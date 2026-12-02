@@ -196,13 +196,14 @@ export function mBool(r: CareRecord | undefined, k: string) {
   return v === true || v === "true";
 }
 
-export const PROGRAMS = ["RPM", "RTM", "CCM", "PCM", "BHI"] as const;
+export const PROGRAMS = ["RPM", "RTM", "CCM", "PCM", "BHI", "APCM"] as const;
 export const PROGRAM_NAMES: Record<string, string> = {
   RPM: "Remote Physiologic Monitoring",
   RTM: "Remote Therapeutic Monitoring",
   CCM: "Chronic Care Management",
   PCM: "Principal Care Management",
   BHI: "Behavioral Health Integration",
+  APCM: "Advanced Primary Care Management",
 };
 
 export function initials(name: string) {

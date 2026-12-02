@@ -24,6 +24,7 @@ import { DraftReviewDialog } from "@/components/ai/draft-review-dialog";
 import { PatientAttachments } from "@/components/attachments/patient-attachments";
 import { CarePlansSection } from "@/components/careplan-editor";
 import { EhrTab } from "@/components/ehr-context";
+import { CareCoordinationTab } from "@/components/care-coordination/care-coordination-tab";
 import {EnrollmentPolicySummary,useEnrollmentPolicy} from "@/components/enrollment-policy";
 import {policyTitle} from "@/lib/policy";
 import {NoteEditor} from "@/components/note-editor";
@@ -33,7 +34,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { displayMinutes } from "@/lib/time-display";
 
-type Tab = "overview" | "profile" | "timeline" | "readings" | "careplans" | "enrollment" | "notes" | "time" | "messages" | "work" | "ehr" | "files";
+type Tab = "overview" | "profile" | "timeline" | "readings" | "careplans" | "enrollment" | "notes" | "time" | "messages" | "work" | "ehr" | "files" | "coordination";
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -65,6 +66,7 @@ export default function PatientDetailPage() {
           { id: "readings", label: "Readings", count: by("observations").length },
           { id: "careplans", label: "Care plans", count: by("careplans").length },
           { id: "enrollment", label: "Enrollment & consent" },
+          { id: "coordination", label: "Care coordination" },
           { id: "notes", label: "Notes", count: by("notes").length },
           { id: "time", label: "Time", count: by("time").length },
           { id: "messages", label: "Messages & EHR", count: by("messages").length },
@@ -79,6 +81,7 @@ export default function PatientDetailPage() {
         {tab === "work" && <WorkTab p={p} ex={by("exceptions")} tasks={by("tasks")} />}
         {tab === "readings" && <ReadingsTab p={p} obs={by("observations")} devices={by("devices")} responses={by("responses")} />}
         {tab === "careplans" && <CarePlansTab p={p} plans={by("careplans")} />}
+        {tab === "coordination" && <CareCoordinationTab key={p.id} p={p} records={records} />}
         {tab === "enrollment" && <EnrollmentTab p={p} enrollments={by("enrollments")} consents={by("consents")} />}
         {tab === "notes" && <NotesTab p={p} notes={by("notes")} drafts={by("drafts")} />}
         {tab === "time" && <TimeTab p={p} time={by("time")} />}
@@ -108,7 +111,7 @@ function PatientHeader({ p, records }: { p: Patient; records: CareRecord[] }) {
     if (prog.isLoading) return { minutes: "…", device: "…" };
     if (prog.isError || !prog.data) return { minutes: "Unavailable", device: "Unavailable" };
     const items = prog.data;
-    const minutes = items.length ? items.map((x) => `${x.program} ${Number(x.minutes.toFixed(1))}/${x.minuteTarget}`).join(" · ") : "Not enrolled";
+    const minutes = items.length ? items.map((x) => x.program==="APCM"?"APCM service-based":x.program==="BHI"?"BHI monthly evidence":`${x.program} ${Number(x.minutes.toFixed(1))}/${x.minuteTarget} min`).join(" · ") : "Not enrolled";
     const dev = items.filter((x) => x.deviceDayTarget > 0);
     const device = dev.length ? dev.map((x) => `${x.program} ${x.deviceDays}/${x.deviceDayTarget}`).join(" · ") : "Not monitored";
     return { minutes, device };
@@ -154,7 +157,7 @@ function PatientHeader({ p, records }: { p: Patient; records: CareRecord[] }) {
       )}
       <div className="grid grid-cols-2 border-t border-border sm:grid-cols-4">
         {[
-          { l: "Eligible care minutes", v: progressText.minutes },
+          { l: "Care evidence", v: progressText.minutes },
           { l: "Device days", v: progressText.device },
           { l: "Reading adherence", v: `${p.adherence}%` },
           { l: "Last contact", v: p.lastContact ? fmtRel(p.lastContact) : "No contact recorded" },

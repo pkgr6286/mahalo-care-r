@@ -1,4 +1,5 @@
 import { CareplanTemplateSchema, NoteTemplateSchema } from "./program-policy-schema";
+import { serviceTemplateStarters } from "./service-templates";
 
 type Program = "RTM" | "RPM" | "CCM" | "PCM" | "BHI";
 
@@ -116,4 +117,4 @@ const notes = (["RTM", "RPM", "CCM", "PCM", "BHI"] as const).flatMap(program =>
   })),
 );
 
-export const clinicalStarters = [...plans, ...notes];
+export const clinicalStarters = [...plans, ...notes, ...serviceTemplateStarters];

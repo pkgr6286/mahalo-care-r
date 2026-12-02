@@ -24,6 +24,7 @@ export async function renderClinicalPdf({record,patient,supporting=[],sourceHash
   if(origin==="unretained_preview") pdf.moveDown(0.5).font("MahaloSans").fontSize(10).fillColor("#9B491B").text("UNRETAINED DRAFT / PROVISIONAL PREVIEW");
   if(origin==="readable_presentation")pdf.moveDown(.5).font("MahaloSans").fontSize(8).fillColor("#6F6560").text("Readable presentation of a previously retained source. This file was generated on the capture date below; the earlier captured bytes remain in version history.");
   if(patient) pdf.moveDown(0.7).font("MahaloSans").fontSize(10).text(`${patient.firstName} ${patient.lastName}  |  ${patient.mrn}  |  DOB ${patient.dob}`).text(`${patient.location}  |  ${record.program??"General"}`);
+  if(record.kind==="notes"&&typeof record.metadata.serviceOn==="string")pdf.moveDown(.5).font("MahaloSans").fontSize(9).text(`Actual service date (patient local): ${record.metadata.serviceOn}`);
   pdf.moveDown(1.2).font("MahaloSans").fontSize(10.5).fillColor("#323237").text(record.description||"No narrative recorded.",{lineGap:4});
   const hidden=new Set(["sourceTimeIds","sourceObservationIds","sourceSupplyIds","sourceInteractionIds","sourceResponseIds","sourceEnrollmentIds","sourcePlanIds","sourceConsentIds","sourceDeviceIds","policySnapshot","sourceIds","sectionValues","templateSections","fingerprint"]);
   if(record.kind==="security_reports")renderSecurityReportPdf(pdf,record.metadata.securityReport);

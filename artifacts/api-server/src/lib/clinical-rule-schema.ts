@@ -17,13 +17,15 @@ const schema=z.object({
   instrument_key:z.string().min(1).max(100).optional(),band_in:z.array(z.string().min(1).max(100)).min(1).max(20).optional(),
   change_from_prior_gte:z.number().positive().max(10000).optional(),change_direction:z.enum(["increase","decrease"]).default("increase"),compare_to:z.enum(["prior","baseline"]).default("prior"),
   item_flag:z.object({index:z.number().int().min(1).max(100),op:op.default("gt"),value:z.number().finite()}).strict().optional(),
-  program_key:z.enum(["RPM","RTM","CCM","PCM","BHI"]).optional(),code:z.string().regex(/^[A-Z0-9]{5}$/).optional(),
+  program_key:z.enum(["RPM","RTM","CCM","PCM","BHI","APCM"]).optional(),code:z.string().regex(/^[A-Z0-9]{5}$/).optional(),
   days_left_lte:z.number().int().min(0).max(365).default(7),shortfall_gte:z.number().min(0).max(366).default(1),minutes_short_gte:z.number().min(0).max(10000).default(1),
   owner_role:z.enum(clinicalRoles).optional(),escalate_after_hours:z.number().positive().max(8760).optional(),deduplication_window_minutes:z.number().int().min(1).max(525600).default(1440),
   notify:z.object({channels:z.array(z.enum(["in_app","push","sms","email"])).max(4).default(["in_app"]),quiet_period_minutes:z.number().int().min(0).max(10080).default(60),on_call_role:z.enum(clinicalRoles).optional(),critical_bypass_quiet:z.boolean().default(true)}).strict().default({}),
   provisional:z.literal(true).default(true),sourceRef:z.string().max(2000).optional(),reviewRequired:z.boolean().optional(),verified:z.boolean().optional(),
 }).strict().superRefine((r,ctx)=>{
   const issue=(message:string,path:string[])=>ctx.addIssue({code:"custom",message,path});
+  if(r.program_key==="APCM"&&["time_budget","device_days_at_risk"].includes(r.kind))
+    issue("APCM is not based on minutes or device days; use the monthly service evidence workflow",["program_key"]);
   const validateComparison=(c:{op:string;value?:number;low?:number;high?:number},path:string[])=>{
     if(c.op==="outside"&&(c.low===undefined||c.high===undefined||c.low>=c.high)) issue("Outside comparisons require low < high",path);
     else if(c.op!=="outside"&&c.value===undefined) issue("A numeric comparison value is required",path);

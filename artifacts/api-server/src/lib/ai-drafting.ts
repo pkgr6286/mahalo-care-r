@@ -8,6 +8,8 @@ import type { Action } from "./actions";
 import {buildNumericEvidence,assessNumericText} from "./ai-quality";
 import { getOpenAIClient } from "./openai-client";
 import { AI_PROGRAMS, buildAiContext } from "./ai-context";
+import {loadServiceContext} from "./care-coordination";
+import {serviceAiRecords} from "./service-ai-context";
 import { AI_ACTION_LABELS, clinicalDraftResponseSchema, clinicalInstructions, presentClinicalDraft } from "./ai-presentation";
 
 const limiter=pLimit(2), lastRequest=new Map<string,number>();
@@ -25,7 +27,9 @@ export async function generateLiveDraft(actor:Actor,a:Action) {
   if(Date.now()-(lastRequest.get(actor.id)||0)<10000) throw new AppError(429,"Wait ten seconds between live AI requests");
   lastRequest.set(actor.id,Date.now());
   const patient=await getPatientRow(db,a.patientId), records=(await allRecords(db)).filter(r=>r.patientId===patient.id);
-  const selected=buildAiContext(records,a.program??undefined,daysResult.data);
+   const serviceSources=!a.program||["BHI","APCM"].includes(a.program)
+     ?serviceAiRecords(await loadServiceContext(db,patient)):[];
+   const selected=buildAiContext([...records,...serviceSources],a.program??undefined,daysResult.data,new Date(),patient.timezone);
   const {sources}=selected;
   if(!sources.length) throw new AppError(422,"No relevant chart evidence is available for this program and review window. Choose another window or document care first.");
   const references=[
@@ -42,6 +46,7 @@ export async function generateLiveDraft(actor:Actor,a:Action) {
     chartFactSources:{conditions:"patient:condition_list",medications:"patient:medication_list"},
     coverage:selected.coverage,pathway:selected.pathway,sourceRecords:selected.timeline,
     measurementGroups:selected.measurementGroups,
+     serviceCaveats:selected.serviceCaveats,
     numericFacts:numericEvidence.facts,
   };
   const instructions=clinicalInstructions(a.action);

@@ -30,6 +30,8 @@ import {acknowledgeEducation} from "./education";
 import {importConfiguration} from "./configuration";
 import {instrumentContentHash,instrumentAvailable} from "./content-review";
 import {enrollmentTransitionErrors} from "./enrollment-lifecycle";
+import {routeBehavioralSafety,captureServiceConsent} from "./care-coordination";
+import {syncServiceEpisodeLifecycle} from "./service-workflows";
 
 export type Action = {
   action: string; id?: string; patientId?: string; program?: string;
@@ -59,6 +61,7 @@ export async function performAction(actor:Actor,a:Action) {
     if(record.record?.kind==="time")await resolveTimeReminder(s,actor,record.record);
     await captureWorkflowDocuments(s,actor,a.action,record);
     const patientId=a.patientId??record.record?.patientId;
+    if(patientId) await syncServiceEpisodeLifecycle(s,actor,patientId,a.action);
     if(patientId&&!["testRule","evaluateRules"].includes(a.action)) await enqueueJob(s,"patient_rules",`event:${record.record?.id??patientId}:${a.action}:${Date.now()}`,{patientId});
     const message=a.action==="generateTasks"?(record.records?.length?`${record.records.length} scheduled tasks created`:"No new tasks due. Existing tasks are kept; patient tasks come from scheduled items in signed care plans."):(messages[a.action]||"Action completed");
     return {success:true,message,...record};
@@ -127,6 +130,7 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
     return {record:await addRecord(s,"drafts",{title:`${a.action} · simulated draft`,patientId:p.id,program:a.program,status:"pending",description:descriptions[a.action],metadata:{capability:a.action,provider:"deterministic_demo",reviewRequired:true,promptVersion:"demo.2",sourceIds:sources.map(row=>row.id),numericEvidence,numericCheck:assessNumericText(descriptions[a.action],numericEvidence),reviewWarnings:["Deterministic synthetic example; verify all content before use. Source quantity checks are not clinical validation."]}},actor)};
   }
   if(a.action==="enroll") return {record:await enroll(s,actor,a,payload)};
+  if(a.action==="captureServiceConsent") return {record:await captureServiceConsent(s,actor,a.patientId,a.program,payload)};
   if(a.action==="simulateReading") {
     return {record:await ingestReading(s,{
       patientId:a.patientId,program:a.program||"RPM",title:"Blood pressure",
@@ -140,7 +144,8 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
     const rs=await allRecords(s);
     if(rs.some(r=>r.kind==="time" && r.status==="running" && r.metadata.userId===actor.id)) throw new AppError(409,"You already have a running timer");
     if(!rs.some(r=>r.kind==="enrollments" && r.patientId===a.patientId && r.program===a.program && r.status==="active")) fail("An active enrollment is required");
-    return {record:await addRecord(s,"time",{title:"Care activity",patientId:a.patientId,program:a.program,status:"running",unit:"min",metadata:{startedAt:now(),activity:String(payload.activity||"review_data"),source:"timer",userId:actor.id,credential:actor.credential}},actor)};
+    return {record:await addRecord(s,"time",{title:"Care activity",patientId:a.patientId,program:a.program,status:"running",unit:"min",metadata:{startedAt:now(),activity:String(payload.activity||"review_data"),source:"timer",userId:actor.id,credential:actor.credential,
+      enrollmentId:rs.find(r=>r.kind==="enrollments"&&r.patientId===a.patientId&&r.program===a.program&&r.status==="active")!.id}},actor)};
   }
   if(a.action==="commitTime" && !a.id) return {record:await commitTime(s,actor,a,payload)};
   if(a.action==="submitCheckin") return {record:await submitCheckin(s,actor,a,payload)};
@@ -215,7 +220,7 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
     case "discharge": {
       assertKind(r,"enrollments");const why=reason(a);
       for(const plan of await allRecords(s,"careplans")) if(plan.patientId===r.patientId && plan.program===r.program && plan.status==="active") await patchRecord(s,plan,{status:"closed",metadata:{...plan.metadata,closedReason:why,closedAt:now()}},actor,"close");
-      for(const task of await allRecords(s,"tasks")) if(task.patientId===r.patientId&&task.program===r.program&&task.status==="pending") await patchRecord(s,task,{status:"cancelled",metadata:{...task.metadata,closedReason:why}},actor,"cancel");
+      for(const task of await allRecords(s,"tasks")) if(task.patientId===r.patientId&&task.program===r.program&&task.status==="pending"&&task.metadata.audience!=="staff") await patchRecord(s,task,{status:"cancelled",metadata:{...task.metadata,closedReason:why}},actor,"cancel");
       return {record:await patchRecord(s,r,{status:"discharged",metadata:{...r.metadata,reason:why,endedAt:now()}},actor,"discharge")};
     }
     case "signPlan":
@@ -288,6 +293,7 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
       return {record:disconnected};
     case "completeTask": {
       assertKind(r,"tasks");
+      if(r.metadata.serviceEpisodeId)throw new AppError(409,"Record the actual clinical outcome in Care coordination; the linked queue item will follow.");
       if(r.metadata.source==="uncommitted_time")throw new AppError(409,"Commit or discard the linked time entry to resolve this reminder");
       if(actor.role==="patient"&&r.metadata.audience==="staff") throw new AppError(403,"This task belongs to the care team");
       if(actor.role==="patient") await activeMonitoringProgram(s,r.patientId!,r.program);
@@ -336,7 +342,7 @@ async function dispatch(s:Store,actor:Actor,a:Action,payload:Record<string,unkno
 
 async function enroll(s:Store,actor:Actor,a:Action,payload:Record<string,unknown>) {
   const p=await getPatientRow(s,a.patientId), program=a.program?.toUpperCase();
-  if(!program || !["RPM","RTM","CCM","PCM","BHI"].includes(program)) fail("Select a valid program");
+  if(!program || !["RPM","RTM","CCM","PCM","BHI","APCM"].includes(program)) fail("Select a valid program");
   if(payload.consent!==true) fail("Program consent must be captured before activation");
   if(program==="CCM" && p.conditions.length<2) fail("CCM requires at least two documented chronic conditions");
   if(program==="PCM" && !p.conditions.length) fail("PCM requires a qualifying condition");
@@ -348,7 +354,7 @@ async function enroll(s:Store,actor:Actor,a:Action,payload:Record<string,unknown
   const catalog=await policyCatalog(s),selected=selectRulepack(catalog,program,undefined,p.payer);
   if(payload.rulepackId!==undefined&&payload.rulepackId!==selected.id) throw new AppError(409,"The program policy changed. Refresh and review its current consent before enrolling.");
   if(p.conditions.length<selected.body.eligibility.min_chronic_conditions) fail("Document the qualifying conditions required by this program policy");
-  if(active.some(r=>selected.body.time_rules.exclusive_with_programs.includes(r.program as "RPM"|"RTM"|"CCM"|"PCM"|"BHI"))) throw new AppError(409,"This program policy prohibits the current concurrent enrollment");
+  if(active.some(r=>selected.body.time_rules.exclusive_with_programs.includes(r.program as "RPM"|"RTM"|"CCM"|"PCM"|"BHI"|"APCM"))) throw new AppError(409,"This program policy prohibits the current concurrent enrollment");
   if(payload.initiatingVisitAt!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(String(payload.initiatingVisitAt))||!Number.isFinite(Date.parse(String(payload.initiatingVisitAt)))||new Date(String(payload.initiatingVisitAt)).toISOString().slice(0,10)!==payload.initiatingVisitAt||Date.parse(String(payload.initiatingVisitAt))>Date.now())) fail("Document a valid past initiating-visit date");
   if(payload.conditionDurationMonths!==undefined&&(!Number.isInteger(payload.conditionDurationMonths)||Number(payload.conditionDurationMonths)<1)) fail("Condition duration must be a positive whole number of months");
   if(selected.body.eligibility.condition_min_duration_months!==null&&Number(payload.conditionDurationMonths??-1)<selected.body.eligibility.condition_min_duration_months) fail("The qualifying condition duration is shorter than this policy requires");
@@ -384,7 +390,8 @@ async function commitTime(s:Store,actor:Actor,a:Action,payload:Record<string,unk
   await validateTime(s,actor,start,end);
   if((Date.parse(end)-Date.parse(start))/60000>30&&!a.reason?.trim()) fail("A reason is required for manual entries over 30 minutes");
   if(rs.some(r=>r.kind==="billing" && r.metadata.period===localDay(start,patient.timezone).slice(0,7) && r.metadata.closed===true)) throw new AppError(409,"This period is closed");
-  return addRecord(s,"time",{title:String(payload.activity||"Care coordination"),patientId:a.patientId,program:a.program,status:"committed",date:start,value:(Date.parse(end)-Date.parse(start))/60000,unit:"min",metadata:{startedAt:start,endedAt:end,activity:String(payload.activity||"care_coordination"),source:"manual",userId:actor.id,credential:actor.credential,reason:a.reason||null}},actor);
+  return addRecord(s,"time",{title:String(payload.activity||"Care coordination"),patientId:a.patientId,program:a.program,status:"committed",date:start,value:(Date.parse(end)-Date.parse(start))/60000,unit:"min",metadata:{startedAt:start,endedAt:end,activity:String(payload.activity||"care_coordination"),source:"manual",userId:actor.id,credential:actor.credential,reason:a.reason||null,
+    enrollmentId:rs.find(r=>r.kind==="enrollments"&&r.patientId===a.patientId&&r.program===a.program&&r.status==="active")!.id}},actor);
 }
 async function activeMonitoringProgram(s:Store,patientId:string,requested?:string|null) {
   const enrollment=(await allRecords(s,"enrollments")).find(r=>r.patientId===patientId&&r.status==="active"&&(!requested||r.program===requested));
@@ -394,6 +401,7 @@ async function activeMonitoringProgram(s:Store,patientId:string,requested?:strin
 async function submitCheckin(s:Store,actor:Actor,a:Action,payload:Record<string,unknown>) {
   await getPatientRow(s,a.patientId);
   const program=await activeMonitoringProgram(s,a.patientId!,a.program);
+  const enrollment=(await allRecords(s,"enrollments")).find(r=>r.patientId===a.patientId&&r.program===program&&r.status==="active");
   const instrument=String(payload.instrument||"pain_nrs");
   const candidates=(await allRecords(s,"instruments")).filter(r=>r.status==="active"&&r.metadata.key===instrument&&(!r.patientId||r.patientId===a.patientId));
   const configured=payload.instrumentId?candidates.find(r=>r.id===payload.instrumentId):candidates.length===1?candidates[0]:undefined;
@@ -403,12 +411,14 @@ async function submitCheckin(s:Store,actor:Actor,a:Action,payload:Record<string,
   const result=scoreInstrument(instrument,configured.metadata,payload.answers),{answers:numeric,score}=result;
   const response=await addRecord(s,"responses",{
     title:`${configured.title} response`,patientId:a.patientId,program,status:"completed",value:score,unit:"score",
-    metadata:{instrument,instrumentId:configured.id,instrumentVersion:configured.metadata.contentVersion??"1",instrumentContentHash:instrumentContentHash(configured),
+    metadata:{enrollmentId:enrollment?.id??null,serviceEpisodeId:enrollment?.metadata.serviceEpisodeId??null,
+      instrument,instrumentId:configured.id,instrumentVersion:configured.metadata.contentVersion??"1",instrumentContentHash:instrumentContentHash(configured),
       instrumentSnapshot:{title:configured.title,key:instrument,questions:configured.metadata.questions??[],instructions:configured.metadata.instructions??"",answerLabels:configured.metadata.answerLabels??[],language:configured.metadata.language??"",sourceRef:configured.metadata.sourceRef??"",licenseNote:configured.metadata.licenseNote??"",reviewedById:configured.metadata.contentReviewedById??null,reviewedAt:configured.metadata.contentReviewedAt??null,fingerprintVersion:2},
       wording:result.nonValidatedDemo?"synthetic_practice_prompts":Array.isArray(configured.metadata.questions)&&configured.metadata.questions.length?"locally_reviewed":"synthetic_placeholders",...result,source:"patient_reported"},
   },actor);
   if((instrument==="phq9"&&!result.nonValidatedDemo&&numeric[8]!>0) || (instrument==="pain_nrs"&&score>=8)) {
     await addRecord(s,"exceptions",{title:instrument==="phq9"?"Behavioral-health check-in requires immediate review":"High pain score reported",patientId:a.patientId,program,status:"open",severity:instrument==="phq9"?"critical":"high",description:"Follow the practice's clinician-approved escalation procedure.",metadata:{responseId:response.id,ruleKey:`score_${instrument}`}},actor);
+    if(instrument==="phq9") await routeBehavioralSafety(s,actor,response);
   }
   return response;
 }

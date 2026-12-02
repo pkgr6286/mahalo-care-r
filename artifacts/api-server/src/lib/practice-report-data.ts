@@ -11,7 +11,8 @@ import {isCountedMonitoring} from "./counted-monitoring";
 import {isStaffCareTask} from "./worklist-filters";
 
 export type ReportFilters = {start?:string; end?:string; program?:string; location?:string; staff?:string};
-export type ReportInputs = {patients:PatientRow[]; records:RecordRow[]; policies:ProgramPolicyRow[]; timeZone:string};
+export type ReportInputs = {patients:PatientRow[]; records:RecordRow[]; policies:ProgramPolicyRow[]; timeZone:string;
+  serviceContexts?:Parameters<typeof evaluateBillingRecords>[5]};
 const DAY=86_400_000;
 const active=(r:RecordRow)=>["active","paused"].includes(r.status);
 const open=(r:RecordRow)=>["open","acknowledged"].includes(r.status);
@@ -31,7 +32,7 @@ export function reportRange(filters:ReportFilters,timeZone:string,now:Date) {
   if(start>end||end>today||epoch(end)-epoch(start)>92*DAY)throw new AppError(400,"Choose a range of up to 93 days ending no later than today.");
   return {start,end,today};
 }
-const supportedBilling=new Set(["RPM","RTM","CCM","PCM","BHI"]);
+const supportedBilling=new Set(["RPM","RTM","CCM","PCM","BHI","APCM"]);
 
 /** Pure aggregation: never changes clinical records, billing snapshots or time locks. */
 export function buildPracticeReports(input:ReportInputs,actor:Actor,filters:ReportFilters,now=new Date()):PracticeReportBundle {
@@ -133,7 +134,8 @@ export function buildPracticeReports(input:ReportInputs,actor:Actor,filters:Repo
   let readiness:PracticeReportRow[]=[];
   if(billingAllowed) {
     const safe=evidence.filter(r=>r.kind!=="enrollments"||supportedBilling.has(r.program??""));
-    readiness=months.flatMap(period=>evaluateBillingRecords(safe,ps,input.policies,period,now)
+    readiness=months.flatMap(period=>evaluateBillingRecords(safe,ps,input.policies,period,now,
+      input.serviceContexts?.filter(c=>pmap.has(c.patient.id)))
       .filter(r=>(!filters.program||r.program===filters.program)&&pmap.has(r.patientId??""))
       .map(r=>sourceRow(r,{id:`${period}:${r.id}`,date:period,measure:Number(r.metadata.units??r.value),unit:"units",sourceIds:[...new Set(Object.entries(r.metadata).filter(([k])=>k.startsWith("source")&&k.endsWith("Ids")).flatMap(([,v])=>strings(v)))],detail:`${String(r.metadata.cpt??r.title)}; ${r.status==="approved"?"Retained approved history, not reevaluated":strings(r.metadata.blockers).join("; ")||r.description}; period ${period}`})));
   }
@@ -180,7 +182,7 @@ export function buildPracticeReports(input:ReportInputs,actor:Actor,filters:Repo
       "Current-state reports include carryover and are not historical reconstructions. See each report's definition and period basis.",
       "Care-manager filter selects the patient's current care manager. Staff-time rows retain every contributor to that filtered patient cohort.",
       "Billing reports cover whole overlapping months, not partial selected dates. Candidates are provisional software evidence, never approval, claims or revenue.",
-      "TCM and APCM billing policies are not implemented in this build. BHI and its documented CoCM pathway use existing evidence only.",
+      "TCM billing is not implemented. APCM and behavioral routes require explicit monthly arrangements, reviewed effective policies and clinical evidence; availability is not payer approval.",
       "Trend: readings are valid recorded observation rows (not device days); completed tasks require an explicit completion timestamp; starts count all recorded enrollment starts."],
     options:{programs,locations,staff},reports,trend};
 }

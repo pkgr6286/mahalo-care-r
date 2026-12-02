@@ -16,6 +16,7 @@ export function NoteEditor({patient,record,onClose}:{patient:Patient;record:Care
   const [program,setProgram]=useState(record?.program??patient.programs[0]??"CCM");
   const [title,setTitle]=useState(record?.title??"Care follow-up");
   const [description,setDescription]=useState(record?.description??"");
+  const [serviceOn,setServiceOn]=useState(typeof record?.metadata?.serviceOn==="string"?record.metadata.serviceOn:"");
   const [templateId,setTemplateId]=useState(typeof record?.metadata?.templateId==="string"?record.metadata.templateId:"");
   const [values,setValues]=useState<Record<string,string>>(()=>record?.metadata?.sectionValues&&typeof record.metadata.sectionValues==="object"?record.metadata.sectionValues as Record<string,string>:{});
   const templates=(policies.data?.items??[]).filter(p=>p.kind==="note_template"&&p.program===program&&(activeTemplate(p)||p.id===record?.metadata?.templateId));
@@ -30,6 +31,9 @@ export function NoteEditor({patient,record,onClose}:{patient:Patient;record:Care
           <Field label="Title"><input className={inputCls} value={title} onChange={e=>setTitle(e.target.value)} data-testid="input-note-title"/></Field>
           <Field label="Program"><select className={inputCls} value={program} disabled={signed} onChange={e=>{setProgram(e.target.value as typeof program);setTemplateId("");setValues({});}} data-testid="select-note-program">{PROGRAMS.map(p=><option key={p}>{p}</option>)}</select></Field>
         </div>
+        <Field label="Actual service date" hint={`Date care occurred in ${patient.timezone}, not entry/signature time. Needed for BHI/APCM service evidence; leave unknown dates blank. Match the actual BHI assessment date when applicable.`}>
+          <input type="date" className={inputCls} value={serviceOn} onChange={e=>setServiceOn(e.target.value)} data-testid="input-note-service-date"/>
+        </Field>
         <Field label="Published note template" hint="A chosen template version stays attached to this note.">
           <select className={inputCls} value={templateId} disabled={policies.isLoading} onChange={e=>{setTemplateId(e.target.value);setValues({});}} data-testid="select-note-template">
             <option value="">Freeform note</option>
@@ -45,7 +49,7 @@ export function NoteEditor({patient,record,onClose}:{patient:Patient;record:Care
       {error&&!conflict&&<p role="alert" className="text-sm text-destructive">{error}</p>}
       <DialogFooter>
         <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
-        <Btn variant="primary" disabled={pending||!title.trim()||(!!templateId&&!sections.length)} onClick={()=>save("notes",{title:title.trim(),patientId:patient.id,program,status:"draft",description,metadata:{...record?.metadata,templateId:templateId||null,sectionValues:templateId?values:{}}},record?.id,()=>onClose(),{expectedUpdatedAt:startedAt,onError:e=>setConflict(isConflict(e))})} data-testid="button-save-note">Save draft</Btn>
+        <Btn variant="primary" disabled={pending||!title.trim()||(!!templateId&&!sections.length)} onClick={()=>save("notes",{title:title.trim(),patientId:patient.id,program,status:"draft",description,metadata:{...record?.metadata,serviceOn:serviceOn||null,templateId:templateId||null,sectionValues:templateId?values:{}}},record?.id,()=>onClose(),{expectedUpdatedAt:startedAt,onError:e=>setConflict(isConflict(e))})} data-testid="button-save-note">Save draft</Btn>
       </DialogFooter>
     </DialogContent>
   </Dialog>;

@@ -92,7 +92,9 @@ export function BillingPreviewPanel({ program }: { program: string }) {
 function PreviewLine({ l }: { l: BillingPreviewLine }) {
   const st = STATUS[l.status] ?? { label: l.status, tone: "indigo" as const, desc: "" };
   const counted = l.evidence.filter((e) => e.disposition === "counted");
-  const excluded = l.evidence.filter((e) => e.disposition !== "counted");
+  const excluded = l.evidence.filter((e) => e.disposition === "excluded");
+  const referenced=l.evidence.filter(e=>e.disposition==="referenced");
+  const nonTimeBased=["G0556","G0557","G0558","G0568","G0569","G0570"].includes(l.cpt);
   return (
     <article className="overflow-hidden rounded-xl border border-card-border bg-card" data-testid={"card-preview-line-" + l.key}>
       <header className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
@@ -100,7 +102,7 @@ function PreviewLine({ l }: { l: BillingPreviewLine }) {
         <ProgramTag p={l.program} />
         <Pill tone={st.tone} dot>{st.label}</Pill>
         <Pill tone="teal">preview</Pill>
-        <span className="ml-auto tnum text-xs text-muted-foreground" title={"Exact eligible minutes: " + l.minutes}>{quantity(l.minutes)} min · {l.deviceDays} device days · {l.units} unit(s)</span>
+        <span className="ml-auto tnum text-xs text-muted-foreground" title={nonTimeBased?"Service-based eligibility; no minute threshold":"Exact eligible minutes: " + l.minutes}>{nonTimeBased?`${l.units} service unit(s) · not time-based`:<>{quantity(l.minutes)} min · {l.deviceDays} device days · {l.units} unit(s)</>}</span>
       </header>
       <div className="space-y-3 px-4 py-3 text-xs">
         <p className="text-muted-foreground" data-testid={"text-preview-status-" + l.key}>{st.desc}</p>
@@ -126,6 +128,7 @@ function PreviewLine({ l }: { l: BillingPreviewLine }) {
         </dl>
         <SavedCompare l={l} />
         <EvidenceTable title={"Counted evidence (" + counted.length + ")"} rows={counted} icon={<CircleCheck className="h-3.5 w-3.5 text-[hsl(152_60%_28%)]" strokeWidth={1.6} />} testid={"table-counted-" + l.key} />
+        <EvidenceTable title={"Referenced service evidence ("+referenced.length+")"} rows={referenced} icon={<CircleCheck className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.6}/>} testid={"table-referenced-"+l.key}/>
         <EvidenceTable title={"Excluded evidence (" + excluded.length + ")"} rows={excluded} icon={<CircleMinus className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.6} />} testid={"table-excluded-" + l.key} />
       </div>
     </article>

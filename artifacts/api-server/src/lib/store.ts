@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import {BILLING_SAFEGUARDS_VERSION} from "./billing-safeguards";
 import { and, eq, desc } from "drizzle-orm";
 import { db, records, patients, audit, type RecordRow, type PatientRow } from "@workspace/db";
 import { requireValue, AppError } from "./errors";
@@ -51,13 +52,17 @@ export async function addRecord(s: Store, kind: string, input: RecordInput, acto
   return r!;
 }
 export async function patchRecord(s: Store, r: RecordRow, patch: Partial<RecordInput>, actor: Actor, action = "update") {
+  if(r.kind==="tasks"&&r.metadata.serviceEpisodeId&&!["project_service_work","schedule_safety_acknowledgement",
+    "service_safety_followup","practitioner_disposition","escalate_behavioral_safety","treatment_response_followup"].includes(action))
+    throw new AppError(409,"This task follows clinical service evidence. Update its owner, due date or completion in the patient's Care coordination workspace.");
   const [updated] = await s.update(records).set({ ...patch, updatedAt: new Date() }).where(eq(records.id, r.id)).returning();
   await writeAudit(s, actor, `${action}_${r.kind}`, r.id, r.patientId);
   return updated!;
 }
 export function serializeRecord(r: RecordRow, ps: PatientRow[] = []) {
   const p = ps.find(p => p.id === r.patientId);
-  return { ...r, patientName: p ? `${p.firstName} ${p.lastName}` : "", createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString() };
+  return { ...r,...(r.kind==="billing"?{metadata:{...r.metadata,billingSafeguardsCurrent:r.metadata.safeguardsVersion===BILLING_SAFEGUARDS_VERSION}}:{}),
+    patientName: p ? `${p.firstName} ${p.lastName}` : "", createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString() };
 }
 export function patientView(p: PatientRow, rs: RecordRow[]) {
   const mine = rs.filter(r => r.patientId === p.id);

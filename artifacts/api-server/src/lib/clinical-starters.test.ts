@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { clinicalStarters } from "./clinical-starters";
 
 test("each core program has reusable plan and initiation/follow-up prompts", () => {
-  for (const program of ["RPM", "RTM", "CCM", "PCM", "BHI"]) {
+  for (const program of ["RPM", "RTM", "CCM", "PCM", "BHI", "APCM"]) {
     const plans = clinicalStarters.filter(s => s.program === program && s.kind === "careplan_template");
     const notes = clinicalStarters.filter(s => s.program === program && s.kind === "note_template");
     assert.ok(plans.length >= 1, program);
-    assert.equal(notes.length, 2, program);
+    assert.ok(notes.length >= 2, program);
   }
   assert.equal(new Set(clinicalStarters.map(s => s.body.key)).size, clinicalStarters.length);
 });

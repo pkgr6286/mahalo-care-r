@@ -5,6 +5,511 @@
  * Mahalo Care single-practice synthetic-data demo API
  * OpenAPI spec version: 1.0.0
  */
+export interface ServiceEdit {
+  id?: string;
+  /** @minimum 1 */
+  expectedVersion?: number;
+}
+
+export type ServiceAttributionInputResponsibility = typeof ServiceAttributionInputResponsibility[keyof typeof ServiceAttributionInputResponsibility];
+
+
+export const ServiceAttributionInputResponsibility = {
+  unverified: 'unverified',
+  verified: 'verified',
+  declined: 'declined',
+} as const;
+
+export type ServiceAttributionInputExternalConflict = typeof ServiceAttributionInputExternalConflict[keyof typeof ServiceAttributionInputExternalConflict];
+
+
+export const ServiceAttributionInputExternalConflict = {
+  unknown: 'unknown',
+  none: 'none',
+  present: 'present',
+} as const;
+
+export type ServiceAttributionInput = ServiceEdit & {
+  /** @minLength 1 */
+  practitionerId: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  billingEntity: string;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  billingHome: string;
+  effectiveFrom: string;
+  effectiveUntil: string;
+  responsibility: ServiceAttributionInputResponsibility;
+  externalConflict: ServiceAttributionInputExternalConflict;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  source: string;
+};
+
+export type QmbVerificationInputStatus = typeof QmbVerificationInputStatus[keyof typeof QmbVerificationInputStatus];
+
+
+export const QmbVerificationInputStatus = {
+  unknown: 'unknown',
+  verified_qmb: 'verified_qmb',
+  verified_not_qmb: 'verified_not_qmb',
+} as const;
+
+export type QmbVerificationInput = ServiceEdit & {
+  status: QmbVerificationInputStatus;
+  effectiveFrom: string;
+  effectiveUntil: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  source: string;
+};
+
+export type ServiceQualificationInputKind = typeof ServiceQualificationInputKind[keyof typeof ServiceQualificationInputKind];
+
+
+export const ServiceQualificationInputKind = {
+  primary_care: 'primary_care',
+  behavioral_manager: 'behavioral_manager',
+  psychiatric_prescriber: 'psychiatric_prescriber',
+  g0323_professional: 'g0323_professional',
+} as const;
+
+export type ServiceQualificationInputStatus = typeof ServiceQualificationInputStatus[keyof typeof ServiceQualificationInputStatus];
+
+
+export const ServiceQualificationInputStatus = {
+  unverified: 'unverified',
+  verified: 'verified',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type ServiceQualificationInput = ServiceEdit & {
+  /** @minLength 1 */
+  userId: string;
+  kind: ServiceQualificationInputKind;
+  status: ServiceQualificationInputStatus;
+  effectiveFrom: string;
+  effectiveUntil: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  source: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  scope: string;
+};
+
+export type ServiceCapabilityInputStatus = typeof ServiceCapabilityInputStatus[keyof typeof ServiceCapabilityInputStatus];
+
+
+export const ServiceCapabilityInputStatus = {
+  draft: 'draft',
+  reviewed: 'reviewed',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type ServiceCapabilityInputPolicyApproval = typeof ServiceCapabilityInputPolicyApproval[keyof typeof ServiceCapabilityInputPolicyApproval];
+
+
+export const ServiceCapabilityInputPolicyApproval = {
+  pending: 'pending',
+  synthetic_only: 'synthetic_only',
+  approved: 'approved',
+} as const;
+
+export type ServiceCapabilityInput = ServiceEdit & {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  billingEntity: string;
+  status: ServiceCapabilityInputStatus;
+  effectiveFrom: string;
+  effectiveUntil: string;
+  /** @minLength 1 */
+  clinicalOwnerId: string;
+  /** @minLength 1 */
+  backupOwnerId: string;
+  /**
+     * @minimum 1
+     * @maximum 1440
+     */
+  acknowledgementMinutes: number;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  accessAndContinuity: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  comprehensiveManagement: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  transitionsAndCommunity: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  enhancedCommunication: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  populationManagement: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  reportingPathway: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  safetyProtocol: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  staffingEvidence: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  policySource: string;
+  policyApproval: ServiceCapabilityInputPolicyApproval;
+};
+
+export type ServiceEpisodeInputProgram = typeof ServiceEpisodeInputProgram[keyof typeof ServiceEpisodeInputProgram];
+
+
+export const ServiceEpisodeInputProgram = {
+  BHI: 'BHI',
+  APCM: 'APCM',
+} as const;
+
+export type ServiceEpisodeInputPathway = typeof ServiceEpisodeInputPathway[keyof typeof ServiceEpisodeInputPathway];
+
+
+export const ServiceEpisodeInputPathway = {
+  general_bhi: 'general_bhi',
+  cocm: 'cocm',
+  apcm: 'apcm',
+} as const;
+
+export type ServiceEpisodeInputStatus = typeof ServiceEpisodeInputStatus[keyof typeof ServiceEpisodeInputStatus];
+
+
+export const ServiceEpisodeInputStatus = {
+  active: 'active',
+  paused: 'paused',
+  discharged: 'discharged',
+} as const;
+
+export type ServiceEpisodeInputInitiatingVisitBasis = typeof ServiceEpisodeInputInitiatingVisitBasis[keyof typeof ServiceEpisodeInputInitiatingVisitBasis];
+
+
+export const ServiceEpisodeInputInitiatingVisitBasis = {
+  unverified: 'unverified',
+  qualifying_visit: 'qualifying_visit',
+  visit_within_3_years: 'visit_within_3_years',
+  management_within_1_year: 'management_within_1_year',
+} as const;
+
+export type ServiceEpisodeInput = ServiceEdit & ({
+  program: ServiceEpisodeInputProgram;
+  pathway: ServiceEpisodeInputPathway;
+  status: ServiceEpisodeInputStatus;
+  startedOn: string;
+  /** @minLength 1 */
+  enrollmentId: string;
+  /** @nullable */
+  endedOn?: string | null;
+  /** @minLength 1 */
+  practitionerId: string;
+  /** @minLength 1 */
+  managerId: string;
+  /** @nullable */
+  consultantId?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  billingEntity: string;
+  /** @minLength 1 */
+  consentId: string;
+  /** @nullable */
+  carePlanId?: string | null;
+  initiatingVisitBasis: ServiceEpisodeInputInitiatingVisitBasis;
+  /** @nullable */
+  initiatingVisitOn?: string | null;
+  /** @maxLength 4000 */
+  initiatingVisitSource: string;
+  /** @nullable */
+  previousEpisodeId?: string | null;
+});
+
+export type MonthlyArrangementInputPrimaryRoute = typeof MonthlyArrangementInputPrimaryRoute[keyof typeof MonthlyArrangementInputPrimaryRoute];
+
+
+export const MonthlyArrangementInputPrimaryRoute = {
+  none: 'none',
+  standalone: 'standalone',
+  apcm: 'apcm',
+} as const;
+
+export type MonthlyArrangementInputBehavioralRoute = typeof MonthlyArrangementInputBehavioralRoute[keyof typeof MonthlyArrangementInputBehavioralRoute];
+
+
+export const MonthlyArrangementInputBehavioralRoute = {
+  none: 'none',
+  standalone_general: 'standalone_general',
+  standalone_cocm: 'standalone_cocm',
+  g0323: 'g0323',
+  apcm_general: 'apcm_general',
+  apcm_cocm: 'apcm_cocm',
+} as const;
+
+export type MonthlyArrangementInputPayer = typeof MonthlyArrangementInputPayer[keyof typeof MonthlyArrangementInputPayer];
+
+
+export const MonthlyArrangementInputPayer = {
+  Traditional_Medicare: 'Traditional Medicare',
+} as const;
+
+export type MonthlyArrangementInputTier = typeof MonthlyArrangementInputTier[keyof typeof MonthlyArrangementInputTier];
+
+
+export const MonthlyArrangementInputTier = {
+  unverified: 'unverified',
+  zero_or_one: 'zero_or_one',
+  two_plus: 'two_plus',
+  qmb_two_plus: 'qmb_two_plus',
+} as const;
+
+export type MonthlyArrangementInput = ServiceEdit & ({
+  /** @pattern ^[0-9]{4}-(0[1-9]|1[0-2])$ */
+  period: string;
+  /** @minLength 1 */
+  practitionerId: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  billingEntity: string;
+  primaryRoute: MonthlyArrangementInputPrimaryRoute;
+  behavioralRoute: MonthlyArrangementInputBehavioralRoute;
+  payer: MonthlyArrangementInputPayer;
+  /** @maxLength 2000 */
+  payerEvidence?: string;
+  tier: MonthlyArrangementInputTier;
+  /**
+     * @minimum 0
+     * @maximum 100
+     * @nullable
+     */
+  qualifyingConditions?: number | null;
+  /** @maxLength 4000 */
+  conditionEvidence: string;
+  /** @nullable */
+  qmbVerificationId?: string | null;
+  /** @nullable */
+  attributionId?: string | null;
+  /** @nullable */
+  primaryPolicyId?: string | null;
+  /** @nullable */
+  behavioralPolicyId?: string | null;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  reason: string;
+});
+
+export type ServiceReviewInputKind = typeof ServiceReviewInputKind[keyof typeof ServiceReviewInputKind];
+
+
+export const ServiceReviewInputKind = {
+  assessment: 'assessment',
+  followup: 'followup',
+  caseload: 'caseload',
+  recommendation: 'recommendation',
+  disposition: 'disposition',
+  intervention: 'intervention',
+  relapse: 'relapse',
+  discharge: 'discharge',
+  safety: 'safety',
+  handoff: 'handoff',
+  monthly_needs: 'monthly_needs',
+} as const;
+
+export type ServiceReviewInputOutcome = typeof ServiceReviewInputOutcome[keyof typeof ServiceReviewInputOutcome];
+
+
+export const ServiceReviewInputOutcome = {
+  not_assessed: 'not_assessed',
+  improving: 'improving',
+  not_improving: 'not_improving',
+  remission: 'remission',
+  relapse: 'relapse',
+  accepted: 'accepted',
+  declined: 'declined',
+  acknowledged: 'acknowledged',
+  handed_off: 'handed_off',
+  resolved: 'resolved',
+} as const;
+
+export type ServiceReviewInputApplicableNeeds = {[key: string]: 'provided' | 'not_indicated' | 'missing'};
+
+export type ServiceReviewInput = ServiceEdit & ({
+  /** @minLength 1 */
+  episodeId: string;
+  kind: ServiceReviewInputKind;
+  occurredAt: string;
+  /** @nullable */
+  nextReviewOn?: string | null;
+  /** @nullable */
+  responseId?: string | null;
+  /** @nullable */
+  relatedReviewId?: string | null;
+  outcome: ServiceReviewInputOutcome;
+  /**
+     * @minLength 10
+     * @maxLength 8000
+     */
+  summary: string;
+  /** @maxLength 4000 */
+  patientGoals: string;
+  /** @maxLength 4000 */
+  treatmentPlan: string;
+  /** @maxLength 4000 */
+  nonresponseAction: string;
+  /** @maxItems 100 */
+  sourceRecordIds: string[];
+  applicableNeeds: ServiceReviewInputApplicableNeeds;
+  /** @nullable */
+  assignedToId?: string | null;
+});
+
+export type ServiceTransitionInputSetting = typeof ServiceTransitionInputSetting[keyof typeof ServiceTransitionInputSetting];
+
+
+export const ServiceTransitionInputSetting = {
+  ed: 'ed',
+  hospital: 'hospital',
+  snf: 'snf',
+  other: 'other',
+} as const;
+
+export type ServiceTransitionInputFollowupIndicated = typeof ServiceTransitionInputFollowupIndicated[keyof typeof ServiceTransitionInputFollowupIndicated];
+
+
+export const ServiceTransitionInputFollowupIndicated = {
+  unknown: 'unknown',
+  yes: 'yes',
+  no: 'no',
+} as const;
+
+export type ServiceTransitionInputProvenance = typeof ServiceTransitionInputProvenance[keyof typeof ServiceTransitionInputProvenance];
+
+
+export const ServiceTransitionInputProvenance = {
+  manual: 'manual',
+  import: 'import',
+} as const;
+
+export type ServiceTransitionInput = ServiceEdit & ({
+  /** @minLength 1 */
+  episodeId: string;
+  setting: ServiceTransitionInputSetting;
+  dischargedOn: string;
+  followupIndicated: ServiceTransitionInputFollowupIndicated;
+  /** @nullable */
+  attemptedAt?: string | null;
+  /** @nullable */
+  completedAt?: string | null;
+  /** @minLength 1 */
+  ownerId: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  source: string;
+  provenance: ServiceTransitionInputProvenance;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  summary: string;
+});
+
+export type ServiceReferralInputKind = typeof ServiceReferralInputKind[keyof typeof ServiceReferralInputKind];
+
+
+export const ServiceReferralInputKind = {
+  specialty: 'specialty',
+  community: 'community',
+  preventive_gap: 'preventive_gap',
+  medication_reconciliation: 'medication_reconciliation',
+  continuity: 'continuity',
+} as const;
+
+export type ServiceReferralInputStatus = typeof ServiceReferralInputStatus[keyof typeof ServiceReferralInputStatus];
+
+
+export const ServiceReferralInputStatus = {
+  open: 'open',
+  acknowledged: 'acknowledged',
+  completed: 'completed',
+  declined: 'declined',
+  cancelled: 'cancelled',
+} as const;
+
+export type ServiceReferralInput = ServiceEdit & ({
+  /** @minLength 1 */
+  episodeId: string;
+  kind: ServiceReferralInputKind;
+  status: ServiceReferralInputStatus;
+  /** @minLength 1 */
+  ownerId: string;
+  dueOn: string;
+  /**
+     * @minLength 3
+     * @maxLength 180
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 4000
+     */
+  summary: string;
+  /** @maxLength 4000 */
+  outcomeEvidence: string;
+  /** @nullable */
+  completedAt?: string | null;
+});
+
+export interface CoordinationMutationInput {
+  /** @pattern ^[0-9]{4}-(0[1-9]|1[0-2])$ */
+  period: string;
+  evidence: ServiceAttributionInput | QmbVerificationInput | ServiceQualificationInput | ServiceCapabilityInput | ServiceEpisodeInput | MonthlyArrangementInput | ServiceReviewInput | ServiceTransitionInput | ServiceReferralInput;
+}
+
 export interface PracticeReportRow {
   id: string;
   /** @nullable */
@@ -786,6 +1291,7 @@ export const ProgramPolicyInputProgram = {
   CCM: 'CCM',
   PCM: 'PCM',
   BHI: 'BHI',
+  APCM: 'APCM',
 } as const;
 
 export type ProgramPolicyInputBody = { [key: string]: unknown };
@@ -1601,6 +2107,7 @@ export type BillingPreviewEvidenceDisposition = typeof BillingPreviewEvidenceDis
 export const BillingPreviewEvidenceDisposition = {
   counted: 'counted',
   excluded: 'excluded',
+  referenced: 'referenced',
 } as const;
 
 export interface BillingPreviewEvidence {
@@ -1720,6 +2227,7 @@ export type ActionInputAction = typeof ActionInputAction[keyof typeof ActionInpu
 
 export const ActionInputAction = {
   enroll: 'enroll',
+  captureServiceConsent: 'captureServiceConsent',
   pauseEnrollment: 'pauseEnrollment',
   resumeEnrollment: 'resumeEnrollment',
   discharge: 'discharge',
@@ -1804,6 +2312,90 @@ export interface ReportData {
   locations: CareRecord[];
   integrationHealth: CareRecord[];
 }
+
+export interface ServiceIdentity {
+  id: string;
+  version: number;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ServiceAttribution = ServiceAttributionInput & ServiceIdentity;
+
+export type QmbVerification = QmbVerificationInput & ServiceIdentity & ({
+  /** @nullable */
+  verifiedAt?: string | null;
+});
+
+export type ServiceQualification = ServiceQualificationInput & ServiceIdentity;
+
+export type ServiceCapability = ServiceCapabilityInput & ServiceIdentity;
+
+export type ServiceEpisode = ServiceEpisodeInput & ServiceIdentity;
+
+export type MonthlyArrangement = MonthlyArrangementInput & ServiceIdentity;
+
+export type ServiceReview = ServiceReviewInput & ServiceIdentity & ({
+  /** @nullable */
+  acknowledgementDueAt?: string | null;
+});
+
+export type ServiceTransition = ServiceTransitionInput & ServiceIdentity & {
+  dueOn: string;
+};
+
+export type ServiceReferral = ServiceReferralInput & ServiceIdentity;
+
+export interface ServiceCodeReadiness {
+  cpt: string;
+  route: string;
+  met: boolean;
+  blockers: string[];
+  sourceIds: string[];
+  arrangementId: string;
+}
+
+export type CareCoordinationWorkspacePoliciesItem = {
+  id: string;
+  program: string;
+  version: string;
+  status: string;
+  effectiveFrom: string;
+};
+
+export type CareCoordinationWorkspaceStaffItem = {
+  id: string;
+  name: string;
+  role: string;
+  credential: string;
+};
+
+export interface CareCoordinationWorkspace {
+  patientId: string;
+  period: string;
+  localDay: string;
+  warning: string;
+  arrangements: MonthlyArrangement[];
+  attributions: ServiceAttribution[];
+  qmbEvidence: QmbVerification[];
+  qualifications: ServiceQualification[];
+  capabilities: ServiceCapability[];
+  episodes: ServiceEpisode[];
+  reviews: ServiceReview[];
+  transitions: ServiceTransition[];
+  referrals: ServiceReferral[];
+  readiness: ServiceCodeReadiness[];
+  policies: CareCoordinationWorkspacePoliciesItem[];
+  staff: CareCoordinationWorkspaceStaffItem[];
+}
+
+export type GetCareCoordinationParams = {
+/**
+ * @pattern ^[0-9]{4}-(0[1-9]|1[0-2])$
+ */
+period: string;
+};
 
 export type ListPatientCaregivers200GrantsItem = { [key: string]: unknown };
 

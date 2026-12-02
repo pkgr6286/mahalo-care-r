@@ -132,11 +132,12 @@ test("billing readiness is identical to the existing evaluator without altering 
   }
   assert.equal(JSON.stringify(data),before);
 });
-test("APCM and TCM billing are explicitly unsupported, not zero eligibility",()=>{
-  for(const program of ["APCM","TCM"]){
-    const b=build([rec("new","enrollments",{program})],{program});
-    assert.equal(report(b,"readiness").availability,"unsupported");
-  }
+test("TCM is unsupported; APCM reports blocked prerequisites rather than zero eligibility",()=>{
+  assert.equal(report(build([rec("new","enrollments",{program:"TCM"})],{program:"TCM"}),"readiness").availability,"unsupported");
+  const apcm=report(build([rec("new","enrollments",{program:"APCM"})],{program:"APCM"}),"readiness");
+  assert.equal(apcm.availability,"available");
+  assert.ok(apcm.rows.length>0);
+  assert.ok(apcm.rows.every(row=>row.status==="blocked"));
 });
 test("program counts are unique patients rather than unresolved alert counts",()=>{
   const b=build([en,rec("e2","enrollments"),rec("a","exceptions",{status:"open"}),rec("b","exceptions",{status:"open"})]);

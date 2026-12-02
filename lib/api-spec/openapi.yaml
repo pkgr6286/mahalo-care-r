@@ -8,6 +8,34 @@ servers:
 security:
   - session: []
 paths:
+  /patients/{id}/care-coordination:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+    get:
+      operationId: getCareCoordination
+      tags: [clinical]
+      parameters:
+        - { in: query, name: period, required: true, schema: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        "200": { description: Scoped episode and monthly evidence workspace, content: { application/json: { schema: { $ref: "./care-services.yaml#/components/schemas/CareCoordinationWorkspace" } } } }
+        "403": { description: Clinical access required }
+  /patients/{id}/care-coordination/{entity}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: entity, required: true, schema: { type: string, enum: [attributions, qmb, qualifications, capabilities, episodes, arrangements, reviews, transitions, referrals] } }
+    post:
+      operationId: saveCareCoordination
+      tags: [clinical]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CoordinationMutationInput" }
+      responses:
+        "200": { description: Persisted workspace for the requested period, content: { application/json: { schema: { $ref: "./care-services.yaml#/components/schemas/CareCoordinationWorkspace" } } } }
+        "400": { description: Invalid clinical evidence }
+        "403": { description: Role does not permit this change }
+        "409": { description: "Stale version, immutable evidence or closed period" }
   /auth/emergency-access:
     post:
       operationId: startEmergencyAccess
@@ -1235,6 +1263,22 @@ components:
         type: string
         enum: [programs, enrollments, consents, careplans, observations, exceptions, tasks, time, notes, devices, messages, interactions, billing, rules, templates, locations, staff, instruments, responses, education, integrations, drafts, notifications, audit]
   schemas:
+    CoordinationMutationInput:
+      type: object
+      required: [period, evidence]
+      properties:
+        period: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' }
+        evidence:
+          oneOf:
+            - { $ref: "./care-services.yaml#/components/schemas/ServiceAttributionInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/QmbVerificationInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/ServiceQualificationInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/ServiceCapabilityInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/ServiceEpisodeInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/MonthlyArrangementInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/ServiceReviewInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/ServiceTransitionInput" }
+            - { $ref: "./care-services.yaml#/components/schemas/ServiceReferralInput" }
     PracticeReportRow:
       type: object
       required: [id, patientId, patientName, mrn, program, location, staff, date, status, measure, unit, detail, sourceIds]
@@ -1728,7 +1772,7 @@ components:
       required: [kind, program, version, effectiveFrom, body]
       properties:
         kind: { type: string, enum: [rulepack, payer_override, careplan_template, note_template] }
-        program: { type: string, enum: [RPM, RTM, CCM, PCM, BHI] }
+        program: { type: string, enum: [RPM, RTM, CCM, PCM, BHI, APCM] }
         version: { type: string }
         payer: { type: string }
         effectiveFrom: { type: string }
@@ -2372,7 +2416,7 @@ components:
         date: { type: ["string", "null"] }
         value: { type: ["number", "null"] }
         unit: { type: string }
-        disposition: { type: string, enum: [counted, excluded] }
+        disposition: { type: string, enum: [counted, excluded, referenced] }
         reason: { type: string }
         available: { type: boolean }
     BillingPreviewPolicy:
@@ -2495,7 +2539,7 @@ components:
       properties:
         action:
           type: string
-          enum: [enroll, pauseEnrollment, resumeEnrollment, discharge, signPlan, reviewPlan, signNote, discardDraft, restoreDraft, acknowledge, resolve, dismiss, commitTime, voidTime, startTimer, stopTimer, discardTimer, completeTask, submitCheckin, acknowledgeEducation, recordAdherence, updatePreferences, disconnectDevice, simulateReading, calculateBilling, closePeriod, reopenPeriod, approveLine, bulkApproveLines, rejectLine, draftSummary, acceptDraft, rejectDraft, syncEhr, testIntegration, createVideo, importConfiguration, importPatients, evaluateRules, testRule, generateTasks, revokeConsent, draftNote, draftMessage, prioritizeQueue, suggestTime]
+          enum: [enroll, captureServiceConsent, pauseEnrollment, resumeEnrollment, discharge, signPlan, reviewPlan, signNote, discardDraft, restoreDraft, acknowledge, resolve, dismiss, commitTime, voidTime, startTimer, stopTimer, discardTimer, completeTask, submitCheckin, acknowledgeEducation, recordAdherence, updatePreferences, disconnectDevice, simulateReading, calculateBilling, closePeriod, reopenPeriod, approveLine, bulkApproveLines, rejectLine, draftSummary, acceptDraft, rejectDraft, syncEhr, testIntegration, createVideo, importConfiguration, importPatients, evaluateRules, testRule, generateTasks, revokeConsent, draftNote, draftMessage, prioritizeQueue, suggestTime]
         id: { type: string }
         patientId: { type: string }
         program: { type: string }

@@ -323,3 +323,17 @@ mtime_ms = 1796149165779
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/5e5fbd99-3314-4def-8830-51b51b845e96/1e23b038-0d2a-4db4-8bf2-0856d2e8e633"
 storage_version_token = "1796149167498493"
 content_type = "text/html"
+
+[[outputs]]
+id = "3CDtL31ftbfOtsDxUeM36"
+uri = "file://generated-artifacts/bhi-apcm-staff-guide.html"
+type = "html"
+title = "Updated BHI, CoCM and APCM staff walkthrough"
+description = "Manual synthetic-data walkthrough, service-date rules and clinical follow-up completion."
+logical_id = "eed13c2e-47a0-473d-91de-e0c05940f21e"
+content_hash = "sha256:1198a88a96d743c0df6d8d7f0e64a5e4c615c9572d2a3c9a9f1d3c8b70ac9469"
+size = 126499
+mtime_ms = 1796174300410
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:72075d06-8e5a-463c-baf0-94459369e5a7/eed13c2e-47a0-473d-91de-e0c05940f21e/c8390f84-a2a1-4e4b-9e63-541fb50c9e59"
+storage_version_token = "1796174847277023"
+content_type = "text/html"

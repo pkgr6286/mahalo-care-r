@@ -15,4 +15,5 @@ export const ProgramPolicyInputProgram = {
   CCM: 'CCM',
   PCM: 'PCM',
   BHI: 'BHI',
+  APCM: 'APCM',
 } as const;

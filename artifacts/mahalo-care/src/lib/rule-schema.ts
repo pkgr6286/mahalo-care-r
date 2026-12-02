@@ -127,7 +127,8 @@ export function validateRule(r: Rule): string[] {
   if (r.op !== undefined && !OPS.includes(r.op as never)) add("op", "use gt, gte, lt, lte or outside");
   if (r.owner_role !== undefined && !ROLES.includes(r.owner_role as never)) add("owner_role", "unknown role");
   if (r.code !== undefined && !/^[A-Z0-9]{5}$/.test(String(r.code))) add("code", "five uppercase letters or digits");
-  if (r.program_key !== undefined && !["RPM", "RTM", "CCM", "PCM", "BHI"].includes(String(r.program_key))) add("program_key", "RPM, RTM, CCM, PCM or BHI");
+  if (r.program_key !== undefined && !["RPM", "RTM", "CCM", "PCM", "BHI", "APCM"].includes(String(r.program_key))) add("program_key", "RPM, RTM, CCM, PCM, BHI or APCM");
+  if(r.program_key==="APCM"&&["time_budget","device_days_at_risk"].includes(String(r.kind))) add("program_key","APCM uses monthly service evidence, not minutes or device days");
   const cmp = (c: Rule, path: string) => {
     const op = (c.op as string) ?? "gte";
     if (op === "outside") { if (!num(c.low) || !num(c.high) || (c.low as number) >= (c.high as number)) add(path, "outside comparisons require low < high"); }

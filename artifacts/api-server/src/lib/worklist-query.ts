@@ -37,7 +37,7 @@ export async function worklistOptions(actor:Actor) {
   const locationRows=await db.select({name:records.title}).from(records).where(and(eq(records.kind,"locations"),clinicalRecord));
   const locations=[...new Set([...siteRows,...locationRows].map(s=>s.name).filter(s=>inLocation(actor,s)))].sort();
   const staff=(await db.select({id:users.id,name:users.name,role:users.role,locationScopes:users.locationScopes,siteRoles:users.siteRoles}).from(users).where(and(eq(users.status,"active"),clinicalAccount))).filter(u=>!["patient","caregiver"].includes(u.role)&&locations.some(site=>staffRoleAt(u,site)));
-  return {locations,assignees:staff.map(u=>{const roles=[...new Set(locations.map(site=>staffRoleAt(u,site)).filter(Boolean))];return {id:u.id,name:u.name,role:roles.length===1?roles[0]!:"Role by location"};}),ownerRoles:[...clinicalRoles,"front_desk","billing","read_only"],programs:["RPM","RTM","CCM","PCM","BHI"]};
+  return {locations,assignees:staff.map(u=>{const roles=[...new Set(locations.map(site=>staffRoleAt(u,site)).filter(Boolean))];return {id:u.id,name:u.name,role:roles.length===1?roles[0]!:"Role by location"};}),ownerRoles:[...clinicalRoles,"front_desk","billing","read_only"],programs:["RPM","RTM","CCM","PCM","BHI","APCM"]};
 }
 function viewPredicates(kind:WorklistKind,actor:Actor,f:WorklistFilters):SQL[] {
   const predicates:SQL[]=[clinicalPatient,clinicalRecord];

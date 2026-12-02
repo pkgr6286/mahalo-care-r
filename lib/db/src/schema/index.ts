@@ -6,6 +6,7 @@ export * from "./attachments";
 export * from "./clinical";
 export * from "./datasets";
 export * from "./caregivers";
+export * from "./care-services";
 // Export your models here. Add one export per file
 // export * from "./posts";
 //

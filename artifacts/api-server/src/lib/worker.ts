@@ -18,6 +18,7 @@ import {queueDueSecurityReports,runScheduledSecurityReport} from "./security-rep
 import {backgroundErrorEvidence} from "./background-error";
 import {persistHeartbeat,serialBackgroundTask} from "./worker-runtime";
 import {writeWorkerHeartbeat} from "./worker-heartbeat";
+import {escalateServiceSafety} from "./service-safety";
 
 async function runJob(s:Store,kind:string,payload:Record<string,unknown>):Promise<Record<string,unknown>> {
   // Report retention owns its transaction; do not hold the clinical mutation lock across it.
@@ -30,6 +31,7 @@ async function runJob(s:Store,kind:string,payload:Record<string,unknown>):Promis
   }
   // Clinical job effects serialize with normal mutations; SKIP LOCKED protects queue claims across API replicas.
   await s.execute(sql`select pg_advisory_xact_lock(7348202)`);
+  if(kind==="behavioral_safety") return escalateServiceSafety(s,systemActor);
   if(kind==="device_ingest") return processDeviceEvent(s,String(payload.inboxId));
   if(kind==="patient_rules") {
     const [patient]=await s.select({id:patients.id}).from(patients)
@@ -122,6 +124,7 @@ export function startWorker(mode:"embedded"|"standalone"="embedded") {
       await enqueueJob(db,"task_expiry",`quarter:${Math.floor(Date.now()/900000)}`);
       await enqueueJob(db,"time_reminders",`time-reminders:${Math.floor(Date.now()/900000)}`);
       await enqueueJob(db,"notifications",`minute:${clock.slice(0,16)}`);
+      await enqueueJob(db,"behavioral_safety",`behavioral-safety:${clock.slice(0,16)}`);
       await enqueueJob(db,"security_report_schedule",`security-schedule:${clock.slice(0,10)}`);
       for(let i=0;i<8&&!stopped;i++) if(!await processNextJob()) break;
   },error=>logger.error({operation:"worker_tick",instanceId,...backgroundErrorEvidence(error)},"Background worker tick failed"));

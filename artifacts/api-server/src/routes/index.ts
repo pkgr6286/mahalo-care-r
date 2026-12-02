@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { careCoordinationRouter } from "./care-coordination";
 import {securityReportsRouter} from "./security-reports";
 import healthRouter from "./health";
 import { authRouter, sessionRouter, requireAuth } from "./auth";
@@ -41,6 +42,7 @@ router.use(operationsRouter);
 router.use(worklistsRouter);
 router.use(attachmentsRouter);
 router.use(clinicalRouter);
+router.use(careCoordinationRouter);
 router.use(patientExportRouter);
 router.use(demonstrationRouter);
 router.use(careRouter);

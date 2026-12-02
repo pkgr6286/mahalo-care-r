@@ -22,6 +22,7 @@ const SUPPORTED_PROGRAMS = [
   { code: "CCM", name: "Chronic care management" },
   { code: "PCM", name: "Principal care management" },
   { code: "BHI", name: "Behavioral health integration" },
+  { code: "APCM", name: "Advanced primary care management" },
 ] as const;
 
 /** Login-only co-branding; use the supplied artwork without changing either mark. */

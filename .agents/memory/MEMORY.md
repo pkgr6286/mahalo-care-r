@@ -3,6 +3,7 @@
 - [Generic JSX compatibility](generic-jsx-compatibility.md) — preview instrumentation can break explicit JSX type arguments even when TypeScript passes.
 - [PDF brand-font verification](pdf-brand-fonts.md) — browser font support and a minimal PDF test do not prove composite-glyph PDF embedding works.
 - [OpenAPI naming collisions](openapi-body-naming.md) — named input schemas and explicit validator/query-type exports avoid generated SDK and barrel conflicts.
+- [API date boundaries](wire-date-boundaries.md) — validate serialized responses before commit; date coercion can silently turn null into the Unix epoch.
 - [Private clinical files](clinical-file-storage.md) — private development cloud storage was approved; GCP provisioning/publishing remains a separate approval.
 - [GitHub push verification](github-verification.md) — verify with the authenticated branches API when a successful push conflicts with Git read transport.
 - [Schema integrity](schema-integrity.md) — schema pushes can remove indexes created only through bootstrap SQL; declare critical indexes in Drizzle and verify them.
@@ -15,6 +16,7 @@
 - [Spreadsheet library boundaries](spreadsheet-library-boundaries.md) — verify named-sheet return shapes and real Date/text cells; library typings alone can mislead.
 - [Groth customer requirements](groth-customer-requirements.md) — three priority care programs, stable billing home, platform-only staffing model and vendor-specific OmniMD onboarding.
 - [Billing safety and review](billing-safety-review.md) — preserve approved history while enforcing safety at approval; require clinical evidence rather than inferred eligibility.
+- [Clinical follow-up lifecycle](clinical-followup-lifecycle.md) — immutable observations need linked task completion; completing an action is not recovery or new billable care.
 - [Production worker evidence](production-worker-evidence.md) — provider severity can hide warnings; a healthy heartbeat is not job-history or continuous-execution proof.
 - [Approved visual reference](approved-visual-reference.md) — preserve the current product’s visual language for reuse, rather than reinterpreting the marketing website.
 - [Customer sandbox cleanliness](customer-sandbox-cleanliness.md) — retain curated demos and history; retire proven test identities without hiding legitimate inactive staff.

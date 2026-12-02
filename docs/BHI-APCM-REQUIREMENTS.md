@@ -8,6 +8,11 @@ by this document.
 
 ## Decisions that must not be inferred
 
+**Customer-confirmed implementation scope:** Groth plus future primary-care
+practices; both general BHI and CoCM; Traditional Medicare initially. This confirms
+the software's target scope only. Actual primary-care responsibility, staffing,
+coverage, service dates and clinical/coding approvals remain evidence gates.
+
 1. **Practice model:** whether APCM is intended for a separately qualified
    primary-care practice, for a practice actually assuming comprehensive
    primary-care responsibility, or solely for synthetic demonstration.
@@ -111,26 +116,43 @@ No rates are included. Coverage, modifiers, applicable edits, units and export
 activation must be tied to reviewed effective-dated policy, not national code
 existence alone.
 
-## Existing-code baseline and implementation consequences
+## Starting-code gaps that guided the implementation
 
-- The shared program validator currently lists RPM/RTM/CCM/PCM/BHI, not APCM.
-- The policy grammar currently requires minute thresholds for management codes
+- At the start, the shared program validator listed RPM/RTM/CCM/PCM/BHI, not APCM.
+- The earlier policy grammar required minute thresholds for management codes
   and minute blocks for add-ons. It cannot represent non-time APCM and its
   linked behavioral routes correctly by merely adding codes to an array.
-- Existing CoCM evidence relies partly on enrollment flags and a consultant
+- Earlier CoCM evidence relied partly on enrollment flags and a consultant
   name. Typed qualifications, episode/review/disposition evidence and
   practitioner linkage must replace that shortcut for the expanded pathway.
-- Billing currently evaluates program enrollments before cross-line guards.
+- The earlier billing path evaluated program enrollments before cross-line guards.
   Monthly arrangements and patient/month/provider context must participate in
   calculation, single/bulk approval and export while preserving frozen history.
-- Reports explicitly identify APCM as unsupported today. Remove that warning
-  only when the corresponding complete workflows and evidence evaluation exist.
-- Existing generic BHI starter prompts are not the proposed reviewed,
+- Reports previously identified APCM as unsupported. The integrated workflow
+  now uses the same monthly service evaluator in reports and billing.
+- The earlier generic BHI starter prompts were not the proposed reviewed,
   pathway-specific library and do not establish staffing or operational readiness.
 
-## Pending external decisions
+## Software implementation and retained activation gates
 
-Practice model, service dates, intended payers, behavioral staffing and
+The integrated software now has separate clinical episodes and monthly payment
+arrangements, typed attribution/QMB/qualification/capability evidence, authored
+reviews and dispositions, source-owned follow-up queues, non-time service
+evaluation and cross-route approval guards. The same evaluator supports saved
+billing and read-only patient previews. Clinical exports include readable
+coordination summaries; AI context distinguishes recorded evidence from signed
+notes or clinical acknowledgement.
+
+The operational walkthrough, field inventory, five fictional cases and
+activation checklist are in `docs/BHI-APCM-STAFF-GUIDE.md`. Run
+`node scripts/export-coordination-guide.mjs` to build its self-contained,
+product-branded printable HTML handout without accessing patient data.
+
+### Pending external decisions
+
+Target practice scope, both behavioral pathways and the initial Traditional
+Medicare baseline have been confirmed. The actual delivering practice, service
+dates, patient coverage, behavioral staffing and
 consultant qualifications, clinical escalation protocol/coverage, approved
 clinical content, licensed CPT review, applicable edits, QMB verification
 process and APCM reporting/certified-EHR arrangements are unconfirmed.

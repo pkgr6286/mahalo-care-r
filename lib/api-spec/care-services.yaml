@@ -1,0 +1,270 @@
+openapi: 3.1.0
+info: { title: CareServices, version: 1.0.0 }
+paths: {}
+components:
+  schemas:
+    ServiceEdit:
+      type: object
+      properties:
+        id: { type: string }
+        expectedVersion: { type: integer, minimum: 1 }
+    ServiceIdentity:
+      type: object
+      required: [id, version, createdBy, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        version: { type: integer }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ServiceAttributionInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [practitionerId, billingEntity, billingHome, effectiveFrom, effectiveUntil, responsibility, externalConflict, source]
+          properties:
+            practitionerId: { type: string, minLength: 1 }
+            billingEntity: { type: string, minLength: 1, maxLength: 120 }
+            billingHome: { type: string, minLength: 1, maxLength: 180 }
+            effectiveFrom: { type: string, format: date }
+            effectiveUntil: { type: string, format: date }
+            responsibility: { type: string, enum: [unverified, verified, declined] }
+            externalConflict: { type: string, enum: [unknown, none, present] }
+            source: { type: string, minLength: 10, maxLength: 4000 }
+    ServiceAttribution:
+      allOf:
+        - $ref: "#/components/schemas/ServiceAttributionInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+    QmbVerificationInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [status, effectiveFrom, effectiveUntil, source]
+          properties:
+            status: { type: string, enum: [unknown, verified_qmb, verified_not_qmb] }
+            effectiveFrom: { type: string, format: date }
+            effectiveUntil: { type: string, format: date }
+            source: { type: string, minLength: 10, maxLength: 4000 }
+    QmbVerification:
+      allOf:
+        - $ref: "#/components/schemas/QmbVerificationInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+        - type: object
+          properties:
+            verifiedAt: { type: ["string", "null"], format: date-time }
+    ServiceQualificationInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [userId, kind, status, effectiveFrom, effectiveUntil, source, scope]
+          properties:
+            userId: { type: string, minLength: 1 }
+            kind: { type: string, enum: [primary_care, behavioral_manager, psychiatric_prescriber, g0323_professional] }
+            status: { type: string, enum: [unverified, verified, withdrawn] }
+            effectiveFrom: { type: string, format: date }
+            effectiveUntil: { type: string, format: date }
+            source: { type: string, minLength: 10, maxLength: 4000 }
+            scope: { type: string, minLength: 10, maxLength: 4000 }
+    ServiceQualification:
+      allOf:
+        - $ref: "#/components/schemas/ServiceQualificationInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+    ServiceCapabilityInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [billingEntity, status, effectiveFrom, effectiveUntil, clinicalOwnerId, backupOwnerId, acknowledgementMinutes, accessAndContinuity, comprehensiveManagement, transitionsAndCommunity, enhancedCommunication, populationManagement, reportingPathway, safetyProtocol, staffingEvidence, policySource, policyApproval]
+          properties:
+            billingEntity: { type: string, minLength: 1, maxLength: 120 }
+            status: { type: string, enum: [draft, reviewed, withdrawn] }
+            effectiveFrom: { type: string, format: date }
+            effectiveUntil: { type: string, format: date }
+            clinicalOwnerId: { type: string, minLength: 1 }
+            backupOwnerId: { type: string, minLength: 1 }
+            acknowledgementMinutes: { type: integer, minimum: 1, maximum: 1440 }
+            accessAndContinuity: { type: string, minLength: 10, maxLength: 4000 }
+            comprehensiveManagement: { type: string, minLength: 10, maxLength: 4000 }
+            transitionsAndCommunity: { type: string, minLength: 10, maxLength: 4000 }
+            enhancedCommunication: { type: string, minLength: 10, maxLength: 4000 }
+            populationManagement: { type: string, minLength: 10, maxLength: 4000 }
+            reportingPathway: { type: string, minLength: 10, maxLength: 4000 }
+            safetyProtocol: { type: string, minLength: 10, maxLength: 4000 }
+            staffingEvidence: { type: string, minLength: 10, maxLength: 4000 }
+            policySource: { type: string, minLength: 10, maxLength: 4000 }
+            policyApproval: { type: string, enum: [pending, synthetic_only, approved] }
+    ServiceCapability:
+      allOf:
+        - $ref: "#/components/schemas/ServiceCapabilityInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+    ServiceEpisodeInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [program, pathway, status, startedOn, enrollmentId, practitionerId, managerId, billingEntity, consentId, initiatingVisitBasis, initiatingVisitSource]
+          properties:
+            program: { type: string, enum: [BHI, APCM] }
+            pathway: { type: string, enum: [general_bhi, cocm, apcm] }
+            status: { type: string, enum: [active, paused, discharged] }
+            startedOn: { type: string, format: date }
+            enrollmentId: { type: string, minLength: 1 }
+            endedOn: { type: ["string", "null"], format: date }
+            practitionerId: { type: string, minLength: 1 }
+            managerId: { type: string, minLength: 1 }
+            consultantId: { type: ["string", "null"] }
+            billingEntity: { type: string, minLength: 1, maxLength: 120 }
+            consentId: { type: string, minLength: 1 }
+            carePlanId: { type: ["string", "null"] }
+            initiatingVisitBasis: { type: string, enum: [unverified, qualifying_visit, visit_within_3_years, management_within_1_year] }
+            initiatingVisitOn: { type: ["string", "null"], format: date }
+            initiatingVisitSource: { type: string, maxLength: 4000 }
+            previousEpisodeId: { type: ["string", "null"] }
+    ServiceEpisode:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEpisodeInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+    MonthlyArrangementInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [period, practitionerId, billingEntity, primaryRoute, behavioralRoute, payer, tier, conditionEvidence, reason]
+          properties:
+            period: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' }
+            practitionerId: { type: string, minLength: 1 }
+            billingEntity: { type: string, minLength: 1, maxLength: 120 }
+            primaryRoute: { type: string, enum: [none, standalone, apcm] }
+            behavioralRoute: { type: string, enum: [none, standalone_general, standalone_cocm, g0323, apcm_general, apcm_cocm] }
+            payer: { type: string, enum: [Traditional Medicare] }
+            payerEvidence: { type: string, maxLength: 2000, default: "" }
+            tier: { type: string, enum: [unverified, zero_or_one, two_plus, qmb_two_plus] }
+            qualifyingConditions: { type: ["integer", "null"], minimum: 0, maximum: 100 }
+            conditionEvidence: { type: string, maxLength: 4000 }
+            qmbVerificationId: { type: ["string", "null"] }
+            attributionId: { type: ["string", "null"] }
+            primaryPolicyId: { type: ["string", "null"] }
+            behavioralPolicyId: { type: ["string", "null"] }
+            reason: { type: string, minLength: 10, maxLength: 4000 }
+    MonthlyArrangement:
+      allOf:
+        - $ref: "#/components/schemas/MonthlyArrangementInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+    ServiceReviewInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [episodeId, kind, occurredAt, outcome, summary, patientGoals, treatmentPlan, nonresponseAction, sourceRecordIds, applicableNeeds]
+          properties:
+            episodeId: { type: string, minLength: 1 }
+            kind: { type: string, enum: [assessment, followup, caseload, recommendation, disposition, intervention, relapse, discharge, safety, handoff, monthly_needs] }
+            occurredAt: { type: string, format: date-time }
+            nextReviewOn: { type: ["string", "null"], format: date }
+            responseId: { type: ["string", "null"] }
+            relatedReviewId: { type: ["string", "null"] }
+            outcome: { type: string, enum: [not_assessed, improving, not_improving, remission, relapse, accepted, declined, acknowledged, handed_off, resolved] }
+            summary: { type: string, minLength: 10, maxLength: 8000 }
+            patientGoals: { type: string, maxLength: 4000 }
+            treatmentPlan: { type: string, maxLength: 4000 }
+            nonresponseAction: { type: string, maxLength: 4000 }
+            sourceRecordIds: { type: array, maxItems: 100, uniqueItems: true, items: { type: string } }
+            applicableNeeds:
+              type: object
+              additionalProperties: { type: string, enum: [provided, not_indicated, missing] }
+            assignedToId: { type: ["string", "null"] }
+    ServiceReview:
+      allOf:
+        - $ref: "#/components/schemas/ServiceReviewInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+        - type: object
+          properties:
+            acknowledgementDueAt: { type: ["string", "null"] }
+    ServiceTransitionInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [episodeId, setting, dischargedOn, followupIndicated, ownerId, source, provenance, summary]
+          properties:
+            episodeId: { type: string, minLength: 1 }
+            setting: { type: string, enum: [ed, hospital, snf, other] }
+            dischargedOn: { type: string, format: date }
+            followupIndicated: { type: string, enum: [unknown, "yes", "no"] }
+            attemptedAt: { type: ["string", "null"], format: date-time }
+            completedAt: { type: ["string", "null"], format: date-time }
+            ownerId: { type: string, minLength: 1 }
+            source: { type: string, minLength: 10, maxLength: 4000 }
+            provenance: { type: string, enum: [manual, import] }
+            summary: { type: string, minLength: 10, maxLength: 4000 }
+    ServiceTransition:
+      allOf:
+        - $ref: "#/components/schemas/ServiceTransitionInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+        - type: object
+          required: [dueOn]
+          properties:
+            dueOn: { type: string, format: date }
+    ServiceReferralInput:
+      allOf:
+        - $ref: "#/components/schemas/ServiceEdit"
+        - type: object
+          required: [episodeId, kind, status, ownerId, dueOn, title, summary, outcomeEvidence]
+          properties:
+            episodeId: { type: string, minLength: 1 }
+            kind: { type: string, enum: [specialty, community, preventive_gap, medication_reconciliation, continuity] }
+            status: { type: string, enum: [open, acknowledged, completed, declined, cancelled] }
+            ownerId: { type: string, minLength: 1 }
+            dueOn: { type: string, format: date }
+            title: { type: string, minLength: 3, maxLength: 180 }
+            summary: { type: string, minLength: 10, maxLength: 4000 }
+            outcomeEvidence: { type: string, maxLength: 4000 }
+            completedAt: { type: string, format: date-time, nullable: true }
+    ServiceReferral:
+      allOf:
+        - $ref: "#/components/schemas/ServiceReferralInput"
+        - $ref: "#/components/schemas/ServiceIdentity"
+    ServiceCodeReadiness:
+      type: object
+      required: [cpt, route, met, blockers, sourceIds, arrangementId]
+      properties:
+        cpt: { type: string }
+        route: { type: string }
+        met: { type: boolean }
+        blockers: { type: array, items: { type: string } }
+        sourceIds: { type: array, items: { type: string } }
+        arrangementId: { type: string }
+    CareCoordinationWorkspace:
+      type: object
+      required: [patientId, period, localDay, arrangements, attributions, qmbEvidence, qualifications, capabilities, episodes, reviews, transitions, referrals, readiness, staff, policies, warning]
+      properties:
+        patientId: { type: string }
+        period: { type: string }
+        localDay: { type: string }
+        warning: { type: string }
+        arrangements: { type: array, items: { $ref: "#/components/schemas/MonthlyArrangement" } }
+        attributions: { type: array, items: { $ref: "#/components/schemas/ServiceAttribution" } }
+        qmbEvidence: { type: array, items: { $ref: "#/components/schemas/QmbVerification" } }
+        qualifications: { type: array, items: { $ref: "#/components/schemas/ServiceQualification" } }
+        capabilities: { type: array, items: { $ref: "#/components/schemas/ServiceCapability" } }
+        episodes: { type: array, items: { $ref: "#/components/schemas/ServiceEpisode" } }
+        reviews: { type: array, items: { $ref: "#/components/schemas/ServiceReview" } }
+        transitions: { type: array, items: { $ref: "#/components/schemas/ServiceTransition" } }
+        referrals: { type: array, items: { $ref: "#/components/schemas/ServiceReferral" } }
+        readiness: { type: array, items: { $ref: "#/components/schemas/ServiceCodeReadiness" } }
+        policies:
+          type: array
+          items:
+            type: object
+            required: [id, program, version, status, effectiveFrom]
+            properties:
+              id: { type: string }
+              program: { type: string }
+              version: { type: string }
+              status: { type: string }
+              effectiveFrom: { type: string }
+        staff:
+          type: array
+          items:
+            type: object
+            required: [id, name, role, credential]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              role: { type: string }
+              credential: { type: string }

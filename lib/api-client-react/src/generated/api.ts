@@ -37,6 +37,7 @@ import type {
   AttachmentReviewInput,
   AttachmentUploadInput,
   AttachmentUploadTicket,
+  CareCoordinationWorkspace,
   CareRecord,
   CaregiverGrantInput,
   CaregiverMessageInput,
@@ -46,6 +47,7 @@ import type {
   ClinicalProfile,
   ClinicalProfileInput,
   ConsultantReviewInput,
+  CoordinationMutationInput,
   Dashboard,
   DemonstrationPreparationInput,
   DemonstrationStatus,
@@ -56,6 +58,7 @@ import type {
   EmergencyAccessInput,
   ExportDataParams,
   ExportPracticeReportParams,
+  GetCareCoordinationParams,
   GetDependencyReadiness200,
   GetDependencyReadiness503,
   GetDocumentSource200,
@@ -144,6 +147,201 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetCareCoordinationUrl = (id: string,
+    params: GetCareCoordinationParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/patients/${id}/care-coordination?${stringifiedParams}` : `/api/patients/${id}/care-coordination`
+}
+
+export const getCareCoordination = async (id: string,
+    params: GetCareCoordinationParams, options?: Parameters<typeof customFetch>[1]): Promise<CareCoordinationWorkspace> => {
+
+  return customFetch<CareCoordinationWorkspace>(getGetCareCoordinationUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCareCoordinationQueryKey = (id: string,
+    params?: GetCareCoordinationParams,) => {
+    return [
+    `/api/patients/${id}/care-coordination`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCareCoordinationQueryOptions = <TData = Awaited<ReturnType<typeof getCareCoordination>>, TError = ErrorType<void>>(id: string,
+    params: GetCareCoordinationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareCoordination>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCareCoordinationQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCareCoordination>>> = ({ signal }) => getCareCoordination(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCareCoordination>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCareCoordinationQueryResult = NonNullable<Awaited<ReturnType<typeof getCareCoordination>>>
+export type GetCareCoordinationQueryError = ErrorType<void>
+
+
+export function useGetCareCoordination<TData = Awaited<ReturnType<typeof getCareCoordination>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetCareCoordinationParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareCoordination>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCareCoordination>>,
+          TError,
+          Awaited<ReturnType<typeof getCareCoordination>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCareCoordination<TData = Awaited<ReturnType<typeof getCareCoordination>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetCareCoordinationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareCoordination>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCareCoordination>>,
+          TError,
+          Awaited<ReturnType<typeof getCareCoordination>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCareCoordination<TData = Awaited<ReturnType<typeof getCareCoordination>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetCareCoordinationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareCoordination>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetCareCoordination<TData = Awaited<ReturnType<typeof getCareCoordination>>, TError = ErrorType<void>>(
+ id: string,
+    params: GetCareCoordinationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCareCoordination>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCareCoordinationQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveCareCoordinationUrl = (id: string,
+    entity: 'attributions' | 'qmb' | 'qualifications' | 'capabilities' | 'episodes' | 'arrangements' | 'reviews' | 'transitions' | 'referrals',) => {
+
+
+
+
+  return `/api/patients/${id}/care-coordination/${entity}`
+}
+
+export const saveCareCoordination = async (id: string,
+    entity: 'attributions' | 'qmb' | 'qualifications' | 'capabilities' | 'episodes' | 'arrangements' | 'reviews' | 'transitions' | 'referrals',
+    coordinationMutationInput: CoordinationMutationInput, options?: Parameters<typeof customFetch>[1]): Promise<CareCoordinationWorkspace> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CareCoordinationWorkspace>(getSaveCareCoordinationUrl(id,entity),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coordinationMutationInput)
+  }
+);}
+
+
+
+
+
+export const getSaveCareCoordinationMutationKey = () => ['saveCareCoordination'] as const;
+
+export const getSaveCareCoordinationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCareCoordination>>, TError,SaveCareCoordinationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCareCoordination>>, TError,SaveCareCoordinationMutationVariables, TContext> => {
+
+const mutationKey = getSaveCareCoordinationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCareCoordination>>, SaveCareCoordinationMutationVariables> = (props) => {
+          const {id,entity,data} = props ?? {};
+
+          return  saveCareCoordination(id,entity,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCareCoordinationMutationResult = NonNullable<Awaited<ReturnType<typeof saveCareCoordination>>>
+    export type SaveCareCoordinationMutationBody = BodyType<CoordinationMutationInput>
+    export type SaveCareCoordinationMutationError = ErrorType<void>
+    export type SaveCareCoordinationMutationVariables = {id: string;entity: 'attributions' | 'qmb' | 'qualifications' | 'capabilities' | 'episodes' | 'arrangements' | 'reviews' | 'transitions' | 'referrals';data: BodyType<CoordinationMutationInput>}
+
+    export const useSaveCareCoordination = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCareCoordination>>, TError,SaveCareCoordinationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveCareCoordination>>,
+        TError,
+        SaveCareCoordinationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCareCoordinationMutationOptions(options), queryClient);
+    }
 
 export const getStartEmergencyAccessUrl = () => {
 
