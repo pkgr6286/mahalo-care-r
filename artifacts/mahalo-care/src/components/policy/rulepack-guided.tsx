@@ -16,7 +16,7 @@ const SERVICE_CODES = ["G0556", "G0557", "G0558", "G0568", "G0569", "G0570"];
 const PARENT_FAMILIES: Record<string, string> = { apcm_base: "APCM base family (G0556, G0557, G0558)" };
 type CodingReview = { source?: string; time_convention?: string; unit_limits_reviewed?: boolean; professional_scope_reviewed?: boolean; effective_until?: string; monitoring_compatibility?: string };
 const TIME_CONVENTIONS = [["full_threshold", "Full threshold must be met"], ["payer_defined", "Payer-defined convention"], ["not_time_based", "Not time based"]];
-const MONITORING = [["unreviewed", "Unreviewed"], ["independent_requirements_permit", "Permitted when each program's requirements are met independently"], ["not_permitted", "Not permitted"]];
+const MONITORING = [["unreviewed", "No additional restriction recorded; independent eligibility still required"], ["independent_requirements_permit", "Permitted when each program's requirements are met independently"], ["not_permitted", "Explicit policy restriction: not permitted"]];
 const CONSENTS = ["program", "device_sharing"];
 const SOURCES = ["device", "patient_reported", "clinician"];
 
@@ -212,6 +212,7 @@ function CodingReviewSection({ value, dis, onChange }: { value: CodingReview | u
             <select className={cn(inputCls, "mt-1 h-8")} value={value.monitoring_compatibility ?? "unreviewed"} onChange={(e) => set({ monitoring_compatibility: e.target.value })} data-testid="select-coding-monitoring">
               {MONITORING.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
+            <span className="mt-1 block text-[11px] text-muted-foreground">An unreviewed compatibility field alone does not block combinations. Each program still needs its own evidence; shared time and duplicate billing remain prohibited. Record an explicit restriction only when the selected policy requires it.</span>
           </label>
           <div className="flex flex-wrap gap-4 sm:col-span-2">
             <label className="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" className="h-4 w-4 accent-[hsl(var(--brand-orange))]" checked={!!value.unit_limits_reviewed} onChange={(e) => set({ unit_limits_reviewed: e.target.checked })} data-testid="check-coding-unit-limits" />Unit limits reviewed</label>

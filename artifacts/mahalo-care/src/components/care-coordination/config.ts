@@ -127,13 +127,13 @@ export const ENTITY: Record<Entity, { title: string; noun: string; desc: string;
   },
   arrangements: {
     title: "Monthly arrangement", noun: "arrangement",
-    desc: "Primary and behavioral payment route for one month. Choosing a route never deletes CCM or PCM care already delivered.",
+    desc: "Primary and behavioral payment route for one month. Choosing a route never deletes CCM or PCM care already delivered. APCM is optional; a behavioral-only arrangement does not disable standalone CCM/PCM.",
     fields: [
       { key: "period", label: "Month", kind: "period" },
       { key: "practitionerId", label: "Billing practitioner", kind: "staff", required: true },
       { key: "billingEntity", label: "Billing entity", kind: "text", required: true, maxLength: 120 },
-      { key: "primaryRoute", label: "Primary-care route", kind: "select", options: ["none", "standalone", "apcm"], initial: "none", required: true },
-      { key: "behavioralRoute", label: "Behavioral route", kind: "select", options: ["none", "standalone_general", "standalone_cocm", "g0323", "apcm_general", "apcm_cocm"], initial: "none", required: true },
+      { key: "primaryRoute", label: "Primary-care route", kind: "select", options: ["none", "standalone", "apcm"], initial: "none", required: true, hint: "Standalone selects independent CCM/PCM billing. None makes no primary payment selection and does not suppress eligible CCM/PCM. A retained APCM selection must be explicitly changed before resuming standalone billing." },
+      { key: "behavioralRoute", label: "Behavioral route", kind: "select", options: ["none", "standalone_general", "standalone_cocm", "g0323", "apcm_general", "apcm_cocm"], initial: "none", required: true, hint: "When leaving APCM, choose standalone general BHI, standalone CoCM, G0323 or none as appropriate; an APCM-linked route needs an eligible APCM parent." },
       { key: "primaryPolicyId", label: "APCM program policy", kind: "record", source: "policies", program: "APCM", nullable: true },
       { key: "behavioralPolicyId", label: "BHI program policy", kind: "record", source: "policies", program: "BHI", nullable: true },
       { key: "payer", label: "Payer", kind: "select", options: ["Traditional Medicare"], required: true },

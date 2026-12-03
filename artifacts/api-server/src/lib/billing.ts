@@ -54,7 +54,8 @@ export function evaluateBillingRecords(rs:RecordRow[],ps:PatientRow[],policies:P
   for(const enrollment of rs.filter(r=>r.kind==="enrollments"&&localDay(r.date,ps.find(p=>p.id===r.patientId)?.timezone??"UTC").slice(0,7)<=period&&(!r.metadata.endedAt||String(r.metadata.endedAt).slice(0,7)>=period)&&["active","paused","discharged"].includes(r.status))) {
     const p=ps.find(p=>p.id===enrollment.patientId);if(!p) continue;
     if(p.status!=="active") continue;
-    const monthly=serviceContexts.find(c=>c.patient.id===p.id)?.arrangements.filter(a=>a.period===period)??[];
+    const serviceContext=serviceContexts.find(c=>c.patient.id===p.id);
+    const monthly=serviceContext?.arrangements.filter(a=>a.period===period)??[];
     if(monthly.length&&["BHI","APCM"].includes(enrollment.program??"")) continue;
     const endDay=new Date(Date.UTC(Number(period.slice(0,4)),Number(period.slice(5,7)),0)).toISOString().slice(0,10);
     const afterEnd=new Date(Date.parse(`${endDay}T00:00:00Z`)+86400000).toISOString().slice(0,10);
@@ -103,9 +104,11 @@ export function evaluateBillingRecords(rs:RecordRow[],ps:PatientRow[],policies:P
       clinicalEligibility,
     };
     const results=evaluateBilling(inputs,selected.body);
-    if(["CCM","PCM"].includes(enrollment.program??"")&&monthly.some(a=>a.primaryRoute!=="standalone"))
+    if(["CCM","PCM"].includes(enrollment.program??"")&&monthly.some(a=>a.primaryRoute==="apcm"))
       for(const result of results) {
-        result.met=false;result.units=0;result.blockers.push("The monthly payment arrangement does not select standalone CCM/PCM billing. APCM is not additive; clinical care history is retained.");
+        result.met=false;result.units=0;result.blockers.push(serviceContext?.apcmEnabled!==true
+          ?"APCM is off, but this month retains an APCM payment selection. Reopen the billing period first if closed. In Care coordination, edit Monthly arrangement and explicitly select standalone primary billing; change any APCM-linked behavioral route to standalone or none. Save and recalculate. History is retained; billing is not switched automatically."
+          :"This month selects APCM instead of standalone CCM/PCM billing. Edit Monthly arrangement to choose standalone primary billing if appropriate, then recalculate. APCM and its bundled services cannot be billed additively.");
       }
     if(enrollment.program==="BHI") for(const result of results) {
       result.met=false;result.units=0;result.blockers.push("Choose an evidence-backed monthly BHI/CoCM arrangement. A legacy enrollment or named consultant alone cannot establish qualification.");

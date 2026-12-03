@@ -3,6 +3,34 @@
 Verified December 2, 2026. This records software checks, not clinical approval,
 Medicare eligibility verification, payer acceptance or a production release.
 
+## Groth cross-program restriction corrections — December 3, 2026
+
+- Removed the blanket monitoring-compatibility approval gate for independently
+  qualifying BHI, CoCM or APCM alongside RPM/RTM. Missing/unreviewed compatibility
+  alone no longer blocks a combination; an explicit selected-policy restriction
+  remains enforced symmetrically at calculation and approval.
+- A behavioral-only monthly arrangement with primary route `none` no longer
+  suppresses otherwise eligible CCM/PCM. `standalone` also remains independent
+  of the practice's APCM switch.
+- A retained explicit APCM payment selection is not silently rewritten when
+  availability is switched off. Its actionable blocker and the existing
+  version-checked UI editor explain how to return to standalone billing. A
+  closed period must be reopened first. Recalculation preserves approved
+  history and still blocks CCM where an approved APCM base remains.
+- Raised the billing safeguards version. Reopen/recalculate older unapproved
+  snapshots before approval; approved decisions and reviewed policies are not
+  rewritten.
+- API and frontend typechecks passed. All **325 automated tests passed**, with
+  zero failures/skips. New pure in-memory checks cover behavioral/monitoring
+  combination matrices, explicit policy restrictions, reused time, CCM/PCM
+  independence with APCM on/off, and retained APCM selection → explicit
+  evidence-save → calculate → close → approve for CCM and PCM.
+- These regressions use no database fixtures or clinical approvals. No live
+  patient data, practice switch, policy or billing decision was changed. No
+  new authenticated browser walkthrough was run for these corrections; the
+  changed financial behavior was verified through the actual functions using
+  the in-memory store. This is not a production publication.
+
 ## Environment and data handling
 
 - Ran against the development preview, not the published customer hostname.

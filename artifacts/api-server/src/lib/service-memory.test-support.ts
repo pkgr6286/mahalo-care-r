@@ -62,7 +62,7 @@ export function serviceMemory(c:ServiceContext) {
       const table=tables.find(t=>getTableName(t)===match[2]);if(!table)throw new Error("Unknown in-memory table");
       const mapping=fields(table),values:Row={};
       if(match[1]==="INSERT INTO") {
-        const columns=q.sql.slice(q.sql.indexOf("(")+1,q.sql.indexOf(")")).match(/"[^"]+"/g)??[];
+        const columns:string[]=q.sql.slice(q.sql.indexOf("(")+1,q.sql.indexOf(")")).match(/"[^"]+"/g)??[];
         columns.forEach((col,i)=>{const key=mapping.find(f=>f.name===col.slice(1,-1))?.key;if(key)values[key]=q.params[i];});
       } else {
         const set=q.sql.slice(q.sql.indexOf(" SET ")+5,q.sql.indexOf(" WHERE "));

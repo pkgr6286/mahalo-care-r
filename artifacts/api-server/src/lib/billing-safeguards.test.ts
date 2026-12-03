@@ -40,6 +40,24 @@ test("CCM plus monitoring is permitted with distinct time, but shared time is bl
   assert.match(billingConflictErrors(rpm,[{...ccm,metadata:{...ccm.metadata,sourceTimeIds:["time-1"]}}]).join(),/same time/);
   assert.match(billingConflictErrors(ccm,[line("pcm","PCM")]).join(),/distinct-practitioner/);
 });
+for(const cpt of ["99484","G0323","99492","99493","99494","G2214","G0557","G0568","G0569","G0570"])
+  for(const program of ["RPM","RTM"])
+    test(`${cpt} and ${program} have no blanket monitoring review gate; explicit policy restrictions and shared-time checks remain`,()=>{
+      const service=line("service",cpt==="G0557"?"APCM":"BHI",{cpt,arrangementId:"monthly",sourceTimeIds:["service-time"]});
+      const monitor=line("monitor",program,{cpt:program==="RPM"?"99457":"98980",sourceTimeIds:["monitor-time"]});
+      for(const compatibility of [undefined,"unreviewed","independent_requirements_permit"]) {
+        const current={...service,metadata:{...service.metadata,monitoringCompatibility:compatibility}};
+        assert.deepEqual(billingConflictErrors(current,[monitor]),[]);
+        assert.deepEqual(billingConflictErrors(monitor,[current]),[]);
+        assert.deepEqual(billingApprovalErrors(current,[{...monitor,status:"approved"}]),[]);
+      }
+      const restricted={...service,metadata:{...service.metadata,monitoringCompatibility:"not_permitted"}};
+      assert.match(billingConflictErrors(restricted,[monitor]).join(),/explicitly prohibits/);
+      assert.match(billingConflictErrors(monitor,[restricted]).join(),/explicitly prohibits/);
+      assert.match(billingApprovalErrors(monitor,[{...restricted,status:"approved"}]).join(),/explicitly prohibits/);
+      const reused={...monitor,metadata:{...monitor.metadata,sourceTimeIds:["service-time"]}};
+      assert.match(billingConflictErrors(service,[reused]).join(),/same time/);
+    });
 test("Approval fails closed for old snapshots and zero-day setup evidence",()=>{
   assert.match(billingApprovalErrors(line("old","RPM",{safeguardsVersion:undefined}),[]).join(),/Reopen and recalculate/);
   assert.match(billingApprovalErrors(line("bad","RPM",{cpt:"99453",deviceDays:0}),[]).join(),/2 counted/);

@@ -1,6 +1,6 @@
 import {careManagementEligibilityErrors} from "./care-management-eligibility";
 
-export const BILLING_SAFEGUARDS_VERSION="integrated-care.2";
+export const BILLING_SAFEGUARDS_VERSION="integrated-care.3";
 type Line={id:string;patientId:string|null;program:string|null;status:string;metadata:Record<string,unknown>};
 const monitoring=(program:string|null)=>program==="RPM"||program==="RTM";
 const setupCodes=new Set(["99453","98975"]);
@@ -48,8 +48,11 @@ export function billingConflictErrors(line:Line,peers:Line[]) {
         errors.add("Select one initial, subsequent or shorter-month CoCM base for the patient month");
       const service=line.metadata.arrangementId?line:other.metadata.arrangementId?other:null;
       const monitor=monitoring(line.program)?line:monitoring(other.program)?other:null;
-      if(service&&monitor&&service.metadata.monitoringCompatibility!=="independent_requirements_permit")
-        errors.add("The reviewed service policy must explicitly permit independently qualifying monitoring alongside this monthly route");
+      // Missing compatibility review is not an APCM prerequisite for other programs.
+      // Honor an explicit restriction in the selected policy; each program still
+      // needs its own eligibility and may not reuse another program's time.
+      if(service&&monitor&&service.metadata.monitoringCompatibility==="not_permitted")
+        errors.add("The selected service policy explicitly prohibits monitoring alongside this monthly route; review the policy or select a permitted route");
     }
     if(other.patientId===line.patientId&&other.program!==line.program) {
       if(monitoring(line.program)&&monitoring(other.program)) errors.add("RPM and RTM billing periods overlap; review and remove the conflicting service before approval");

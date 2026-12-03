@@ -85,10 +85,23 @@ clinical/safety arrangements, qualified staff and clinical/coding evidence.
   history remain available. A previously selected route is shown as historical,
   not silently erased.
 - Unapproved APCM billing remains ineligible while availability is off. To
-  change an unclosed monthly choice, explicitly choose **standalone** or **none**
-  as appropriate. Turning APCM off does not create CCM time or eligibility.
+  resume standalone CCM/PCM, first reopen the billing period if closed. Open
+  the patient's **Care coordination → Monthly
+  arrangement → Review billing route**, explicitly choose **standalone** primary
+  billing, and change any APCM-linked behavioral route to the appropriate
+  standalone route or **none**. Save and recalculate.
+  Approved history is retained. Turning APCM off does not silently
+  change a saved payment choice or create CCM time or eligibility.
+- A primary route of **none** records no primary payment selection. A
+  behavioral-only arrangement using it does not suppress otherwise eligible
+  CCM/PCM; **standalone** explicitly records that payment choice.
 - RPM, RTM, CCM, PCM and standalone BHI/CoCM keep their own requirements and
   compatibility rules. Disabling APCM is not a general billing-approval shortcut.
+- BHI/CoCM or APCM alongside RPM/RTM does not require an additional blanket
+  monitoring-compatibility approval. An absent or unreviewed compatibility field
+  alone is not a blocker. An explicit **not permitted** restriction in the
+  selected service policy is enforced. Independent program evidence, no shared
+  minutes and genuine duplicate/conflicting-service checks remain mandatory.
 
 ### Completing retained work after discharge
 

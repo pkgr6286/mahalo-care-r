@@ -75,3 +75,16 @@ staffing evidence or change an existing safety route.
 **How to apply:** Clinical routing and standalone BHI use the shared clinical
 profile. APCM needs its own current reviewed capability and approval in addition
 to shared safety, professional scope and patient-level primary-care evidence.
+
+Optional APCM must not add blanket review gates to Groth's other independently
+qualifying programs. Preserve explicit policy restrictions and deliberate
+patient-month payment choices rather than silently converting them.
+
+**Why:** The customer wants all other programs available to Groth, not
+conditional on APCM adoption. Removing unnecessary gates must not rewrite a
+reviewer's actual restriction or approve duplicate reimbursement.
+
+**How to apply:** Separate absent evidence for an additional compatibility
+restriction from an affirmative prohibition. A behavioral-only payment choice
+must not disable unrelated primary-program eligibility; a retained APCM choice
+needs an explicit, audited change before standalone billing resumes.

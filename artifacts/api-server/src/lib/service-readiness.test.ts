@@ -208,10 +208,11 @@ test("APCM base duplicates and bundled services are guarded without conflating s
   assert.match(billingConflictErrors(line("a","G0557"),[line("b","99490")]).join(),/bundled/);
   assert.deepEqual(billingConflictErrors(line("a","G0557"),[line("b","99490","other")]),[]);
 });
-test("monitoring combinations require explicit reviewed permission for the selected monthly route",()=>{
+test("monitoring combinations honor explicit restrictions without an extra permission gate",()=>{
   const service={id:"s",patientId:"p",program:"APCM",status:"candidate",metadata:{period:"2026-11",met:true,cpt:"G0557",arrangementId:"a"}};
   const rpm={id:"r",patientId:"p",program:"RPM",status:"candidate",metadata:{period:"2026-11",met:true,cpt:"99457"}};
-  assert.match(billingConflictErrors(service,[rpm]).join(),/independently qualifying monitoring/);
+  assert.deepEqual(billingConflictErrors(service,[rpm]),[]);
+  assert.match(billingConflictErrors({...service,metadata:{...service.metadata,monitoringCompatibility:"not_permitted"}},[rpm]).join(),/explicitly prohibits/);
   assert.deepEqual(billingConflictErrors({...service,metadata:{...service.metadata,monitoringCompatibility:"independent_requirements_permit"}},[rpm]),[]);
 });
 test("general BHI uses actual reviewed measures, clinical assessment and qualifying work",()=>{
@@ -441,6 +442,83 @@ test("optional APCM and pending APCM-only capability profiles never suppress eli
   assert.match(blockers(primary),/Separate APCM/);
 });
 const unitActor=(id="unit-practitioner",role="billing_provider"):Actor=>({id,role,name:id,email:"unit@example.test",credential:role==="care_manager"?"RN":"MD",locationScopes:[],siteRoles:{}});
+function addStandaloneProgram(c:ServiceContext,program:"CCM"|"PCM"|"RPM"|"RTM") {
+  c.patient.conditions=["Hypertension","Chronic pain"];
+  const policy=reviewedPolicy(program),enrollmentId=`enrollment-${program}`;
+  c.policies.push(policy);
+  c.records.push(
+    record(enrollmentId,"enrollments",program,{rulepackId:policy.id}),
+    record(`consent-${program}`,"consents",program,{enrollmentId,consentTypes:["program","device_sharing"]}),
+    record(`plan-${program}`,"careplans",program,{enrollmentId,signedAt:"2026-11-01T13:00:00Z",
+      problems:["Hypertension","Chronic pain"],qualifyingCondition:"Hypertension",eligibilityDurationBasis:"12_months",
+      expectedDurationMonths:12,riskRationale:"UNIT ONLY: significant patient-specific risk requiring coordinated condition management.",
+      initiatingVisitReview:"UNIT ONLY: qualifying initiating visit documented before this service."}),
+    {...record(`time-${program}`,"time",program,{enrollmentId,activity:"care_coordination",credential:"RN",
+      userId:"unit-manager",startedAt:"2026-11-27T15:00:00Z",endedAt:"2026-11-27T15:30:00Z"}),
+      status:"committed",createdBy:"unit-manager",date:"2026-11-27T15:00:00Z",value:30},
+    record(`device-${program}`,"devices",program,{enrollmentId,fdaCleared:true,setupCompleted:true}),
+    {...record(`contact-${program}`,"interactions",program,{enrollmentId,isLiveTwoWay:true,driver:"manual"}),status:"completed"},
+  );
+}
+for(const program of ["CCM","PCM"] as const)for(const route of ["none","standalone"] as const)for(const enabled of [false,true])
+  test(`${program} remains independently eligible with ${route} primary route and APCM ${enabled?"on":"off"}`,()=>{
+    const c=withBehavioral();c.apcmEnabled=enabled;c.arrangements[0]!.primaryRoute=route;
+    addStandaloneProgram(c,program);
+    const lines=evaluateBillingRecords(c.records,[c.patient],c.policies,"2026-11",now,[c]);
+    assert.equal(lines.find(r=>r.metadata.cpt===(program==="CCM"?"99490":"99426"))?.status,"candidate");
+    assert.equal(lines.find(r=>r.metadata.cpt==="99484")?.status,"candidate");
+    assert.equal(c.arrangements[0]!.primaryRoute,route,"Calculation must not rewrite the saved choice");
+  });
+for(const cocm of [false,true])for(const monitoring of ["RPM","RTM"] as const)
+  test(`${cocm?"CoCM":"BHI"} and ${monitoring} calculate independently with APCM off and no compatibility approval`,()=>{
+    const c=withBehavioral(cocm);c.apcmEnabled=false;addStandaloneProgram(c,monitoring);
+    const evaluateAll=()=>evaluateBillingRecords(c.records,[c.patient],c.policies,"2026-11",now,[c]);
+    const behaviorCode=cocm?"99492":"99484",monitorCode=monitoring==="RPM"?"99457":"98980";
+    const before=evaluateAll();
+    assert.equal(before.find(r=>r.metadata.cpt===behaviorCode)?.status,"candidate");
+    assert.equal(before.find(r=>r.metadata.cpt===monitorCode)?.status,"candidate");
+    c.policies.find(p=>p.program==="BHI")!.body.coding_review={
+      ...c.policies.find(p=>p.program==="BHI")!.body.coding_review as Record<string,unknown>,
+      monitoring_compatibility:"not_permitted"};
+    const restricted=evaluateAll();
+    assert.equal(restricted.find(r=>r.metadata.cpt===behaviorCode)?.status,"blocked");
+    assert.equal(restricted.find(r=>r.metadata.cpt===monitorCode)?.status,"blocked");
+    assert.match(restricted.find(r=>r.metadata.cpt===behaviorCode)!.description,/explicitly prohibits/);
+  });
+for(const program of ["CCM","PCM"] as const)
+  test(`APCM-off retained payment choice requires explicit change before ${program} calculate → close → approve`,async()=>{
+    const c=fixture();c.apcmEnabled=false;addStandaloneProgram(c,program);
+    const h=serviceMemory(c),actor=unitActor(),cpt=program==="CCM"?"99490":"99426";
+    const before=await calculateBilling(h.store,actor,"2026-11");
+    assert.equal(before.find(r=>r.metadata.cpt===cpt)?.status,"blocked");
+    assert.match(before.find(r=>r.metadata.cpt===cpt)!.description,/APCM is off.*retains an APCM payment selection/);
+    const a=c.arrangements[0]!;
+    assert.equal(a.primaryRoute,"apcm");
+    await saveCoordinationEvidence(h.store,actor,c.patient.id,"arrangements",
+      {...a,expectedVersion:a.version,primaryRoute:"standalone"},"2026-11");
+    const after=await calculateBilling(h.store,actor,"2026-11");
+    const line=after.find(r=>r.metadata.cpt===cpt)!;
+    assert.equal(line.status,"candidate");
+    await closeBilling(h.store,actor,"2026-11");
+    const result=await dispatchStoredAction(h.store,actor,{action:"approveLine",id:line.id},{});
+    assert.equal(result.record?.status,"approved");
+  });
+test("APCM-on explicit payment choice still prevents additive CCM billing",()=>{
+  const c=fixture();addStandaloneProgram(c,"CCM");
+  const lines=evaluateBillingRecords(c.records,[c.patient],c.policies,"2026-11",now,[c]);
+  assert.equal(lines.find(r=>r.metadata.cpt==="G0556")?.status,"candidate");
+  assert.equal(lines.find(r=>r.metadata.cpt==="99490")?.status,"blocked");
+});
+test("APCM-off does not erase approved APCM history or permit additive CCM after route changes",()=>{
+  const c=fixture();addStandaloneProgram(c,"CCM");
+  const initial=evaluateBillingRecords(c.records,[c.patient],c.policies,"2026-11",now,[c]);
+  const approved={...initial.find(r=>r.metadata.cpt==="G0556")!,status:"approved"};
+  c.records.push(approved);c.apcmEnabled=false;c.arrangements[0]!.primaryRoute="standalone";
+  const current=evaluateBillingRecords(c.records,[c.patient],c.policies,"2026-11",now,[c]);
+  assert.deepEqual(current.find(r=>r.id===approved.id),approved);
+  const ccm=current.find(r=>r.metadata.cpt==="99490")!;
+  assert.equal(ccm.status,"blocked");assert.match(ccm.description,/bundled/);
+});
 for(const cocm of [false,true])for(const bulk of [false,true])
   test(`${cocm?"CoCM":"general BHI"} calculate → close → ${bulk?"bulk":"single"} approve retains clinical fingerprints after locking`,async()=>{
     const c=withBehavioral(cocm);
